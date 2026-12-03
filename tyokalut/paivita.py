@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.6.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.7.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -572,6 +572,15 @@ def navipuu(kunta):
     return alku, loppu
 
 
+def navipuu_etusivu():
+    """Etusivun sivuvalikko: sama rakenne kuin kuntien sivuilla."""
+    alku = ''.join(f'<a class="pl" href="#nakyma={n}" data-nakyma="{n}">{kuvake(ik)}<span data-t="{avain}">{nimi}</span></a>' for n, avain, nimi, ik in (
+        ('esittely', 'home', 'Etusivu', 'house'), ('vertailu', 'vVertailu', 'Vertailu', 'balance-scale'),
+        ('toimittajahaku', 'vToimPitka', 'Toimittaja kaikissa kunnissa', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book')))
+    return alku + '<p class="sideh" data-t="navKunnat">Kunnat</p>' + ''.join(
+        f'<details class="pk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())
+
+
 def valikkolinkit(kunta):
     """Kapean näytön valikon lisälinkit kunnan sivulla: etusivu, sen työkalut ja muut kunnat."""
     osat = [('../index.html', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', '<span data-t="compare">Vertailu</span>'),
@@ -731,6 +740,7 @@ def kokoa_vertailu(luvut, vuodet):
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
                          ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
                          ('__KUNNAT__', '\n    '.join(f'<details class="mk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())),
+                         ('__PUU__', navipuu_etusivu()),
                          ('__LAHTEET__', '\n    '.join(f'<a href="{k["lahdesivu"]}" target="_blank" rel="noopener" data-lahde="{k["koti"]}"><span>{k["koti"]}: ostolaskut</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>' for k in KUNNAT.values())),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO)):
         if merkki not in sivu:

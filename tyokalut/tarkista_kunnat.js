@@ -81,10 +81,12 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
     await avaa(s, '', '');
     const e = await s.evaluate(() => ({ nakyma: S.view, h1: [...document.querySelectorAll('h1')].filter(h => h.offsetParent).length, kortit: document.querySelectorAll('.kuntakortti').length,
-      linkit: [...document.querySelectorAll('.kuntakortti a')].map(a => a.getAttribute('href')).join(), hash: location.hash, nykyinen: document.querySelector('#nakymat [aria-current]').dataset.nakyma }));
+      linkit: [...document.querySelectorAll('.kuntakortti a')].map(a => a.getAttribute('href')).join(), hash: location.hash, nykyinen: document.querySelector('#nakymat [aria-current]').dataset.nakyma,
+      puu: getComputedStyle(document.getElementById('sivu')).display !== 'none', puuNyt: (document.querySelector('#sivupuu [aria-current]') || {dataset: {}}).dataset.nakyma, puuKunnat: document.querySelectorAll('#sivupuu details').length, palkki: getComputedStyle(document.getElementById('nakymat')).display !== 'none' }));
+    tarkista(e.puu === (leveys >= 1000) && e.palkki === (leveys < 1000) && e.puuNyt === 'esittely' && e.puuKunnat === 3, 'vasen valikko näkyy leveällä näytöllä myös etusivulla, kapealla näkymät ovat yläpalkissa', JSON.stringify(e));
     tarkista(e.nakyma === 'esittely' && e.h1 === 1 && e.kortit === 3 && e.nykyinen === 'esittely' && e.hash === '', 'esittely on oletus: yksi otsikko, kolme kuntakorttia, puhdas osoite', JSON.stringify(e));
     tarkista(e.linkit === 'paimio/index.html,lieto/index.html,kaarina/index.html', 'kuntakortit vievät kuntien sivuille', e.linkit);
-    await s.click('#nakymat [data-nakyma="vertailu"]'); await s.waitForTimeout(300);
+    await s.click((leveys >= 1000 ? '#sivupuu' : '#nakymat') + ' [data-nakyma="vertailu"]'); await s.waitForTimeout(300);
     tarkista(await s.evaluate(() => S.view === 'vertailu' && location.hash.includes('nakyma=vertailu') && !document.getElementById('p-vertailu').hidden && document.getElementById('p-esittely').hidden && scrollY === 0 && document.title.includes('vertailu')), 'näkymän vaihto näyttää vertailun, päivittää osoitteen ja otsikon');
     await s.goBack(); await s.waitForTimeout(300); tarkista(await s.evaluate(() => S.view === 'esittely' && !document.getElementById('p-esittely').hidden), 'selaimen Takaisin palaa esittelyyn');
     await s.click('#p-esittely a[data-nakyma="opas"]'); await s.waitForTimeout(300);

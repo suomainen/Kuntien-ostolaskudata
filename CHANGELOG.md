@@ -2,6 +2,11 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.7.0
+
+- Vasen valikko on nyt myös etusivulla, joten sama valikko näkyy joka sivulla: Etusivu, Vertailu, Toimittaja kaikissa kunnissa, Sivuston ohje ja kunnat haitareina. Kapealla näytöllä linkit ovat yläpalkissa ja valikossa kuten ennenkin.
+- Jakolinkissä on vuosi ja rajaukset vain näkymissä, jotka käyttävät niitä (Yhteenveto ja Kehitys). Ohjeen ja toimittajan sivun linkeissä niitä ei enää ole. Valinnat pysyvät silti muistissa, kun näkymää vaihtaa.
+
 ## 3.6.1
 
 - Latausluuranko kuntien sivuilla: kun linkki vie suoraan Yhteenvetoon, Kehitykseen tai Toimittajaan, sivulla näkyvät harmaat paikanvaraajat siksi aikaa, kun data latautuu. Aiemmin näkyi hetken ohjesivu tai tyhjää.

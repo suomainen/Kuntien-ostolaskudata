@@ -1192,19 +1192,24 @@ function lueOsoite(){
 try{ const k=localStorage.getItem('paimio-ostolaskut-kieli'); if(KIELET.includes(k)) KIELI=k; }catch(e){}
 try{ lueOsoite(); }catch(e){}
 asetaLokaali();
+const RAJAAVAT=['yhteenveto','kehitys'];   // näkymät, joissa vuosi ja rajaukset vaikuttavat sisältöön
 function saveHash(){
   const p=new URLSearchParams();
-  if(S.year!==null) p.set('vuosi',Y[S.year]);
-  if(S.month!==null) p.set('kk',S.month);
-  if(S.q) p.set('haku',S.q);
-  for(const k of NIMIAVAIMET) if(S[k]!==null) p.set(k,D[k][S[k]]);
-  for(const [k,nimi] of Object.entries(KOODIAVAIMET)) if(S[k]!==null) p.set(nimi,koodi(D[k][S[k]]));
+  // Vuosi ja rajaukset kirjoitetaan osoitteeseen vain näkymissä, jotka käyttävät niitä. Ohjeessa ja toimittajan sivulla ne pysyvät muistissa.
+  const rajaa=RAJAAVAT.includes(S.view);
+  if(rajaa){
+    if(S.year!==null) p.set('vuosi',Y[S.year]);
+    if(S.month!==null) p.set('kk',S.month);
+    if(S.q) p.set('haku',S.q);
+    for(const k of NIMIAVAIMET) if(S[k]!==null) p.set(k,D[k][S[k]]);
+    for(const [k,nimi] of Object.entries(KOODIAVAIMET)) if(S[k]!==null) p.set(nimi,koodi(D[k][S[k]]));
+  }
   p.set('nakyma',S.view);
   if(S.view==='kehitys' && S.adim!=='toimiala') p.set('jako',S.adim);
-  for(const k of ['maakunta','kunta','omistus','toimiala','yhtiomuoto']) if(mode[k]==='n') p.set('mittari_'+k,'n');
-  const vaihdetut=Object.keys(NAK).filter(k=>NAK[k]!==NAK_OLETUS[k]); if(vaihdetut.length) p.set('kaavio',vaihdetut.join(','));
+  if(rajaa) for(const k of ['maakunta','kunta','omistus','toimiala','yhtiomuoto']) if(mode[k]==='n') p.set('mittari_'+k,'n');
+  const vaihdetut=Object.keys(NAK).filter(k=>NAK[k]!==NAK_OLETUS[k]); if(rajaa && vaihdetut.length) p.set('kaavio',vaihdetut.join(','));
   if(S.view==='kehitys' && S.raja!==100000) p.set('raja',S.raja);
-  if(mode.zoom==='fi') p.set('alue','fi');
+  if(rajaa && mode.zoom==='fi') p.set('alue','fi');
   const linkitetty= auki!==null? auki : (S.view==='toimittaja'? S.sup : null);
   if(S.view==='toimittaja' && S.sup!==null && S.supYear!==null) p.set('tvuosi',Y[S.supYear]);
   if(linkitetty!==null) p.set('toimittaja',SUP[linkitetty][P.YT]||SUP[linkitetty][P.NIMI]);
@@ -1220,7 +1225,10 @@ function nollaaTila(){
   Object.assign(mode,MODE_OLETUS); Object.assign(NAK,NAK_OLETUS); avattava=null;
 }
 addEventListener('popstate',()=>{
+  // Ohjeen ja toimittajan sivun osoitteessa ei ole rajauksia: niihin palattaessa muistissa olevat rajaukset säilytetään
+  const muisti={S:{...S},mode:{...mode},NAK:{...NAK}};
   closeSup(false); nollaaTila(); try{ lueOsoite(); }catch(e){}
+  if(!RAJAAVAT.includes(S.view)){ const {view,sup,supYear}=S; Object.assign(S,muisti.S,{view,sup,supYear}); Object.assign(mode,muisti.mode); Object.assign(NAK,muisti.NAK); }
   if(S.year===null) S.year=Y.length-1; if(!ADIM[S.adim]) S.adim='toimiala'; $('q').value=S.q;
   if(document.documentElement.lang!==KIELI) kaanna();
   korvaaSeuraava=true; update();
