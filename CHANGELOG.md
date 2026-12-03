@@ -2,6 +2,10 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.4.1
+
+- Kuntien sivujen kuntavalinnassa on linkki Etusivu, jolla pääsee takaisin sivuston etusivulle.
+
 ## 3.4.0
 
 - Toimittaja-näkymässä (etusivu) lisää tietoa: kunnittain toimittajan sijoitus kunnan toimittajien joukossa, laskurivien määrä, keskimääräinen rivi, osuus kunnan ostoista ja ostot asukasta kohden vuodessa.

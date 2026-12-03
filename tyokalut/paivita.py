@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.4.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.4.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -531,7 +531,7 @@ def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta='paimio'):
 def kuntalinkit(kunta):
     """Sivupalkin linkit kuntien sivuille ja vertailuun. Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
     ylos = '' if kunta == 'juuri' else '../'
-    osat = [f'<a href="{ylos}{k["polku"]}index.html" data-kunta="{k["koti"]}"{' aria-current="page"' if avain == kunta else ''}>{k["koti"]}</a>'
+    osat = [f'<a class="koti" href="{ylos}index.html" data-t="home">Etusivu</a>'] + [f'<a href="{ylos}{k["polku"]}index.html" data-kunta="{k["koti"]}"{' aria-current="page"' if avain == kunta else ''}>{k["koti"]}</a>'
             for avain, k in KUNNAT.items()]
     osat.append(f'<a href="{ylos}index.html#nakyma=vertailu" data-t="compare">Vertailu</a>')
     return ''.join(osat)
