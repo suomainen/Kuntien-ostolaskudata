@@ -4,14 +4,14 @@ Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta osto
 
 | Sivu | Osoite |
 |---|---|
-| Paimio | https://suomainen.github.io/paimion-ostolaskudata/ |
-| Lieto | https://suomainen.github.io/paimion-ostolaskudata/lieto/ |
-| Kaarina | https://suomainen.github.io/paimion-ostolaskudata/kaarina/ |
-| Vertailu | https://suomainen.github.io/paimion-ostolaskudata/vertailu/ |
+| Paimio | https://suomainen.github.io/Kuntien-ostolaskudata/ |
+| Lieto | https://suomainen.github.io/Kuntien-ostolaskudata/lieto/ |
+| Kaarina | https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/ |
+| Vertailu | https://suomainen.github.io/Kuntien-ostolaskudata/vertailu/ |
 
 > **Huom.** Nämä ovat epävirallisia katselusivuja kuntien avoimesta datasta. Ne eivät ole kuntien ylläpitämiä palveluja. Viralliset aineistot löytyvät kuntien omilta sivuilta: [Paimio](https://www.paimio.fi/kaupunki-ja-hallinto/talous/), [Lieto](https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/) ja [Kaarina](https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut).
 >
-> Sivu ja sen koodi on tehty tekoälyavustajan avulla, ja tiedoissa voi olla virheitä. Tarkista olennaiset tiedot kaupungin alkuperäisestä aineistosta. Korjaukset ja huomiot: oskari@summanen.org tai [GitHubin issues](https://github.com/suomainen/paimion-ostolaskudata/issues).
+> Sivu ja sen koodi on tehty tekoälyavustajan avulla, ja tiedoissa voi olla virheitä. Tarkista olennaiset tiedot kaupungin alkuperäisestä aineistosta. Korjaukset ja huomiot: oskari@summanen.org tai [GitHubin issues](https://github.com/suomainen/Kuntien-ostolaskudata/issues).
 
 ## Tausta
 

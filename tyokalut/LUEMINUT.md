@@ -5,7 +5,7 @@ Näillä tiedostoilla kootaan kuntien sivut ja vertailusivu uudelleen, kun kunna
 ## Kansiorakenne
 
 ```
-paimion-ostolaskudata/        (GitHub-repo)
+Kuntien-ostolaskudata/        (GitHub-repo)
 ├── index.html                Paimion valmis sivu (koottu tiedosto, älä muokkaa käsin)
 ├── lieto/index.html          Liedon sivu (koottu) ja sen og-kuva.jpg
 ├── kaarina/index.html        Kaarinan sivu (koottu) ja sen og-kuva.jpg

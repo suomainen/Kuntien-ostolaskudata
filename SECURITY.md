@@ -19,6 +19,6 @@ Aineiston virheet (väärä summa, väärä kunta tai toimiala) eivät ole tieto
 
 ## Tuetut versiot
 
-Vain uusin julkaistu versio on käytössä osoitteessa https://suomainen.github.io/paimion-ostolaskudata/ . Vanhoja versioita ei päivitetä.
+Vain uusin julkaistu versio on käytössä osoitteessa https://suomainen.github.io/Kuntien-ostolaskudata/ . Vanhoja versioita ei päivitetä.
 
 Tarkempi kuvaus siitä, miten tietoturvaa seurataan, on tiedoston [README.md](README.md) kohdassa Tietoturva.

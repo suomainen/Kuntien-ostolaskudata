@@ -33,21 +33,21 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.0.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.0.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
 # Lähdedata: repon juuressa (ei GitHubiin, ks. .gitignore) tai projektikansiossa sen vieressä
 LAHDE = next((p for p in (ROOT / 'lahdedata', ROOT.parent / 'lahdedata') if p.exists()), ROOT / 'lahdedata')
 
-SIVUSTO = 'https://suomainen.github.io/paimion-ostolaskudata/'
+SIVUSTO = 'https://suomainen.github.io/Kuntien-ostolaskudata/'
 PRH_API = 'https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId={}'
 LUOKITUS = '20250101'                   # Tilastokeskuksen kuntaluokituksen vuosi; päivitä kuntaliitosten jälkeen
 LUOKITUS_API = ('https://data.stat.fi/api/classifications/v2/correspondenceTables/'
                 'kunta_1_{v}%23maakunta_1_{v}/maps?content=data&meta=max&lang=fi&format=json')
 PALVELULUOKAT_API = ('https://koodistot.suomi.fi/codelist-api/api/v1/coderegistries/sbr-fi-code-lists/'
                      'codeschemes/PA-2024-2/codes/?format=json&pageSize=500')
-UA = {'User-Agent': 'paimion-ostolaskudata-paivitys'}
+UA = {'User-Agent': 'kuntien-ostolaskudata-paivitys'}
 KUNNAT = json.loads((HERE / 'kunnat.json').read_text(encoding='utf-8'))      # kuntien asetukset ja tekstit
 
 ARVIO_KYNNYS = 0.8                      # arvio hyväksytään, jos vähintään tämä osuus euroista on samassa luokassa

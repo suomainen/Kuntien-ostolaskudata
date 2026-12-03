@@ -28,7 +28,7 @@ p{font-size:30px;line-height:1.4;margin:0;color:#e4ebf5}
 .p u{width:10px}
 .e{position:absolute;right:86px;top:56px;width:150px;height:150px}
 </style><div class="t"><div class="k">Avoin data · ${vuodet}</div><h1>${otsikko}</h1><p>${teksti}</p></div>
-<div class="a"><b>suomainen.github.io/paimion-ostolaskudata${polku ? '/' + polku.replace(/\/$/, '') : ''}</b> · epävirallinen katselusivu</div>
+<div class="a"><b>suomainen.github.io/Kuntien-ostolaskudata${polku ? '/' + polku.replace(/\/$/, '') : ''}</b> · epävirallinen katselusivu</div>
 <div class="p">${pylvaat.map((sarja, j) => sarja.map(v => `<i class="s${j}" style="height:${v / suurin * 100}%"></i>`).join('')).join('<u></u>')}</div>
 <svg class="e" viewBox="0 0 64 64"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc233"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-width="7"><g stroke="#7a4d00"><path d="M47 22a16 16 0 1 0 0 26M14 33h22M14 41h22"/></g><g stroke="#b37400"><path d="M45.5 20.5a16 16 0 1 0 0 26M12.5 31.5h22M12.5 39.5h22"/></g><g stroke="url(#b)"><path d="M44 19a16 16 0 1 0 0 26M11 30h22M11 38h22"/></g></g></svg>`; };
 (async () => {

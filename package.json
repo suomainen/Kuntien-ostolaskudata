@@ -1,5 +1,5 @@
 {
-  "name": "paimion-ostolaskudata",
+  "name": "kuntien-ostolaskudata",
   "private": true,
   "description": "Kehitystyökalut sivun tarkistukseen. Itse sivu ei käytä yhtään npm-pakettia.",
   "license": "MIT",

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://suomainen.github.io/paimion-ostolaskudata/</loc>
+    <loc>https://suomainen.github.io/Kuntien-ostolaskudata/</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
   <url>
-    <loc>https://suomainen.github.io/paimion-ostolaskudata/lieto/</loc>
+    <loc>https://suomainen.github.io/Kuntien-ostolaskudata/lieto/</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
   <url>
-    <loc>https://suomainen.github.io/paimion-ostolaskudata/kaarina/</loc>
+    <loc>https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
   <url>
-    <loc>https://suomainen.github.io/paimion-ostolaskudata/vertailu/</loc>
+    <loc>https://suomainen.github.io/Kuntien-ostolaskudata/vertailu/</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
 </urlset>
