@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 """
-Paimion ostolaskudata – sivun päivitys.
+Kuntien ostolaskudata – sivujen päivitys (Paimio, Lieto ja Kaarina).
 
-Ajo:    python tyokalut/paivita.py
-Vaatii: Python 3.9+ ja requirements.txt:n kirjastot  (pip install -r requirements.txt)
+Ajo:    python tyokalut/paivita.py            kaikki kunnat ja vertailusivu
+        python tyokalut/paivita.py lieto      vain yksi kunta (vertailusivua ei päivitetä)
+Vaatii: Python 3.10+ ja requirements.txt:n kirjastot  (pip install -r requirements.txt)
 
-Vaiheet:
- 1. Etsii kaupungin Talous-sivulta uudet vuodet ja lataa puuttuvat Excelit kansioon lahdedata
+Kunnat ja niiden tekstit ovat tiedostossa kunnat.json, lähdetiedostojen osoitteet tiedostossa lahteet.json.
+
+Vaiheet kunnittain:
+ 1. Etsii kunnan lähdesivulta uudet vuodet ja lataa puuttuvat tiedostot kansioon lahdedata
  2. Lukee vuodet ja yhtenäistää sarakkeet
  3. Arvioi puuttuvat toimielimet ja tulosalueet palveluluokasta ja ajaa takautuvan testin
- 4. Rikastaa toimittajat PRH:n YTJ-rajapinnasta (välimuisti prh_valimuisti.json)
+ 4. Rikastaa toimittajat PRH:n YTJ-rajapinnasta (yhteinen välimuisti prh_valimuisti.json)
  5. Hakee kunta–maakunta-luokituksen Tilastokeskukselta
- 6. Kokoaa index.html:n repon juureen (data, kuntakartta, fontti ja kuva upotettuina)
+ 6. Kokoaa kunnan sivun (data, kuntakartta, fontti ja kuva upotettuina): Paimio repon juureen, muut omaan kansioonsa
+Lopuksi kootaan vertailusivu vertailu/index.html kuntien yhteenlasketuista luvuista.
 """
 import base64
 import concurrent.futures as cf
 import csv
+import io
 import json
 import re
 import sys
@@ -28,14 +33,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '2.2.4'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.0.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
 # Lähdedata: repon juuressa (ei GitHubiin, ks. .gitignore) tai projektikansiossa sen vieressä
 LAHDE = next((p for p in (ROOT / 'lahdedata', ROOT.parent / 'lahdedata') if p.exists()), ROOT / 'lahdedata')
 
-TALOUS_SIVU = 'https://www.paimio.fi/kaupunki-ja-hallinto/talous/'
+SIVUSTO = 'https://suomainen.github.io/paimion-ostolaskudata/'
 PRH_API = 'https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId={}'
 LUOKITUS = '20250101'                   # Tilastokeskuksen kuntaluokituksen vuosi; päivitä kuntaliitosten jälkeen
 LUOKITUS_API = ('https://data.stat.fi/api/classifications/v2/correspondenceTables/'
@@ -43,6 +48,7 @@ LUOKITUS_API = ('https://data.stat.fi/api/classifications/v2/correspondenceTable
 PALVELULUOKAT_API = ('https://koodistot.suomi.fi/codelist-api/api/v1/coderegistries/sbr-fi-code-lists/'
                      'codeschemes/PA-2024-2/codes/?format=json&pageSize=500')
 UA = {'User-Agent': 'paimion-ostolaskudata-paivitys'}
+KUNNAT = json.loads((HERE / 'kunnat.json').read_text(encoding='utf-8'))      # kuntien asetukset ja tekstit
 
 ARVIO_KYNNYS = 0.8                      # arvio hyväksytään, jos vähintään tämä osuus euroista on samassa luokassa
 ARVIO_OPETUSVUODET = 2                  # kuinka monesta edellisestä vuodesta vastaavuudet opitaan
@@ -61,6 +67,12 @@ SARAKKEET = {
     'summa': 'summa', 'summa(alv0%)': 'summa',
     'toimielin': 'toimielin', 'tulosalue': 'tulosalue',
     'toimittajanmaakoodi': 'maa', 'palveluluokka': 'palveluluokka',
+    # Kaarina
+    'tili': 'tili', 'tili(t)': 'tilinimi', 'reskontranro(t)': 'toimittaja', 'toimielin(t)': 'toimielin',
+    'vastuualue': 'tulosalue', 'laskunsummailmanalv': 'summa', 'tositepäivämäärä': 'pvm', 'toiminto': 'palveluluokka',
+    # Lieto (toimielintä ei ole; kustannuspaikka on tulosalueen paikalla)
+    'toimittajanytunnus': 'ytunnus', 'laskunsummailmanalvia': 'summa', 'kirjauspäivä': 'pvm', 'tilinnumero': 'tili',
+    'kustannuspaikannimi': 'tulosalue',
 }
 PAKOLLISET = ('toimittaja', 'ytunnus', 'summa', 'pvm', 'tili')
 VALINNAISET = ('toimielin', 'tulosalue', 'maa', 'palveluluokka', 'tilinimi', 'tosite')
@@ -123,33 +135,42 @@ def kirjoita_json(polku, data, **kw):
 
 
 # ---------- 1. lähteet ----------
-def etsi_uudet_lahteet(lahteet, html=None):
-    """Lisää lahteet-sanakirjaan Talous-sivulta löytyvät vuodet, joita siinä ei vielä ole. Palauttaa lisätyt vuodet."""
+def etsi_uudet_lahteet(lahteet, html=None, kunta='paimio'):
+    """Lisää lahteet-sanakirjaan kunnan lähdesivulta löytyvät vuodet, joita siinä ei vielä ole. Palauttaa lisätyt vuodet."""
+    k = KUNNAT[kunta]
     if html is None:
-        html = hae(TALOUS_SIVU).decode('utf-8', 'replace')
+        html = hae(k['lahdesivu']).decode('utf-8', 'replace')
     uudet = []
-    for url, vuosi in re.findall(r'href="(https://www\.paimio\.fi/uploads/[^"]*?ostolaskut[-_]vuodelta[-_](\d{4})\.xlsx)"', html, re.I):
-        if int(vuosi) not in lahteet:
-            lahteet[int(vuosi)] = url
+    for url, vuosi in re.findall(k['hakukuvio'], html, re.I):
+        if int(vuosi) not in lahteet and int(vuosi) >= 2020:
+            lahteet[int(vuosi)] = url if url.startswith('http') else k.get('osoitealku', '') + url
             uudet.append(int(vuosi))
     return sorted(uudet)
 
 
-def lataa_lahteet():
+def lahdetiedosto(kunta, vuosi):
+    """Paimion tiedostot ovat kansion lahdedata juuressa (vanha sijainti), muiden kuntien omassa alikansiossaan."""
+    kansio = LAHDE if kunta == 'paimio' else LAHDE / kunta
+    return kansio / f'ostolaskut_{vuosi}.{KUNNAT[kunta]["tiedostopaate"]}'
+
+
+def lataa_lahteet(kunta='paimio'):
     polku = HERE / 'lahteet.json'
-    lahteet = {int(k): v for k, v in lue_json(polku).items()}
+    kaikki = lue_json(polku)
+    lahteet = {int(k): v for k, v in kaikki.get(kunta, {}).items()}
     try:
-        uudet = etsi_uudet_lahteet(lahteet)
+        uudet = etsi_uudet_lahteet(lahteet, kunta=kunta)
         if uudet:
-            print(f'Uusia vuosia kaupungin sivulla: {uudet} – lisätty tiedostoon lahteet.json')
-            kirjoita_json(polku, {str(k): lahteet[k] for k in sorted(lahteet)}, indent=2)
+            print(f'{kunta}: uusia vuosia lähdesivulla: {uudet} – lisätty tiedostoon lahteet.json')
+            kaikki[kunta] = {str(k): lahteet[k] for k in sorted(lahteet)}
+            kirjoita_json(polku, kaikki, indent=2)
     except Exception as e:                                  # verkko poikki tms.: jatketaan tunnetuilla vuosilla
-        print(f'Uusien vuosien tarkistus ei onnistunut ({e}); jatketaan tiedoston lahteet.json vuosilla')
-    LAHDE.mkdir(exist_ok=True)
+        print(f'{kunta}: uusien vuosien tarkistus ei onnistunut ({e}); jatketaan tiedoston lahteet.json vuosilla')
     for vuosi, url in sorted(lahteet.items()):
-        f = LAHDE / f'ostolaskut_{vuosi}.xlsx'
+        f = lahdetiedosto(kunta, vuosi)
+        f.parent.mkdir(parents=True, exist_ok=True)
         if not f.exists():
-            print('Ladataan', vuosi)
+            print(f'{kunta}: ladataan {vuosi}')
             f.write_bytes(hae(url))
     return lahteet
 
@@ -157,6 +178,41 @@ def lataa_lahteet():
 # ---------- 2. luku ja yhtenäistys ----------
 def normalisoi(nimi):
     return re.sub(r'[\s\-\.]', '', str(nimi)).lower()
+
+
+def luvuksi(sarja):
+    """Luku voi olla tekstinä muodossa '6 312,00' (CSV) tai valmiiksi lukuna (Excel)."""
+    siisti = lambda v: v.replace('\xa0', '').replace(' ', '').replace(',', '.') if isinstance(v, str) else v
+    return pd.to_numeric(sarja.map(siisti), errors='coerce')
+
+
+def paivaksi(sarja):
+    """Päivämäärä voi olla Excelin päivämäärä, teksti 'p.k.vvvv' tai Excelin järjestysnumero tekstinä ('44970')."""
+    def yksi(v):
+        if isinstance(v, str):
+            v = v.strip()
+            if re.fullmatch(r'\d{5}', v):
+                return pd.Timestamp('1899-12-30') + pd.Timedelta(days=int(v))
+            m = re.fullmatch(r'(\d{1,2})\.(\d{1,2})\.(\d{4})', v)
+            if m:
+                return pd.Timestamp(int(m[3]), int(m[2]), int(m[1]))
+        return v
+    return pd.to_datetime(sarja.map(yksi), errors='coerce')
+
+
+def lue_csv(polku):
+    """CSV raakataulukoksi. Koodaus vaihtelee vuosittain (cp1252 tai cp850): valitaan se, jolla ääkköset tulevat oikein."""
+    tavut = polku.read_bytes()
+    paras = None
+    for koodaus in ('utf-8-sig', 'cp1252', 'cp850'):
+        try:
+            teksti = tavut.decode(koodaus)
+        except UnicodeDecodeError:
+            continue
+        pisteet = sum(teksti.count(c) for c in 'äöÄÖ')
+        if paras is None or pisteet > paras[0]:
+            paras = (pisteet, teksti)
+    return pd.read_csv(io.StringIO(paras[1]), sep=';', header=None, dtype=str)
 
 
 def yhtenaista(raaka, vuosi):
@@ -174,22 +230,28 @@ def yhtenaista(raaka, vuosi):
     for c in VALINNAISET:
         if c not in df.columns:
             df[c] = None
-    df['summa'] = pd.to_numeric(df.summa, errors='coerce')
+    df['summa'] = luvuksi(df.summa)
     df = df[df.summa.notna()].copy()
     df['vuosi'] = vuosi
-    df['pvm'] = pd.to_datetime(df.pvm, errors='coerce')
+    df['pvm'] = paivaksi(df.pvm)
     for c in ('ytunnus', 'toimittaja', 'tilinimi', 'toimielin', 'tulosalue', 'palveluluokka', 'maa'):
         df[c] = df[c].astype(str).str.strip().replace({'nan': None, 'None': None, '': None})
+    df['palveluluokka'] = df.palveluluokka.str.replace(r'\.0$', '', regex=True)
     df['tili'] = df.tili.astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
+    df = df[~((df.tili.isna() | df.tili.isin(['nan', 'None', ''])) & df.toimittaja.isna())].copy()     # tiedoston lopun yhteensä-rivi
     df['toimielin'] = df.toimielin.replace(TOIMIELIN_NIMET)
     return df.reset_index(drop=True)
 
 
-def lue_vuodet(vuodet):
+def lue_vuodet(vuodet, kunta='paimio'):
     osat = []
     for vuosi in vuodet:
-        df = yhtenaista(pd.read_excel(LAHDE / f'ostolaskut_{vuosi}.xlsx', header=None), vuosi)
-        print(f'{vuosi}: {len(df)} riviä, {df.summa.sum():,.2f} €')
+        f = lahdetiedosto(kunta, vuosi)
+        raaka = lue_csv(f) if f.suffix == '.csv' else pd.read_excel(f, header=None, engine='openpyxl')
+        df = yhtenaista(raaka, vuosi)
+        if KUNNAT[kunta].get('anonyymit'):                  # kunnan anonymisoimat toiminimet yhdeksi toimittajaksi
+            df.loc[df.toimittaja.str.fullmatch(r'["*]?Toiminimi["*]?', na=False), 'toimittaja'] = KUNNAT[kunta]['anonyymit']
+        print(f'{kunta} {vuosi}: {len(df)} riviä, {df.summa.sum():,.2f} €')
         osat.append(df)
     return pd.concat(osat, ignore_index=True)
 
@@ -398,6 +460,8 @@ def luokittele_toimittajat(d, valimuisti, koodi_nimi, kunta_maakunta):
     rivit = {}
     for avain, nimi in nimet.items():
         ytunnus = '' if avain.startswith('N:') else avain
+        if not isinstance(nimi, str):                       # nimi puuttuu aineistosta: näytetään Y-tunnus
+            nimi = ytunnus or '?'
         prh = valimuisti.get(avain) or {}
         kunta = paattele_kunta(ytunnus, nimi, prh, koodi_nimi)
         maakunta = kunta_maakunta.get(kunta)
@@ -412,17 +476,18 @@ def luokittele_toimittajat(d, valimuisti, koodi_nimi, kunta_maakunta):
     return pd.DataFrame.from_dict(rivit, orient='index')
 
 
-def kirjoita_tunnistamattomat(toimittajat):
+def kirjoita_tunnistamattomat(toimittajat, kunta='paimio'):
     """Lista toimittajista, joiden kunta tai tyyppi jäi tunnistamatta, suurimmasta alkaen. Tarkista uudet rivit käsin."""
     t = toimittajat[(toimittajat.kunta == EI_TIEDOSSA) | (toimittajat.omistus == EI_TIEDOSSA)]
     t = t.assign(itseis=t.eur.abs()).sort_values('itseis', ascending=False)
-    with open(HERE / 'tunnistamattomat.csv', 'w', newline='', encoding='utf-8') as f:
+    tiedosto = 'tunnistamattomat.csv' if kunta == 'paimio' else f'tunnistamattomat_{kunta}.csv'
+    with open(HERE / tiedosto, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f, delimiter=';')
         w.writerow(['ytunnus', 'nimi', 'eurot_yhteensa', 'kunta', 'tyyppi'])
         for _, r in t.iterrows():
             w.writerow([r.yt, r.nimi, f'{r.eur:.2f}', r.kunta, r.omistus])
     osuus = t.itseis.sum() / toimittajat.eur.abs().sum()
-    print(f'Tunnistamatta {len(t)} toimittajaa ({osuus:.1%} euroista), ks. tunnistamattomat.csv')
+    print(f'{kunta}: tunnistamatta {len(t)} toimittajaa ({osuus:.1%} euroista), ks. {tiedosto}')
 
 
 # ---------- 6. sivun kokoaminen ----------
@@ -430,7 +495,7 @@ def kirjoita_tunnistamattomat(toimittajat):
 RIVI = ('vuosi', 'kuukausi', 'toimittaja', 'tili', 'toimielin', 'tulosalue', 'sentit', 'tosite', 'arvio', 'palveluluokka')
 
 
-def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot):
+def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta='paimio'):
     d = d.copy()
     d['tilil'] = d.tili + ' ' + d.tilinimi.fillna('')
     d['pl'] = d.palveluluokka.map(lambda k: palveluluokan_nimi(k, pl_nimet), na_action='ignore')
@@ -456,44 +521,133 @@ def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot):
     ]).tolist()
     assert len(rivit[0]) == len(RIVI)
     tanaan = date.today()
+    k = KUNNAT[kunta]
     return dict(years=vuodet, dims=dims, sup=sup, rows=rivit, backtest=testi, arviot=arviot,
+                kunta=dict(avain=kunta, koti=k['koti'], nimet=k.get('nimet', {}), kuvaus=k['kuvaus']),
                 kynnys=ARVIO_KYNNYS, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
 
 
-def kokoa_sivu(data, lahteet, vuodet):
+def kuntalinkit(kunta):
+    """Sivupalkin linkit kuntien sivuille ja vertailuun. Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
+    ylos = '../' if (kunta == 'vertailu' or KUNNAT[kunta]['polku']) else ''
+    osat = [f'<a href="{ylos}{k["polku"]}index.html" data-kunta="{k["koti"]}"{' aria-current="page"' if avain == kunta else ''}>{k["koti"]}</a>'
+            for avain, k in KUNNAT.items()]
+    osat.append(f'<a href="{ylos}vertailu/index.html" data-t="compare"{' aria-current="page"' if kunta == 'vertailu' else ''}>Vertailu</a>')
+    return ''.join(osat)
+
+
+def kuntamerkit(kunta):
+    """Pohjan paikkamerkit @@FI_GEN@@ jne. → kunnan nimi oikeassa muodossa kullakin kielellä."""
+    k = KUNNAT[kunta]
+    return {f'@@{kieli.upper()}_{muoto.upper()}@@': arvo for kieli in ('fi', 'sv', 'en') for muoto, arvo in k[kieli].items()}
+
+
+def kokoa_sivu(data, lahteet, vuodet, kunta='paimio'):
+    k = KUNNAT[kunta]
     b64 = lambda nimi: base64.b64encode((HERE / nimi).read_bytes()).decode()
     lataukset = '\n        '.join(f'<a href="{lahteet[v]}"><span data-t="dl">Ostolaskut</span> {v}</a>' for v in vuodet)
     # "</" katkaisisi script-elementin, jos se sattuisi toimittajan nimeen
     data_json = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     sivu = (HERE / 'template.html').read_text(encoding='utf-8')
+    for merkki, arvo in kuntamerkit(kunta).items():
+        sivu = sivu.replace(merkki, arvo)
+    if '@@' in sivu:
+        sys.exit(f'template.html: tuntematon paikkamerkki {re.search(r"@@[A-Z_]+@@", sivu).group(0)}')
     for merkki, arvo in (('__DATA__', data_json), ('__MAP__', (HERE / 'kartta.json').read_text(encoding='utf-8')),
                          ('__FONT__', b64('rubik-latin.woff2')), ('__HERO__', b64('hero.svg')),
                          ('__DOWNLOADS__', lataukset), ('__YEARS__', f'{vuodet[0]}–{vuodet[-1]}'),
-                         ('__VERSION__', VERSIO)):
+                         ('__VERSION__', VERSIO), ('__URL__', SIVUSTO + k['polku']), ('__LAHDESIVU__', k['lahdesivu']),
+                         ('__KUNNAT__', kuntalinkit(kunta))):
         if merkki not in sivu:
             sys.exit(f'template.html: paikkamerkki {merkki} puuttuu')
         sivu = sivu.replace(merkki, arvo)
+    kohde = ROOT / k['polku'] / 'index.html'
+    kohde.parent.mkdir(parents=True, exist_ok=True)
+    kohde.write_text(sivu, encoding='utf-8', newline='\n')
+    return kohde, len(sivu.encode()) / 1e6
+
+
+def kirjoita_sivukartta():
+    osoitteet = [SIVUSTO + k['polku'] for k in KUNNAT.values()] + [SIVUSTO + 'vertailu/']
     (ROOT / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f'  <url>\n    <loc>https://suomainen.github.io/paimion-ostolaskudata/</loc>\n    <lastmod>{date.today().isoformat()}</lastmod>\n  </url>\n</urlset>\n',
-        encoding='utf-8', newline='\n')
-    (ROOT / 'index.html').write_text(sivu, encoding='utf-8', newline='\n')
-    return len(sivu.encode()) / 1e6
+        + ''.join(f'  <url>\n    <loc>{u}</loc>\n    <lastmod>{date.today().isoformat()}</lastmod>\n  </url>\n' for u in osoitteet)
+        + '</urlset>\n', encoding='utf-8', newline='\n')
 
 
-def main():
-    lahteet = lataa_lahteet()
+# ---------- 7. vertailusivu ----------
+def tiliryhma(tili):
+    """Sama jako kuin sivun tiliryhmissä: tilinumeron kaksi ensimmäistä numeroa."""
+    a = tili[:2] if isinstance(tili, str) else ''
+    return {'43': 0, '44': 0, '45': 1, '46': 1, '48': 2, '49': 3, '47': 5}.get(a, 4)
+
+
+def vertailuluvut(d, toimittajat, vuodet, kunta):
+    """Kunnan yhteenlasketut luvut vertailusivulle: vuodet, tiliryhmät ja Y-tunnukselliset toimittajat vuosittain."""
+    koti = KUNNAT[kunta]['koti']
+    d = d.assign(kotikunta=d.avain.map(toimittajat.kunta), maakunta=d.avain.map(toimittajat.maakunta), ryhma=d.tili.map(tiliryhma))
+    rivit = []
+    for v in vuodet:
+        o = d[d.vuosi == v]
+        rivit.append(dict(y=v, eur=round(float(o.summa.sum())), n=int(len(o)), sup=int(o.avain.nunique()),
+                          oma=round(float(o[o.kotikunta == koti].summa.sum())), vs=round(float(o[o.maakunta == 'Varsinais-Suomi'].summa.sum())),
+                          ryhmat={str(int(g)): round(float(e)) for g, e in o.groupby('ryhma').summa.sum().items()}))
+    yt = d[d.ytunnus.notna()]
+    toim = {avain: [round(float(e)) for e in sarja.reindex(vuodet, fill_value=0)]
+            for avain, sarja in ((a, g.groupby('vuosi').summa.sum()) for a, g in yt.groupby('avain'))}
+    return dict(avain=kunta, vuodet=rivit, toimittajat=toim, nimet=toimittajat.nimi.to_dict(), kotikunnat=toimittajat.kunta.to_dict())
+
+
+def kokoa_vertailu(luvut, vuodet):
+    """Vertailusivu: kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
+    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet']) for l in luvut]
+    kaikki = {}
+    for i, l in enumerate(luvut):
+        for yt, eurot in l['toimittajat'].items():
+            kaikki.setdefault(yt, [None] * len(luvut))[i] = eurot
+    yhteiset = [[yt, next(l['nimet'][yt] for l in reversed(luvut) if yt in l['nimet']),
+                 next(l['kotikunnat'][yt] for l in luvut if yt in l['kotikunnat']), osat]
+                for yt, osat in kaikki.items() if sum(o is not None and any(o) for o in osat) >= 2]
+    tanaan = date.today()
+    data = dict(years=vuodet, kunnat=kunnat, yhteiset=yhteiset, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
+    sivu = (HERE / 'vertailu_template.html').read_text(encoding='utf-8')
+    for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
+                         ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
+                         ('__VERSION__', VERSIO), ('__URL__', SIVUSTO + 'vertailu/'), ('__KUNNAT__', kuntalinkit('vertailu'))):
+        if merkki not in sivu:
+            sys.exit(f'vertailu_template.html: paikkamerkki {merkki} puuttuu')
+        sivu = sivu.replace(merkki, arvo)
+    kohde = ROOT / 'vertailu' / 'index.html'
+    kohde.parent.mkdir(exist_ok=True)
+    kohde.write_text(sivu, encoding='utf-8', newline='\n')
+    return kohde, len(sivu.encode()) / 1e6, len(yhteiset)
+
+
+def kokoa_kunta(kunta, koodi_nimi, kunta_maakunta, pl_nimet):
+    lahteet = lataa_lahteet(kunta)
     vuodet = sorted(lahteet)
-    d = lue_vuodet(vuodet)
+    d = lue_vuodet(vuodet, kunta)
     testi = takautuva_testi(d)
     arviot = arvioi_puuttuvat(d)
     valimuisti = paivita_prh(d)
-    koodi_nimi, kunta_maakunta = kuntaluokitus()
     toimittajat = luokittele_toimittajat(d, valimuisti, koodi_nimi, kunta_maakunta)
-    kirjoita_tunnistamattomat(toimittajat)
-    data = kokoa_data(d, toimittajat, vuodet, palveluluokat(), testi, arviot)
-    koko = kokoa_sivu(data, lahteet, vuodet)
-    print(f'Valmis: {ROOT / "index.html"} ({koko:.1f} Mt)')
+    kirjoita_tunnistamattomat(toimittajat, kunta)
+    data = kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta)
+    kohde, koko = kokoa_sivu(data, lahteet, vuodet, kunta)
+    print(f'Valmis: {kohde} ({koko:.1f} Mt)')
+    return vertailuluvut(d, toimittajat, vuodet, kunta), vuodet
+
+
+def main():
+    valitut = [a for a in sys.argv[1:] if a in KUNNAT] or list(KUNNAT)
+    koodi_nimi, kunta_maakunta = kuntaluokitus()
+    pl_nimet = palveluluokat()
+    luvut = [kokoa_kunta(kunta, koodi_nimi, kunta_maakunta, pl_nimet) for kunta in valitut]
+    if len(valitut) == len(KUNNAT):
+        vuodet = sorted(set.intersection(*(set(v) for _, v in luvut)))
+        kohde, koko, n = kokoa_vertailu([l for l, _ in luvut], vuodet)
+        print(f'Valmis: {kohde} ({koko:.2f} Mt, {n} yhteistä toimittajaa)')
+        kirjoita_sivukartta()
 
 
 if __name__ == '__main__':

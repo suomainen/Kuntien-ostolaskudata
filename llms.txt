@@ -1,10 +1,17 @@
-# Paimion ostolaskudata
+# Kuntien ostolaskudata: Paimio, Lieto ja Kaarina
 
-> Selattava verkkosivu Paimion kaupungin julkaisemasta ostolaskudatasta vuodesta 2020 alkaen: mitä kaupunki ostaa, keneltä ja kuinka paljon. Epävirallinen katselusivu kaupungin avoimesta datasta, ei Paimion kaupungin julkaisu.
+> Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta ostolaskudatasta vuodesta 2020 alkaen: mitä kunta ostaa, keneltä ja kuinka paljon. Epävirallisia katselusivuja kuntien avoimesta datasta, ei kuntien julkaisuja.
 
-Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivu on osoitteessa https://suomainen.github.io/paimion-ostolaskudata/ ja toimii suomeksi, ruotsiksi ja englanniksi (osoitteen parametri `kieli=sv` tai `kieli=en`). Tiivistelmä englanniksi on tämän tiedoston lopussa (In English).
+Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivut toimivat suomeksi, ruotsiksi ja englanniksi (osoitteen parametri `kieli=sv` tai `kieli=en`). Tiivistelmä englanniksi on tämän tiedoston lopussa (In English).
 
-## Mitä sivulla on
+## Sivut
+
+- Paimio: https://suomainen.github.io/paimion-ostolaskudata/
+- Lieto: https://suomainen.github.io/paimion-ostolaskudata/lieto/
+- Kaarina: https://suomainen.github.io/paimion-ostolaskudata/kaarina/
+- Vertailu: https://suomainen.github.io/paimion-ostolaskudata/vertailu/ (kunnat rinnakkain vuosittain ja toimittajat, joilta ostaa useampi kunta)
+
+## Mitä kunnan sivulla on
 
 - **Yhteenveto:** valitun vuoden ostot, toimittajat, kuntakartta sekä jaottelut tilin, toimialan, toimielimen, tulosalueen, palveluluokan, yritysmuodon ja toimittajan kotikunnan mukaan.
 - **Kehitys:** kaikki vuodet rinnakkain, uudet ja poistuneet toimittajat, paikallisten toimittajien osuus, suuret toimittajat ja saman toimittajan ostot usealla toimielimellä.
@@ -13,19 +20,20 @@ Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivu on oso
 
 ## Aineisto ja rajoitukset
 
-- Lähde: Paimion kaupungin ostolaskut, https://www.paimio.fi/kaupunki-ja-hallinto/talous/ . Summat ovat arvonlisäverottomia, ja yksityishenkilöille maksetut laskut on poistettu.
+- Lähteet: Paimion kaupunki, https://www.paimio.fi/kaupunki-ja-hallinto/talous/ ; Liedon kaupunki (CC BY 4.0), https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/ ; Kaarinan kaupunki, https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut . Summat ovat arvonlisäverottomia, ja yksityishenkilöille maksetut laskut on poistettu.
+- Kuntien aineistot eivät ole suoraan vertailukelpoisia: Kaarinan aineistossa ovat mukana investoinnit mutta eivät avustukset, Liedon aineistossa ovat mukana avustukset. Liedon aineistossa ei ole toimielintä ja toiminimet on anonymisoitu.
 - Toimittajien kunta, toimiala ja yhtiömuoto on haettu PRH:n avoimesta YTJ-rajapinnasta, ja ne kuvaavat nykytilaa.
-- Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi kuuluvat hyvinvointialueelle, joten kaupungin ostot laskevat selvästi.
-- Osa tiedoista on arvioitu (vuoden 2025 toimielin ja tulosalue), ja arvio on merkitty sivulla.
+- Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi kuuluvat hyvinvointialueelle, joten kuntien ostot laskevat selvästi.
+- Osa tiedoista on arvioitu (Paimion vuoden 2025 toimielin ja tulosalue), ja arvio on merkitty sivulla.
 - Lasku kertoo summan, ei yksikköhintaa eikä sitä, mihin sopimukseen osto perustuu.
-- Sivu on tehty tekoälyavustajan avulla. Tarkista olennaiset tiedot alkuperäisestä aineistosta.
+- Sivut on tehty tekoälyavustajan avulla. Tarkista olennaiset tiedot alkuperäisestä aineistosta.
 
 ## Tausta ja tekijä
 
-- Sivu on esimerkkitoteutus valtuustoaloitteesta, jossa esitetään ostolaskudatan selainpohjaista ja ajantasaista julkaisemista (Paimion kaupunginvaltuusto 22.4.2026 § 19).
+- Paimion sivu on esimerkkitoteutus valtuustoaloitteesta, jossa esitetään ostolaskudatan selainpohjaista ja ajantasaista julkaisemista (Paimion kaupunginvaltuusto 22.4.2026 § 19).
 - Tekijä: Oskari Summanen, https://summanen.org/
 - Lähdekoodi (MIT): https://github.com/suomainen/paimion-ostolaskudata
 
 ## In English
 
-A browsable web page of the purchase invoice open data published by the City of Paimio, Finland, from 2020 onwards: what the city buys, from whom and for how much. It is an unofficial viewer, not a publication of the city. Views: Summary (one year), Trends (all years), Supplier (the full history of one supplier) and Guide. Amounts exclude VAT. Supplier details come from the Finnish business register (YTJ) and describe the present situation. The page was made with the help of an AI assistant; check anything essential against the original data. Source code (MIT): https://github.com/suomainen/paimion-ostolaskudata
+Browsable web pages of the purchase invoice open data published by the municipalities of Paimio, Lieto and Kaarina, Finland, from 2020 onwards: what each municipality buys, from whom and for how much. One page per municipality (/, /lieto/, /kaarina/) and a comparison page (/vertailu/) with the municipalities side by side and the suppliers they share. These are unofficial viewers, not publications of the municipalities. The datasets differ in scope (Kaarina includes investments, Lieto includes grants), so euro amounts are not directly comparable. Views on each page: Summary (one year), Trends (all years), Supplier (the full history of one supplier) and Guide. Amounts exclude VAT. Supplier details come from the Finnish business register (YTJ) and describe the present situation. The pages were made with the help of an AI assistant; check anything essential against the original data. Source code (MIT): https://github.com/suomainen/paimion-ostolaskudata

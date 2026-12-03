@@ -1,10 +1,15 @@
-# Paimion kaupungin ostolaskudata
+# Kuntien ostolaskudata: Paimio, Lieto ja Kaarina
 
-Selattava verkkosivu Paimion kaupungin julkaisemasta ostolaskudatasta vuosilta 2020–2025. Sivulla voi tarkastella kaupungin ostoja vuosittain, toimittajittain, tileittäin, toimielimittäin ja toimittajan sijainnin tai toimialan mukaan.
+Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta ostolaskudatasta vuosilta 2020–2025. Jokaisella kunnalla on oma sivunsa, jolla voi tarkastella ostoja vuosittain, toimittajittain, tileittäin ja toimittajan sijainnin tai toimialan mukaan. Vertailusivu näyttää kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta.
 
-Sivusto: **https://suomainen.github.io/paimion-ostolaskudata/**
+| Sivu | Osoite |
+|---|---|
+| Paimio | https://suomainen.github.io/paimion-ostolaskudata/ |
+| Lieto | https://suomainen.github.io/paimion-ostolaskudata/lieto/ |
+| Kaarina | https://suomainen.github.io/paimion-ostolaskudata/kaarina/ |
+| Vertailu | https://suomainen.github.io/paimion-ostolaskudata/vertailu/ |
 
-> **Huom.** Tämä on epävirallinen katselusivu kaupungin avoimesta datasta. Se ei ole Paimion kaupungin ylläpitämä palvelu. Virallinen aineisto löytyy kaupungin [Talous-sivulta](https://www.paimio.fi/kaupunki-ja-hallinto/talous/).
+> **Huom.** Nämä ovat epävirallisia katselusivuja kuntien avoimesta datasta. Ne eivät ole kuntien ylläpitämiä palveluja. Viralliset aineistot löytyvät kuntien omilta sivuilta: [Paimio](https://www.paimio.fi/kaupunki-ja-hallinto/talous/), [Lieto](https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/) ja [Kaarina](https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut).
 >
 > Sivu ja sen koodi on tehty tekoälyavustajan avulla, ja tiedoissa voi olla virheitä. Tarkista olennaiset tiedot kaupungin alkuperäisestä aineistosta. Korjaukset ja huomiot: oskari@summanen.org tai [GitHubin issues](https://github.com/suomainen/paimion-ostolaskudata/issues).
 
@@ -44,7 +49,7 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 
 ## Käyttö
 
-Sivu on yksi itsenäinen `index.html`-tiedosto, johon data on upotettu. Palvelinta tai asennuksia ei tarvita.
+Jokainen sivu on yksi itsenäinen `index.html`-tiedosto, johon data on upotettu: Paimio repon juuressa, muut kansioissa `lieto/`, `kaarina/` ja `vertailu/`. Palvelinta tai asennuksia ei tarvita.
 
 - **Paikallisesti:** avaa `index.html` selaimessa.
 - **GitHub Pagesissa:** Settings → Pages → Source: *Deploy from a branch*, haara `main`, kansio `/ (root)`.
@@ -55,9 +60,13 @@ Sivu ei hae mitään verkosta. Data, kuntakartta, Rubik-fontti ja otsikkokuva on
 
 ### Ostolaskudata
 
-Lähde: [Paimion kaupunki, ostolaskut 2020–2025](https://www.paimio.fi/kaupunki-ja-hallinto/talous/)
+Lähteet:
 
-Kaupungin kuvaus aineistosta:
+- [Paimion kaupunki, ostolaskut 2020–2025](https://www.paimio.fi/kaupunki-ja-hallinto/talous/) (Excel)
+- [Liedon kaupunki, avoin data](https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/) (CSV, lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi))
+- [Kaarinan kaupunki, ostolaskut](https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut) (Excel)
+
+Paimion kaupungin kuvaus aineistosta:
 
 > Aineisto sisältää Paimion kaupungin palvelujen, aineiden, tarvikkeiden ja tavaroiden ostot sekä kuntien kirjanpidossa tiliryhmiin vuokrakulut ja muut toimintakulut kuuluvat ostot tiliöintirivitasolla. Summat ovat arvonlisäverottomia, loppukustannuksia kaupungille. Aineistosta on poistettu yksityishenkilöille maksetut laskut.
 >
@@ -65,16 +74,32 @@ Kaupungin kuvaus aineistosta:
 >
 > Tiedot päivitetään vuosittain tilinpäätöksen hyväksymisen jälkeen.
 
-Vuosittaiset Excel-tiedostot yhdistettiin yhdeksi aineistoksi. Sarakkeiden nimet ja järjestys vaihtelevat vuosittain, joten ne yhtenäistettiin. Lisäksi toimielinten nimien lyhenteet yhtenäistettiin, esimerkiksi "Tekninen ltk" muutettiin muotoon "Tekninen lautakunta". Rivien summia ei ole muutettu.
+Kuntien aineistot eroavat toisistaan:
 
-| Vuosi | Rivejä | Ostot (alv 0 %) |
-|------:|-------:|----------------:|
-| 2020 | 15 331 | 42 147 443 € |
-| 2021 | 16 528 | 46 682 619 € |
-| 2022 | 13 268 | 47 077 910 € |
-| 2023 | 11 613 | 16 887 774 € |
-| 2024 | 11 611 | 25 297 654 € |
-| 2025 | 11 989 | 20 936 543 € |
+| | Paimio | Lieto | Kaarina |
+|---|---|---|---|
+| Toimielin | on (2025 arvioitu) | ei ole | on |
+| Tarkempi jako | tulosalue | kustannuspaikka | vastuualue |
+| Investoinnit | ei | ei | mukana |
+| Avustukset | ei | mukana | poistettu |
+| Toiminimet | nimellä | anonymisoitu | nimellä |
+
+Liedon anonymisoimat toiminimet näkyvät sivulla yhtenä toimittajana nimellä Toiminimet (anonymisoitu). Erojen vuoksi kuntien euromäärät eivät ole suoraan vertailukelpoisia, ja vertailusivu kertoo tämän.
+
+Vuosittaiset tiedostot yhdistettiin kunnittain yhdeksi aineistoksi. Sarakkeiden nimet ja järjestys vaihtelevat vuosittain, joten ne yhtenäistettiin. Lisäksi toimielinten nimien lyhenteet yhtenäistettiin, esimerkiksi "Tekninen ltk" muutettiin muotoon "Tekninen lautakunta". Rivien summia ei ole muutettu.
+
+Rivit ja ostot (alv 0 %) vuosittain:
+
+| Vuosi | Paimio riviä | Paimio € | Lieto riviä | Lieto € | Kaarina riviä | Kaarina € |
+|------:|-------:|-------:|-------:|-------:|-------:|-------:|
+| 2020 | 15 331 | 42 147 443 | 43 988 | 68 314 468 | 40 100 | 123 341 729 |
+| 2021 | 16 528 | 46 682 619 | 37 777 | 72 546 769 | 45 184 | 145 999 757 |
+| 2022 | 13 268 | 47 077 910 | 38 537 | 81 359 640 | 48 948 | 145 038 615 |
+| 2023 | 11 613 | 16 887 774 | 24 428 | 34 712 126 | 33 522 | 80 480 943 |
+| 2024 | 11 611 | 25 297 654 | 24 556 | 42 796 225 | 33 343 | 94 289 258 |
+| 2025 | 11 989 | 20 936 543 | 24 602 | 38 124 096 | 32 795 | 120 696 080 |
+
+Liedon vuoden 2021 tiedoston lopussa on yhteensä-rivi, joka jätetään pois. Liedon tiedostojen merkistö ja päivämäärien muoto vaihtelevat vuosittain, ja skripti tunnistaa ne.
 
 ### Toimittajatietojen rikastus
 
@@ -83,7 +108,7 @@ Toimittajien kunta, maakunta, päätoimiala ja yhtiömuoto haettiin Y-tunnuksell
 ## Rajoitukset ja huomiot
 
 - **Sote-siirto 2023:** Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi siirtyivät Varsinais-Suomen hyvinvointialueelle. Siksi ostot laskevat selvästi vuodesta 2022 vuoteen 2023.
-- **Vuosi 2025:** Aineistossa ei ole toimielin- eikä tulosaluetietoa. Ne on arvioitu palveluluokan, tilin ja toimittajan perusteella vuosien 2023–2024 aineistosta. Arvio tehdään vain, kun vähintään 80 % aiempien vuosien euroista on kuulunut samaan luokkaan; muut rivit jäävät ilman tietoa. Toimielin saatiin arvioitua 90 %:lle ja tulosalue 87 %:lle vuoden 2025 euroista. Arvioidut rivit on merkitty sivulla.
+- **Paimion vuosi 2025:** Aineistossa ei ole toimielin- eikä tulosaluetietoa. Ne on arvioitu palveluluokan, tilin ja toimittajan perusteella vuosien 2023–2024 aineistosta. Arvio tehdään vain, kun vähintään 80 % aiempien vuosien euroista on kuulunut samaan luokkaan; muut rivit jäävät ilman tietoa. Toimielin saatiin arvioitua 90 %:lle ja tulosalue 87 %:lle vuoden 2025 euroista. Arvioidut rivit on merkitty sivulla.
 - **Arvion luotettavuus:** `paivita.py` testaa menetelmän jokaisella ajolla arvioimalla samalla tavalla vuoden 2024, jonka oikeat tiedot tunnetaan, vuosien 2022–2023 perusteella. Viimeisimmässä ajossa toimielin osui oikein 99,2 %:ssa arvioiduista euroista (arvio kattoi 90,8 % euroista) ja tulosalue 96,3 %:ssa (kattavuus 96,2 %). Luvut näkyvät myös sivun huomioissa.
 - **Tositepäivämäärät:** Vuoden aineistoon kuuluu myös edellisen ja seuraavan vuoden päivämäärällä olevia tositteita, koska aineisto on rajattu tilikauden mukaan.
 - **YTJ-tiedot kuvaavat nykytilaa**, eivät laskun aikaista tilannetta. Esimerkiksi toimittajan kotikunta tai toimiala on voinut muuttua. Tiedot haetaan uudelleen vuoden välein.
@@ -94,7 +119,7 @@ Toimittajien kunta, maakunta, päätoimiala ja yhtiömuoto haettiin Y-tunnuksell
 
 ## Päivittäminen
 
-Sivu kootaan kansion `tyokalut` skriptillä: `python tyokalut/paivita.py`. Skripti tarkistaa kaupungin Talous-sivulta uudet vuodet, lataa aineistot, ajaa arvioinnin takautuvan testin ja kokoaa `index.html`:n. Testit ajetaan komennolla `python -m pytest tyokalut`. Tarkemmat ohjeet ovat tiedostossa [tyokalut/LUEMINUT.md](tyokalut/LUEMINUT.md).
+Sivut kootaan kansion `tyokalut` skriptillä: `python tyokalut/paivita.py`. Skripti tarkistaa kuntien sivuilta uudet vuodet, lataa aineistot, ajaa Paimion arvioinnin takautuvan testin ja kokoaa kaikkien kuntien sivut ja vertailusivun. Yhden kunnan voi koota antamalla sen nimen: `python tyokalut/paivita.py lieto`. Kuntien asetukset ja tekstit ovat tiedostossa `tyokalut/kunnat.json`. Testit ajetaan komennolla `python -m pytest tyokalut`. Tarkemmat ohjeet ovat tiedostossa [tyokalut/LUEMINUT.md](tyokalut/LUEMINUT.md).
 
 ## Saavutettavuus
 
@@ -191,4 +216,4 @@ Sivu on tehty yhdessä Clauden kanssa, Anthropicin tekoälyavustajalla, jota kä
 
 Sivun koodi on julkaistu MIT-lisenssillä (katso `LICENSE`).
 
-Lisenssi ei koske aineistoja. Ostolaskudata on Paimion kaupungin julkaisemaa avointa dataa, toimittajatiedot ovat PRH:n avointa dataa ja kuntarajat Tilastokeskuksen avointa dataa (CC BY 4.0). Niihin sovelletaan kunkin julkaisijan käyttöehtoja. Otsikkokuva on tehty tämän repon koodilla (`tyokalut/tee_kuva.py`) ja kuuluu MIT-lisenssin piiriin.
+Lisenssi ei koske aineistoja. Ostolaskudata on Paimion, Liedon (CC BY 4.0) ja Kaarinan kaupunkien julkaisemaa avointa dataa, toimittajatiedot ovat PRH:n avointa dataa ja kuntarajat Tilastokeskuksen avointa dataa (CC BY 4.0). Niihin sovelletaan kunkin julkaisijan käyttöehtoja. Otsikkokuva on tehty tämän repon koodilla (`tyokalut/tee_kuva.py`) ja kuuluu MIT-lisenssin piiriin.

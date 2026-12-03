@@ -1,7 +1,7 @@
 """
 Testit päivitysskriptille.  Ajo repon juuressa:  python -m pytest tyokalut
 
-Osa testeistä käyttää kaupungin Excel-tiedostoja ja valmista index.html:ää; ne ohitetaan, jos tiedostoja ei ole.
+Osa testeistä käyttää kuntien lähdetiedostoja ja valmiita sivuja; ne ohitetaan, jos tiedostoja ei ole.
 """
 import json
 import re
@@ -168,26 +168,63 @@ def test_sivulla_on_sama_versio():
     assert f'>Versio</span> {p.VERSIO}<' in sivu.read_text(encoding='utf-8')
 
 
-# ---------- valmis sivu vastaa lähdetiedostoja ----------
-def _sivun_data():
-    sivu = p.ROOT / 'index.html'
+# ---------- valmiit sivut vastaavat lähdetiedostoja ----------
+def _sivun_data(kunta='paimio'):
+    sivu = p.ROOT / p.KUNNAT[kunta]['polku'] / 'index.html'
     if not sivu.exists():
-        pytest.skip('index.html puuttuu')
+        pytest.skip(f'{sivu} puuttuu')
     m = re.search(r'const DATA = (\{.*?\});\n', sivu.read_text(encoding='utf-8'))
     return json.loads(m.group(1).replace('<\\/', '</'))
 
 
-def test_sivun_vuosisummat_vastaavat_exceleita():
-    data = _sivun_data()
+@pytest.mark.parametrize('kunta', list(p.KUNNAT))
+def test_sivun_vuosisummat_vastaavat_lahdetiedostoja(kunta):
+    """Summa lasketaan lähdetiedostosta suoraan: summasarakkeen luvut riveiltä, joilla on toimittaja tai Y-tunnus (loppusummarivi jää pois)."""
+    data = _sivun_data(kunta)
     for i, vuosi in enumerate(data['years']):
-        tiedosto = p.LAHDE / f'ostolaskut_{vuosi}.xlsx'
+        tiedosto = p.lahdetiedosto(kunta, vuosi)
         if not tiedosto.exists():
             pytest.skip('lähdetiedostot puuttuvat')
-        raaka = pd.read_excel(tiedosto, header=None)
-        sarake = next(c for c in raaka.columns if raaka[c].map(lambda v: p.SARAKKEET.get(p.normalisoi(v)) == 'summa').any())
-        excel = pd.to_numeric(raaka[sarake], errors='coerce').sum()
+        raaka = p.lue_csv(tiedosto) if tiedosto.suffix == '.csv' else pd.read_excel(tiedosto, header=None, engine='openpyxl')
+        sarake = {nimi: next((c for c in raaka.columns if raaka[c].map(lambda v: p.SARAKKEET.get(p.normalisoi(v)) == nimi).any()), None)
+                  for nimi in ('summa', 'toimittaja', 'ytunnus')}
+        otsikko = raaka[sarake['summa']].map(lambda v: p.SARAKKEET.get(p.normalisoi(v)) == 'summa').idxmax()
+        rivit = raaka.loc[otsikko + 1:]
+        rivit = rivit[rivit[sarake['toimittaja']].notna() | rivit[sarake['ytunnus']].notna()]
+        lahde = p.luvuksi(rivit[sarake['summa']]).sum()
         sivu = sum(r[6] for r in data['rows'] if r[0] == i) / 100
-        assert sivu == pytest.approx(excel, abs=0.01), vuosi
+        assert sivu == pytest.approx(lahde, abs=0.01), (kunta, vuosi)
+
+
+@pytest.mark.parametrize('kunta', [k for k in p.KUNNAT if k != 'paimio'])
+def test_muiden_kuntien_data_on_ehja(kunta):
+    data = _sivun_data(kunta)
+    assert data['kunta']['avain'] == kunta and data['kunta']['koti'] in data['dims']['kunta']
+    assert all(len(r) == len(p.RIVI) for r in data['rows'])
+    for sarake, dim in ((2, None), (3, 'tilil'), (4, 'toimielin'), (5, 'tulosalue'), (9, 'palveluluokka')):
+        koko = len(data['sup']) if dim is None else len(data['dims'][dim])
+        assert all(0 <= r[sarake] < koko for r in data['rows'])
+    assert all(1 <= r[1] % 100 <= 12 for r in data['rows']), 'kuukausi'
+    assert not any(r[8] for r in data['rows']), 'arvioita tehdään vain Paimion aineistoon'
+
+
+def test_vertailun_luvut_vastaavat_kuntien_sivuja():
+    sivu = p.ROOT / 'vertailu' / 'index.html'
+    if not sivu.exists():
+        pytest.skip('vertailusivu puuttuu')
+    v = json.loads(re.search(r'const DATA=(\{.*?\});\n', sivu.read_text(encoding='utf-8')).group(1).replace('<\\/', '</'))
+    assert [k['avain'] for k in v['kunnat']] == list(p.KUNNAT)
+    for k in v['kunnat']:
+        data = _sivun_data(k['avain'])
+        for j, vuosi in enumerate(v['years']):
+            i = data['years'].index(vuosi)
+            rivit = [r for r in data['rows'] if r[0] == i]
+            assert k['vuodet'][j]['eur'] == pytest.approx(sum(r[6] for r in rivit) / 100, abs=1), (k['avain'], vuosi)
+            assert k['vuodet'][j]['n'] == len(rivit)
+            assert k['vuodet'][j]['sup'] == len({r[2] for r in rivit})
+            assert sum(k['vuodet'][j]['ryhmat'].values()) == pytest.approx(k['vuodet'][j]['eur'], abs=3)
+    assert all(sum(o is not None for o in r[3]) >= 2 and len(r[3]) == len(v['kunnat']) for r in v['yhteiset'])
+    assert len({r[0] for r in v['yhteiset']}) == len(v['yhteiset']), 'Y-tunnus vain kerran'
 
 
 def test_sivun_data_on_ehja():

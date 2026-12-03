@@ -2,6 +2,16 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.0.0
+
+- Mukana kolme kuntaa: Paimion lisäksi Lieto ja Kaarina, vuodet 2020–2025. Jokaisella kunnalla on oma sivunsa samoilla näkymillä (Ohje, Yhteenveto, Kehitys, Toimittaja): Paimio entisessä osoitteessa, muut osoitteissa `/lieto/` ja `/kaarina/`. Vanhat Paimion linkit toimivat ennallaan.
+- Uusi Vertailu-sivu (`/vertailu/`): kuntien ostot, toimittajamäärät, oman kunnan ja Varsinais-Suomen osuus sekä tiliryhmät rinnakkain vuosittain, ja toimittajat, joilta ostaa useampi kunta. Toimittajan kohdalta pääsee sen historiaan kunkin kunnan sivulla.
+- Sivupalkissa on kunnan valinta (Paimio, Lieto, Kaarina, Vertailu). Kieli ja ulkoasu säilyvät sivulta toiselle.
+- Sivu mukautuu kunnan aineistoon: Liedossa ei ole toimielintä, joten sen rajaus ja siihen perustuvat osat on piilotettu, ja tarkempi jako on kustannuspaikka. Kaarinassa se on vastuualue. Aineiston kuvaus ja lähde ovat kunnan omat.
+- Liedon anonymisoimat toiminimet näkyvät yhtenä toimittajana nimellä Toiminimet (anonymisoitu). Avustukset ovat tiliryhmissä omana ryhmänään.
+- Vertailusivu kertoo aineistojen erot: Kaarinan luvuissa ovat mukana investoinnit, Liedon luvuissa avustukset.
+- Työkalut: kuntien asetukset tiedostossa `kunnat.json`, CSV-lähteiden luku (merkistön ja päivämäärämuodon tunnistus), jokaiselle sivulle oma some-jakokuva ja selaintarkistus `tarkista_kunnat.js`.
+
 ## 2.2.4
 
 - Sisältöturvakäytäntö (CSP): selain estää sivua lataamasta mitään muualta tai lähettämästä tietoja minnekään.

@@ -1,12 +1,15 @@
 # Työkalut: sivun päivitys
 
-Näillä tiedostoilla kootaan repon juuren `index.html` uudelleen, kun kaupunki julkaisee uutta ostolaskudataa.
+Näillä tiedostoilla kootaan kuntien sivut ja vertailusivu uudelleen, kun kunnat julkaisevat uutta ostolaskudataa. Kuntia on kolme: Paimio (repon juuri), Lieto ja Kaarina.
 
 ## Kansiorakenne
 
 ```
 paimion-ostolaskudata/        (GitHub-repo)
-├── index.html                valmis sivu (koottu tiedosto, älä muokkaa käsin)
+├── index.html                Paimion valmis sivu (koottu tiedosto, älä muokkaa käsin)
+├── lieto/index.html          Liedon sivu (koottu) ja sen og-kuva.jpg
+├── kaarina/index.html        Kaarinan sivu (koottu) ja sen og-kuva.jpg
+├── vertailu/index.html       vertailusivu (koottu) ja sen og-kuva.jpg
 ├── README.md
 ├── CHANGELOG.md              muutosloki, uusin versio ensin
 ├── requirements.txt          Python-kirjastot
@@ -19,17 +22,21 @@ paimion-ostolaskudata/        (GitHub-repo)
 ├── sitemap.xml               sivukartta (skripti kirjoittaa)
 ├── og-kuva.jpg               some-jakokuva (tee_og.js tekee)
 ├── .gitignore                jättää lahdedata-kansion pois GitHubista
-├── lahdedata/                kaupungin Excel-tiedostot (vain omalla koneella)
+├── lahdedata/                kuntien lähdetiedostot: Paimio juuressa, muut kansioissa lieto/ ja kaarina/ (vain omalla koneella)
 └── tyokalut/
     ├── paivita.py            koko päivitys yhdellä ajolla
     ├── test_paivita.py       testit datan käsittelylle (pytest)
-    ├── tee_og.js             tekee some-jakokuvan og-kuva.jpg (aja, jos otsikko tai ulkoasu muuttuu)
-    ├── tarkista_sivu.js      selaintarkistus valmiille sivulle (Playwright ja axe)
-    ├── template.html         sivun pohja (HTML, CSS, JavaScript)
-    ├── lahteet.json          vuosien Excel-tiedostojen osoitteet paimio.fi:ssä
+    ├── tee_og.js             tekee some-jakokuvat og-kuva.jpg (aja, jos otsikko tai ulkoasu muuttuu)
+    ├── tarkista_sivu.js      laaja selaintarkistus Paimion sivulle (Playwright ja axe)
+    ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
+    ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
+    ├── vertailu_template.html vertailusivun pohja
+    ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
+    ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
     ├── palveluluokat.json    palveluluokkien nimet (Valtiokonttorin koodisto)
-    ├── tunnistamattomat.csv  toimittajat, joiden kunta tai tyyppi jäi tunnistamatta (skripti kirjoittaa)
+    ├── tunnistamattomat.csv  Paimion toimittajat, joiden kunta tai tyyppi jäi tunnistamatta (skripti kirjoittaa;
+    │                         muiden kuntien tunnistamattomat_<kunta>.csv jäävät vain omalle koneelle)
     ├── tee_kartta.py         tekee tiedoston kartta.json Tilastokeskuksen rajapinnasta
     ├── kartta.json           kunta- ja maakuntarajat SVG-polkuina (Tilastokeskus 2025, 1:4,5 milj., CC BY 4.0)
     ├── tee_kuva.py           tekee otsikkokuvan hero.svg
@@ -49,14 +56,15 @@ Kaupungin Excel-tiedostot ovat kansiossa `lahdedata`, joko repon juuressa tai se
    ```
    python tyokalut/paivita.py
    ```
-   Skripti tekee seuraavat asiat ja tulostaa jokaisesta rivin:
-   - tarkistaa kaupungin Talous-sivulta, onko siellä uusia vuosia, ja lisää ne tiedostoon `lahteet.json`
-   - lataa puuttuvat Excelit ja tulostaa rivimäärät ja summat vuosittain
-   - ajaa takautuvan testin arviointimenetelmälle ja arvioi puuttuvat toimielimet ja tulosalueet
+   Yhden kunnan voi koota nimellä, esimerkiksi `python tyokalut/paivita.py lieto`. Vertailusivu ja sivukartta kirjoitetaan vain, kun kaikki kunnat kootaan.
+   Skripti tekee jokaiselle kunnalle seuraavat asiat ja tulostaa jokaisesta rivin:
+   - tarkistaa kunnan sivulta, onko siellä uusia vuosia, ja lisää ne tiedostoon `lahteet.json`
+   - lataa puuttuvat tiedostot ja tulostaa rivimäärät ja summat vuosittain
+   - Paimio: ajaa takautuvan testin arviointimenetelmälle ja arvioi puuttuvat toimielimet ja tulosalueet
    - hakee PRH:sta uudet toimittajat sekä ne, joiden tiedot ovat yli vuoden vanhoja
    - kirjoittaa tiedoston `tunnistamattomat.csv`
-   - kokoaa `index.html`:n
-3. Aja testit. Ne tarkistavat muun muassa, että sivun vuosisummat vastaavat Exceleitä sentilleen:
+   - kokoaa kunnan `index.html`:n ja lopuksi vertailusivun
+3. Aja testit. Ne tarkistavat muun muassa, että jokaisen sivun vuosisummat vastaavat lähdetiedostoja sentilleen ja että vertailusivun luvut vastaavat kuntien sivuja:
    ```
    pip install pytest
    python -m pytest tyokalut
@@ -64,8 +72,10 @@ Kaupungin Excel-tiedostot ovat kansiossa `lahdedata`, joko repon juuressa tai se
    Jos muutit pohjaa `template.html`, aja myös selaintarkistus (vaatii Node.js:n, asennusohje tiedoston alussa):
    ```
    node tyokalut/tarkista_sivu.js
+   node tyokalut/tarkista_kunnat.js
+   node tyokalut/tee_og.js
    ```
-4. Avaa `index.html` selaimessa ja katso, että uusi vuosi näyttää järkevältä.
+4. Avaa sivut selaimessa ja katso, että uusi vuosi näyttää järkevältä.
 5. Käy `tunnistamattomat.csv`:n alku läpi. Jos listan kärjessä on uusi iso toimittaja, lisää sen kotikunta `paivita.py`:n `KUNTA_KASIN`-sanakirjaan.
 6. Nosta `paivita.py`:n `VERSIO`, lisää kohta tiedostoon `CHANGELOG.md` ja aja skripti uudelleen, jotta numero päivittyy sivulle. Päivitä `README.md`:n vuositaulukko ja testitulokset.
 7. Vie GitHubiin: `git add -A`, `git commit`, `git tag -a vX.Y.Z -m "Kuvaus"` ja `git push --follow-tags`.
@@ -75,6 +85,16 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 ```json
 "2026": "https://www.paimio.fi/uploads/2027/06/xxxxxxxx-ostolaskut_vuodelta_2026.xlsx"
 ```
+
+## Uuden kunnan lisääminen
+
+1. Lisää kunta tiedostoon `kunnat.json`: kansio (`polku`), kotikunnan nimi, lähdesivu, tiedostopääte, hakukuvio uusien vuosien löytämiseen, nimien taivutusmuodot kolmella kielellä, mahdolliset otsikoiden nimet (`nimet`) ja aineiston kuvaus.
+2. Lisää vuosien tiedostojen osoitteet tiedostoon `lahteet.json`.
+3. Aja `python tyokalut/paivita.py <kunta>`. Jos sarakkeita ei tunnisteta, lisää ne `SARAKKEET`-sanakirjaan.
+4. Lisää kunnan nimi vertailusivun pohjan teksteihin (`vertailu_template.html`: johdanto, huomiot, lähteet ja taulukko `gen`) ja tarkistukseen `tarkista_kunnat.js`.
+5. Aja koko koonti, testit ja `tee_og.js`.
+
+Jos kunnan aineistossa ei ole toimielintä, sivu piilottaa toimielimen rajauksen ja siihen perustuvat osat itse.
 
 ## Jos jokin menee pieleen
 
@@ -86,7 +106,7 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 
 ## Sivun muokkaaminen
 
-Ulkoasu ja toiminnot ovat tiedostossa `template.html`. Paikkamerkit `__DATA__`, `__MAP__`, `__FONT__`, `__HERO__`, `__DOWNLOADS__`, `__YEARS__` ja `__VERSION__` korvataan ajon aikana. Skripti pysähtyy, jos jokin niistä puuttuu.
+Ulkoasu ja toiminnot ovat tiedostossa `template.html`. Paikkamerkit `__DATA__`, `__MAP__`, `__FONT__`, `__HERO__`, `__DOWNLOADS__`, `__YEARS__`, `__VERSION__`, `__URL__`, `__LAHDESIVU__` ja `__KUNNAT__` korvataan ajon aikana. Kunnan nimi kirjoitetaan pohjaan merkeillä `@@FI_GEN@@`, `@@SV_NIMI@@` ja niin edelleen, ja ne korvataan tiedoston `kunnat.json` taivutusmuodoilla. Skripti pysähtyy, jos jokin niistä puuttuu.
 
 Tekstit ja kielet: suomenkieliset kiinteät tekstit ovat HTML:ssä, ja jokaisella käännettävällä elementillä on avain (`data-t="avain"`, attribuuteille `data-ta="aria-label:avain"`). Ruotsin ja englannin tekstit ovat samoilla avaimilla skriptin taulukossa `T`, jossa ovat myös koodissa muodostettavat tekstit kaikilla kolmella kielellä (funktio `t`). Kun lisäät tekstin, lisää avain kaikkiin kieliin; `tarkista_sivu.js` ilmoittaa puuttuvasta käännöksestä. Aineiston arvoja ei käännetä, paitsi taulukon `ARVOT` yleiset luokat, maakunnat ja kuntien ruotsinkieliset nimet.
 

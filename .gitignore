@@ -1,4 +1,5 @@
 lahdedata/
+tyokalut/tunnistamattomat_*.csv
 __pycache__/
 *.pyc
 

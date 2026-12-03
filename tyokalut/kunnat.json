@@ -1,0 +1,105 @@
+{
+  "paimio": {
+    "polku": "",
+    "koti": "Paimio",
+    "lahdesivu": "https://www.paimio.fi/kaupunki-ja-hallinto/talous/",
+    "tiedostopaate": "xlsx",
+    "hakukuvio": "href=\"(https://www\\.paimio\\.fi/uploads/[^\"]*?ostolaskut[-_]vuodelta[-_](\\d{4})\\.xlsx)\"",
+    "fi": {"nimi": "Paimio", "gen": "Paimion", "ela": "Paimiosta", "ill": "Paimioon", "asukkaat": "Paimiolaiset", "asukkaita": "paimiolaisia", "kaupunki": "Paimion kaupunki", "kaupungin": "Paimion kaupungin"},
+    "sv": {"nimi": "Pemar", "gen": "Pemars", "stad": "Pemar stad", "stads": "Pemar stads", "bor": "Pemarborna"},
+    "en": {"nimi": "Paimio", "city": "City of Paimio"},
+    "nimet": {},
+    "kuvaus": {
+      "fi": [
+        "Aineisto sisältää Paimion kaupungin palvelujen, aineiden, tarvikkeiden ja tavaroiden ostot sekä kuntien kirjanpidossa tiliryhmiin vuokrakulut ja muut toimintakulut kuuluvat ostot tiliöintirivitasolla.",
+        "Summat ovat arvonlisäverottomia, loppukustannuksia kaupungille. Aineistosta on poistettu yksityishenkilöille maksetut laskut.",
+        "Aineiston julkaisemisessa on noudatettu Kuntaliiton julkaisemaa Kuntien ja kuntayhtymien ostolaskudatan avaamisen ohjetta. Tiedot on poimittu kaupungin kirjanpitojärjestelmästä ja aineistoa on täydennetty YTJ:stä suomalaisten yritysten tiedoilla.",
+        "Tiedot päivitetään vuosittain tilinpäätöksen hyväksymisen jälkeen."
+      ],
+      "sv": [
+        "Materialet omfattar Pemar stads inköp av tjänster, material, förnödenheter och varor samt de inköp som i kommunernas bokföring hör till kontogrupperna hyreskostnader och övriga verksamhetskostnader, på konteringsradnivå.",
+        "Beloppen är exklusive moms och utgör slutliga kostnader för staden. Fakturor som betalats till privatpersoner har tagits bort ur materialet.",
+        "Vid publiceringen har man följt Kommunförbundets anvisning om öppnande av kommunernas och samkommunernas inköpsfakturadata. Uppgifterna har hämtats ur stadens bokföringssystem och kompletterats med uppgifter om finländska företag ur FODS.",
+        "Uppgifterna uppdateras årligen efter att bokslutet har godkänts."
+      ],
+      "en": [
+        "The data contains the City of Paimio’s purchases of services, materials, supplies and goods, as well as the purchases that belong to the account groups rental expenses and other operating expenses in municipal bookkeeping, at posting-row level.",
+        "The amounts exclude VAT and are final costs to the city. Invoices paid to private individuals have been removed from the data.",
+        "The data is published in accordance with the Association of Finnish Municipalities’ guideline on opening the purchase invoice data of municipalities and joint municipal authorities. The information is extracted from the city’s bookkeeping system and supplemented with information on Finnish companies from the YTJ business register.",
+        "The information is updated annually after the financial statements have been approved."
+      ]
+    }
+  },
+  "lieto": {
+    "polku": "lieto/",
+    "koti": "Lieto",
+    "lahdesivu": "https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/",
+    "tiedostopaate": "csv",
+    "hakukuvio": "href=\"(https://www\\.lieto\\.fi/wp-content/uploads/[^\"]*?[Oo]stolaskut[-_](\\d{4})[^\"/]*\\.csv)\"",
+    "anonyymit": "Toiminimet (anonymisoitu)",
+    "fi": {"nimi": "Lieto", "gen": "Liedon", "ela": "Liedosta", "ill": "Lietoon", "asukkaat": "Lietolaiset", "asukkaita": "lietolaisia", "kaupunki": "Liedon kaupunki", "kaupungin": "Liedon kaupungin"},
+    "sv": {"nimi": "Lundo", "gen": "Lundos", "stad": "Lundo stad", "stads": "Lundo stads", "bor": "Lundoborna"},
+    "en": {"nimi": "Lieto", "city": "Town of Lieto"},
+    "nimet": {
+      "fi": {"tulosalue": "Kustannuspaikka", "tulosalueet": "Kustannuspaikat"},
+      "sv": {"tulosalue": "Kostnadsställe", "tulosalueet": "Kostnadsställen"},
+      "en": {"tulosalue": "Cost centre", "tulosalueet": "Cost centres"}
+    },
+    "kuvaus": {
+      "fi": [
+        "Liedon kaupunki julkaisee ostolaskunsa avoimena datana koneluettavina tiedostoina. Summat ovat arvonlisäverottomia.",
+        "Kaupungin mukaan laskuaineistosta on tietosuojalain perusteella poistettu yksityishenkilöiden laskut ja toiminimet on anonymisoitu. Tällä sivulla anonymisoidut toiminimet näkyvät yhtenä toimittajana nimellä Toiminimet (anonymisoitu).",
+        "Liedon aineistossa ei ole toimielintä. Ostot on jaoteltu kustannuspaikan ja palveluluokan mukaan, ja mukana ovat myös avustukset.",
+        "Aineiston lisenssi on Creative Commons Nimeä 4.0 (CC BY 4.0) ja tuottaja Liedon kunta. Tälle sivulle aineiston sarakkeet on yhtenäistetty ja toimittajien tiedot täydennetty YTJ:stä."
+      ],
+      "sv": [
+        "Lundo stad publicerar sina inköpsfakturor som öppna data i maskinläsbara filer. Beloppen är exklusive moms.",
+        "Enligt staden har privatpersoners fakturor tagits bort ur materialet med stöd av dataskyddslagen, och firmanamn har anonymiserats. På den här sidan visas de anonymiserade firmorna som en enda leverantör med namnet Toiminimet (anonymisoitu).",
+        "Lundos material saknar uppgift om organ. Inköpen är indelade enligt kostnadsställe och serviceklass, och även understöd ingår.",
+        "Materialets licens är Creative Commons Erkännande 4.0 (CC BY 4.0) och producenten är Lundo kommun. För den här sidan har materialets kolumner förenhetligats och leverantörsuppgifterna kompletterats ur FODS."
+      ],
+      "en": [
+        "The Town of Lieto publishes its purchase invoices as open data in machine-readable files. The amounts exclude VAT.",
+        "According to the town, invoices of private individuals have been removed from the data under the Data Protection Act, and sole traders’ names have been anonymised. On this page the anonymised sole traders appear as a single supplier named Toiminimet (anonymisoitu).",
+        "Lieto’s data has no decision-making body. Purchases are broken down by cost centre and service class, and grants are included.",
+        "The data is licensed under Creative Commons Attribution 4.0 (CC BY 4.0) and produced by the Municipality of Lieto. For this page the columns have been harmonised and supplier details supplemented from the YTJ business register."
+      ]
+    }
+  },
+  "kaarina": {
+    "polku": "kaarina/",
+    "koti": "Kaarina",
+    "lahdesivu": "https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut",
+    "tiedostopaate": "xlsx",
+    "hakukuvio": "href=\"((?:https://kaarina\\.fi)?/sites/default/files/media/files/ostolaskudata-(\\d{4})[^\"/]*\\.xlsx)\"",
+    "osoitealku": "https://kaarina.fi",
+    "fi": {"nimi": "Kaarina", "gen": "Kaarinan", "ela": "Kaarinasta", "ill": "Kaarinaan", "asukkaat": "Kaarinalaiset", "asukkaita": "kaarinalaisia", "kaupunki": "Kaarinan kaupunki", "kaupungin": "Kaarinan kaupungin"},
+    "sv": {"nimi": "S:t Karins", "gen": "S:t Karins", "stad": "S:t Karins stad", "stads": "S:t Karins stads", "bor": "S:t Karinsborna"},
+    "en": {"nimi": "Kaarina", "city": "City of Kaarina"},
+    "nimet": {
+      "fi": {"tulosalue": "Vastuualue", "tulosalueet": "Vastuualueet", "dTe": "Toimielin / vastuualue"},
+      "sv": {"tulosalue": "Ansvarsområde", "tulosalueet": "Ansvarsområden", "dTe": "Organ / ansvarsområde"},
+      "en": {"tulosalue": "Responsibility area", "tulosalueet": "Responsibility areas", "dTe": "Body / responsibility area"}
+    },
+    "kuvaus": {
+      "fi": [
+        "Aineisto sisältää kaupungin palvelualueiden palvelujen, aineiden, tarvikkeiden ja tavaroiden, investointien sekä vuokrien ostolaskutiedot. Summat ovat arvonlisäverottomia.",
+        "Ostolaskudatasta on poistettu maksetut avustukset ja henkilötietoja sisältävät ostolaskut. Aineistoissa on mukana myös ulkoisella rahoituksella rahoitetut hankinnat.",
+        "Aineiston julkaisemisessa on noudatettu Kuntaliiton julkaisemaa Kuntien ja kuntayhtymien ostolaskudatan avaamisen ohjetta. Tiedot on poimittu kaupungin tietovarastosta ja aineistoa on täydennetty YTJ:stä suomalaisten yritysten tiedoilla.",
+        "Kaarinan aineistossa ovat mukana myös investoinnit, joten summat eivät ole suoraan vertailukelpoisia kuntiin, joiden aineistossa niitä ei ole."
+      ],
+      "sv": [
+        "Materialet innehåller inköpsfakturauppgifter om serviceområdenas tjänster, material, förnödenheter och varor, investeringar och hyror. Beloppen är exklusive moms.",
+        "Betalda understöd och inköpsfakturor som innehåller personuppgifter har tagits bort ur materialet. Även upphandlingar som finansierats med extern finansiering ingår.",
+        "Vid publiceringen har man följt Kommunförbundets anvisning om öppnande av kommunernas och samkommunernas inköpsfakturadata. Uppgifterna har hämtats ur stadens datalager och kompletterats med uppgifter om finländska företag ur FODS.",
+        "S:t Karins material omfattar även investeringar, så summorna är inte direkt jämförbara med kommuner vars material saknar dem."
+      ],
+      "en": [
+        "The data contains purchase invoice information on the service areas’ services, materials, supplies and goods, investments and rents. The amounts exclude VAT.",
+        "Grants paid and purchase invoices containing personal data have been removed from the data. Purchases financed with external funding are included.",
+        "The data is published in accordance with the Association of Finnish Municipalities’ guideline on opening the purchase invoice data of municipalities and joint municipal authorities. The information is extracted from the city’s data warehouse and supplemented with information on Finnish companies from the YTJ business register.",
+        "Kaarina’s data also includes investments, so the sums are not directly comparable with municipalities whose data does not include them."
+      ]
+    }
+  }
+}
