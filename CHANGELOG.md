@@ -2,6 +2,13 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.5.0
+
+- Liikettä: sivun avautuessa kortit nousevat paikalleen porrastetusti ja pylväät kasvavat perusviivalta. Kun vuosi tai rajaus vaihtuu, tunnusluvut rullaavat uuteen arvoon ja pylväät, palkit ja viivat liukuvat uuteen muotoon.
+- Viivakaavioissa hiiren kohdalla näkyy pystyviiva ja vihjelaatikko, jossa on vuosi ja kaikkien sarjojen arvot kerralla.
+- Liike on pois päältä, jos käyttöjärjestelmässä on valittu vähennetty liike. Puukarttaa ja karttaa ei animoida.
+- Liikkeen koodi on yhdessä tiedostossa `tyokalut/liike.js`, joka upotetaan sekä kuntien sivuihin että etusivuun.
+
 ## 3.4.1
 
 - Kuntien sivujen kuntavalinnassa on linkki Etusivu, jolla pääsee takaisin sivuston etusivulle.

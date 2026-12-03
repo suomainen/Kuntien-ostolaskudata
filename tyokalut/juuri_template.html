@@ -115,7 +115,15 @@ footer{font-size:13px;color:var(--ink);line-height:1.7}
 footer .wrap{padding-top:24px;padding-bottom:32px;border-top:4px solid var(--tint-2)}
 footer a{color:var(--ink)}
 @media (max-width:720px){.nakymat a{padding:8px 14px}.hm{display:none}th,td{padding:9px 5px}td.name{min-width:90px}.brand{font-size:14px;gap:6px}.topbar .wrap{padding-left:14px;padding-right:14px;gap:8px}.lang button{min-width:32px;padding:0 7px}.versio{display:none}.card{padding:16px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@keyframes nousu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.alku .kpi,.alku .card{animation:nousu .45s cubic-bezier(0.16, 1, 0.3, 1) both;animation-delay:calc(var(--j,0)*60ms)}
+.risti{stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3;pointer-events:none;transition:transform .12s ease-out,opacity .12s}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.card,.kpi{transition:border-color .15s}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 10px;border-radius:6px;font-size:13px;z-index:50;display:none;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#tip b{font-weight:600}
+.kuntakortti:hover{border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -271,9 +279,11 @@ footer a{color:var(--ink)}
   <span data-t="foot2">Epävirallinen katselusivu kuntien julkaisemasta avoimesta datasta, ei kuntien julkaisu.</span> <span data-t="updated">Päivitetty</span> <span id="built"></span>.<br>
   <span data-t="foot3">Koonnut Oskari Summanen</span>, <a href="https://summanen.org">summanen.org</a> · <a href="https://github.com/suomainen/Kuntien-ostolaskudata"><span data-t="footCode">Lähdekoodi GitHubissa</span></a>
 </div></footer>
+<div id="tip" aria-hidden="true"></div>
 <script>
 const DATA=__DATA__;
 const Y=DATA.years, K=DATA.kunnat, TOIM=new Map(DATA.toimittajat.map(r=>[r[0],r])), $=id=>document.getElementById(id);
+/*__LIIKE__*/
 const KIELET=['fi','sv','en'], LOKAALI={fi:'fi-FI',sv:'sv-FI',en:'en-GB'};
 const KUNTA={sv:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins','Ei tiedossa':'Okänd',Ulkomaat:'Utlandet',Turku:'Åbo',Helsinki:'Helsingfors',Espoo:'Esbo',Vantaa:'Vanda',Raisio:'Reso',Naantali:'Nådendal',Parainen:'Pargas',Tampere:'Tammerfors'},en:{'Ei tiedossa':'Unknown',Ulkomaat:'Abroad'}};
 const T={
@@ -384,6 +394,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const kn=n=>(KIELI!=='fi'&&KUNTA[KIELI][n])||n;
 const short=v=>{ const a=Math.abs(v); return a>=1e6? (v/1e6).toLocaleString(LOC,{maximumFractionDigits:1})+' '+t('milj') : a>=1e3? (v/1e3).toLocaleString(LOC,{maximumFractionDigits:0})+' '+t('tuh') : fmt.format(v)+' €'; };
 const eur2=v=>v.toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const MUODOT={short:v=>short(v), eur0:v=>fmt.format(Math.round(v))+' €'};
 const pros=(a,b)=> b>0? (a/b*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %' : '–';
 const VARIT={vaalea:['#0f5ba1','#c2410c','#1b6e3c'],tumma:['#6fb1ee','#ffa366','#7fd6a0']}, tumma=()=>document.documentElement.dataset.teema==='tumma';
 function lueOsoite(){ const h=new URLSearchParams(location.hash.slice(1));
@@ -403,7 +414,8 @@ function naytaNakyma(){
 function vaihda(n,kohdista){ S.view=n; tallenna(true); naytaNakyma(); scrollTo({top:0,behavior:'instant'}); if(kohdista){ const h=$('p-'+n).querySelector('h1'); h.tabIndex=-1; h.focus(); } }
 function kortit(){
   const yi=Y.length-1;
-  $('kuntakortit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi kuntakortti"><h2>${esc(kn(k.koti))}</h2><div class="v">${short(v.eur)}</div><div class="sub" style="margin:0">${t('korttiOstot',Y[yi])} · ${t('korttiSup',fmt.format(v.sup))}</div><a class="nappi" href="${k.polku}index.html${KIELI!=='fi'?'#kieli='+KIELI:''}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
+  $('kuntakortit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi kuntakortti"><h2>${esc(kn(k.koti))}</h2><div class="v" data-rk="kortti${k.avain}" data-rv="${v.eur}" data-rf="short">${short(v.eur)}</div><div class="sub" style="margin:0">${t('korttiOstot',Y[yi])} · ${t('korttiSup',fmt.format(v.sup))}</div><a class="nappi" href="${k.polku}index.html${KIELI!=='fi'?'#kieli='+KIELI:''}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
+  if(S.view==='esittely') rullaa($('kuntakortit'),MUODOT);
   $('opasKunnat').innerHTML=K.map(k=>`<a class="nappi toinen" href="${k.polku}index.html${KIELI!=='fi'?'#kieli='+KIELI:''}">${t('avaa',t('gen')[k.koti])}</a>`).join('');
 }
 function kaanna(){
@@ -420,9 +432,11 @@ function viivat(el,selite,sarjat,otsikko,muoto=short){
   const x=i=>L+(W-L-R)*i/(Y.length-1||1), y=v=>Tp+(H-Tp-B)*(1-Math.max(0,v)/max); let g='';
   for(let v=0; v<=max+1e-6; v+=askel*2) g+=`<line class="apu" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${muoto(v)}</text>`;
   Y.forEach((v,i)=>g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${v}</text>`);
-  sarjat.forEach(s=>{ g+=`<path d="${s.vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="${s.vari}" stroke-width="${s.paksu?4:2.5}"${s.paksu?' stroke-dasharray="7 4"':''}/>`+s.vals.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${s.vari}"><title>${esc(s.nimi)} ${Y[i]}: ${muoto(v)}</title></circle>`).join(''); });
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(otsikko+'. '+sarjat.map(s=>`${s.nimi}: ${Y[0]} ${muoto(s.vals[0])}, ${Y[Y.length-1]} ${muoto(s.vals[Y.length-1])}`).join('; '))}">${g}</svg>`;
+  sarjat.forEach((s,j)=>{ g+=`<path data-s="${j}" d="${s.vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="${s.vari}" stroke-width="${s.paksu?4:2.5}"${s.paksu?' stroke-dasharray="7 4"':''}/>`+s.vals.map((v,i)=>`<circle data-s="${j}" data-i="${i}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${s.vari}"><title>${esc(s.nimi)} ${Y[i]}: ${muoto(v)}</title></circle>`).join(''); });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" data-pohja="${y(0).toFixed(1)}" aria-label="${esc(otsikko+'. '+sarjat.map(s=>`${s.nimi}: ${Y[0]} ${muoto(s.vals[0])}, ${Y[Y.length-1]} ${muoto(s.vals[Y.length-1])}`).join('; '))}">${g}</svg>`;
   selite.innerHTML=sarjat.map(s=>`<li><i style="background:${s.vari}"></i>${esc(s.nimi)}</li>`).join('');
+  ristikko(el,{xs:Y.map((_,i)=>x(i)),yla:Tp,ala:H-B,otsikot:Y.map(String),muoto,sarjat});
+  viivatLiikkeelle(el);
 }
 const varit=()=>VARIT[tumma()?'tumma':'vaalea'];
 function kaavio(){ viivat($('kaavio'),$('selite'),K.map((k,j)=>({nimi:kn(k.koti),vari:varit()[j],vals:k.vuodet.map(v=>v.eur)})),t('chart')); }
@@ -444,7 +458,7 @@ function piirraToimittaja(){
   $('tNimi').textContent=r[1]; const ei=v=>v&&v!=='Ei tiedossa';
   $('tTiedot').innerHTML=[esc(r[0]),esc(t('tKoti',kn(r[2]))),ei(DATA.toimialat[r[4]])?`<span lang="fi">${esc(DATA.toimialat[r[4]])}</span>`:'',ei(DATA.muodot[r[5]])?`<span lang="fi">${esc(DATA.muodot[r[5]])}</span>`:'',esc(t('tKunnat',ostajat)),`<a href="https://tietopalvelu.ytj.fi/yritys/${encodeURIComponent(r[0])}" target="_blank" rel="noopener">${t('ytj')}<span class="sr">${t('nt')}</span></a>`].filter(Boolean).join(' · ');
   const vakiV=j=>K[j].vaki.reduce((a,b)=>a+b,0), kuntaE=j=>K[j].vuodet.reduce((a,v)=>a+v.eur,0), rivitY=r[6].reduce((a,x)=>a+(x?x[0]:0),0);
-  $('tSisalto').innerHTML=`<div class="kpi" style="margin:0 0 16px"><div class="v">${short(kaikki)}</div><div class="sub" style="margin:0">${t('tKaikki',Y[0]+'–'+Y[Y.length-1])}</div></div>
+  $('tSisalto').innerHTML=`<div class="kpi" style="margin:0 0 16px"><div class="v" data-rk="toim" data-rv="${kaikki}" data-rf="short">${short(kaikki)}</div><div class="sub" style="margin:0">${t('tKaikki',Y[0]+'–'+Y[Y.length-1])}</div></div>
     <div class="years" style="margin:0 0 12px" role="group" aria-label="${t('tMit')}"><button type="button" data-tm="e" aria-pressed="${S.tm==='e'}">${t('tMitE')}</button><button type="button" data-tm="a" aria-pressed="${S.tm==='a'}">${t('tMitA')}</button></div>
     <div class="chart" id="tKaavio"></div><ul class="sarjat" id="tSelite"></ul>
     <div class="tblwrap" tabindex="0" role="region" aria-labelledby="tNimi"><table><thead><tr><th scope="col">${t('hYearCol')}</th>${K.map(k=>`<th scope="col" class="num">${esc(kn(k.koti))} €</th>`).join('')}<th scope="col" class="num">${t('hSum')}</th></tr></thead>
@@ -459,15 +473,15 @@ function piirraToimittaja(){
     <tbody>${K.map((k,j)=>{ const x=r[6][j]; return x&&x[2].length? x[2].map((tl,i)=>`<tr>${i?'':`<th scope="row" rowspan="${x[2].length}" style="position:static;background:none;vertical-align:top">${esc(kn(k.koti))}</th>`}<td class="name" lang="fi">${esc(DATA.tilit[tl[0]])}</td><td class="num">${fmt.format(tl[1])}</td><td class="num">${per[j]>0?pros(tl[1],per[j]):'–'}</td></tr>`).join('') : ''; }).join('')}</tbody></table></div>
     <p class="sub" style="margin:16px 0 8px">${t('tHistoria')}</p><div class="napit">${K.map((k,j)=>per[j]||(r[3][j]&&r[3][j].some(v=>v))? `<a class="nappi toinen" style="margin-top:0" href="${k.polku}index.html#nakyma=toimittaja&toimittaja=${encodeURIComponent(r[0])}${kl()}">${esc(kn(k.koti))}</a>` : '').join('')}</div>`;
   $('tSisalto').querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{ S.tm=b.dataset.tm; tallenna(); piirraToimittaja(); $('tSisalto').querySelector(`[data-tm="${S.tm}"]`).focus(); });
-  toimittajaKaavio();
+  rullaa($('tSisalto'),MUODOT); toimittajaKaavio();
 }
 function piirra(){
   kortit(); if(S.view==='toimittajahaku') piirraToimittaja(); if(S.view!=='vertailu') return;
   const yi=S.year, vuosi=Y[yi]; tallenna();
   $('years').innerHTML=Y.map((v,i)=>`<button type="button" data-y="${i}" aria-pressed="${i===yi}">${v}</button>`).join('');
   $('years').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.year=+b.dataset.y; piirra(); $('years').querySelector(`[data-y="${S.year}"]`).focus(); });
-  $('kpit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi"><h2>${esc(kn(k.koti))}</h2><div class="v">${short(v.eur)}</div><dl><dt>${t('sup')}</dt><dd>${fmt.format(v.sup)}</dd><dt>${t('rows')}</dt><dd>${fmt.format(v.n)}</dd><dt>${t('oma')}</dt><dd>${pros(v.oma,v.eur)}</dd><dt>${t('vs')}</dt><dd>${pros(v.vs,v.eur)}</dd><dt>${t('perAs')}</dt><dd>${fmt.format(Math.round(v.eur/k.vaki[yi]))} €</dd></dl><a href="${k.polku}index.html#nakyma=yhteenveto&vuosi=${vuosi}${kl()}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
-  kaavio();
+  $('kpit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi"><h2>${esc(kn(k.koti))}</h2><div class="v" data-rk="vert${k.avain}" data-rv="${v.eur}" data-rf="short">${short(v.eur)}</div><dl><dt>${t('sup')}</dt><dd>${fmt.format(v.sup)}</dd><dt>${t('rows')}</dt><dd>${fmt.format(v.n)}</dd><dt>${t('oma')}</dt><dd>${pros(v.oma,v.eur)}</dd><dt>${t('vs')}</dt><dd>${pros(v.vs,v.eur)}</dd><dt>${t('perAs')}</dt><dd>${fmt.format(Math.round(v.eur/k.vaki[yi]))} €</dd></dl><a href="${k.polku}index.html#nakyma=yhteenveto&vuosi=${vuosi}${kl()}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
+  rullaa($('kpit'),MUODOT); kaavio();
   $('vuodet').innerHTML=`<thead><tr><th scope="col">${t('hYearCol')}</th>${K.map(k=>`<th scope="col" class="num">${esc(kn(k.koti))} €</th>`).join('')}</tr></thead><tbody>${Y.map((v,i)=>`<tr><th scope="row" style="position:static;background:none">${i===yi?`<b>${v}</b>`:v}</th>${K.map(k=>`<td class="num">${fmt.format(k.vuodet[i].eur)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   $('ryhmaH').textContent=t('ryhmaH',vuosi);
   const jarj=[0,1,2,3,5,4].filter(g=>K.some(k=>k.vuodet[yi].ryhmat[g]));
@@ -499,7 +513,7 @@ $('teema').onclick=()=>{ const on=!tumma(); if(on) document.documentElement.data
 let leveys=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==leveys){ leveys=innerWidth; if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') toimittajaKaavio(); } });
 document.addEventListener('click',e=>{ const a=e.target.closest('a[data-nakyma]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); if(a.dataset.nakyma!==S.view) vaihda(a.dataset.nakyma,!a.closest('#nakymat')); });
 addEventListener('popstate',()=>{ S.q=''; S.tq=''; S.yt=null; S.tm='e'; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('tq').value=S.tq; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
-kaanna(); naytaTeema(); naytaNakyma();
+kaanna(); naytaTeema(); naytaNakyma(); kortitSisaan();
 </script>
 </body>
 </html>

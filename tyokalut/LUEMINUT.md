@@ -31,7 +31,8 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── tarkista_sivu.js      laaja selaintarkistus Paimion sivulle (Playwright ja axe)
     ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
     ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
-    ├── juuri_template.html   etusivun pohja (esittely, vertailu, ohje)
+    ├── juuri_template.html   etusivun pohja (esittely, vertailu, toimittaja, ohje)
+    ├── liike.js              animaatiot ja kaavioiden vihjelaatikko, upotetaan molempiin pohjiin
     ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
     ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
@@ -108,7 +109,7 @@ Jos kunnan aineistossa ei ole toimielintä, sivu piilottaa toimielimen rajauksen
 
 ## Sivun muokkaaminen
 
-Ulkoasu ja toiminnot ovat tiedostossa `template.html`. Paikkamerkit `__DATA__`, `__MAP__`, `__FONT__`, `__HERO__`, `__DOWNLOADS__`, `__YEARS__`, `__VERSION__`, `__URL__`, `__LAHDESIVU__` ja `__KUNNAT__` korvataan ajon aikana. Kunnan nimi kirjoitetaan pohjaan merkeillä `@@FI_GEN@@`, `@@SV_NIMI@@` ja niin edelleen, ja ne korvataan tiedoston `kunnat.json` taivutusmuodoilla. Skripti pysähtyy, jos jokin niistä puuttuu.
+Ulkoasu ja toiminnot ovat tiedostossa `template.html`. Paikkamerkit `__DATA__`, `__MAP__`, `__FONT__`, `__HERO__`, `__DOWNLOADS__`, `__YEARS__`, `__VERSION__`, `__URL__`, `__LAHDESIVU__` ja `__KUNNAT__` korvataan ajon aikana, ja kohtaan `/*__LIIKE__*/` upotetaan tiedosto `liike.js`. Kunnan nimi kirjoitetaan pohjaan merkeillä `@@FI_GEN@@`, `@@SV_NIMI@@` ja niin edelleen, ja ne korvataan tiedoston `kunnat.json` taivutusmuodoilla. Skripti pysähtyy, jos jokin niistä puuttuu.
 
 Tekstit ja kielet: suomenkieliset kiinteät tekstit ovat HTML:ssä, ja jokaisella käännettävällä elementillä on avain (`data-t="avain"`, attribuuteille `data-ta="aria-label:avain"`). Ruotsin ja englannin tekstit ovat samoilla avaimilla skriptin taulukossa `T`, jossa ovat myös koodissa muodostettavat tekstit kaikilla kolmella kielellä (funktio `t`). Kun lisäät tekstin, lisää avain kaikkiin kieliin; `tarkista_sivu.js` ilmoittaa puuttuvasta käännöksestä. Aineiston arvoja ei käännetä, paitsi taulukon `ARVOT` yleiset luokat, maakunnat ja kuntien ruotsinkieliset nimet.
 

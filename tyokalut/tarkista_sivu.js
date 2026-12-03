@@ -26,6 +26,8 @@ const kohdistus = sivu => sivu.evaluate(() => { const a = document.activeElement
 
 (async () => {
   const selain = await chromium.launch();
+  // Tarkistukset ajetaan ilman liikettä (prefers-reduced-motion), jotta tulokset eivät riipu animaatioiden vaiheesta.
+  const alkuperainen = selain.newPage.bind(selain); selain.newPage = (o = {}) => alkuperainen({ reducedMotion: 'reduce', ...o });
 
   for (const leveys of LEVEYDET) {
     console.log(`\nSaavutettavuus ${leveys} px`);

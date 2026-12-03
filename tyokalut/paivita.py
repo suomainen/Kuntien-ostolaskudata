@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.4.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.5.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -557,6 +557,7 @@ def kokoa_sivu(data, lahteet, vuodet, kunta='paimio'):
     for merkki, arvo in (('__DATA__', data_json), ('__MAP__', (HERE / 'kartta.json').read_text(encoding='utf-8')),
                          ('__FONT__', b64('rubik-latin.woff2')), ('__HERO__', b64('hero.svg')),
                          ('__DOWNLOADS__', lataukset), ('__YEARS__', f'{vuodet[0]}–{vuodet[-1]}'),
+                         ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO + k['polku']), ('__LAHDESIVU__', k['lahdesivu']),
                          ('__KUNNAT__', kuntalinkit(kunta))):
         if merkki not in sivu:
@@ -684,6 +685,7 @@ def kokoa_vertailu(luvut, vuodet):
     sivu = (HERE / 'juuri_template.html').read_text(encoding='utf-8')
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
+                         ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO)):
         if merkki not in sivu:
             sys.exit(f'juuri_template.html: paikkamerkki {merkki} puuttuu')

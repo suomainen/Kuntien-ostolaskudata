@@ -20,6 +20,8 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
 
 (async () => {
   const selain = await chromium.launch();
+  // Tarkistukset ajetaan ilman liikettä (prefers-reduced-motion), jotta tulokset eivät riipu animaatioiden vaiheesta.
+  const alkuperainen = selain.newPage.bind(selain); selain.newPage = (o = {}) => alkuperainen({ reducedMotion: 'reduce', ...o }); // liike tarkistetaan erikseen lopussa
   const uusi = async leveys => {
     const s = await selain.newPage({ viewport: { width: leveys, height: 900 } });
     s.virheet = []; s.pyynnot = [];
@@ -109,6 +111,39 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));
     tarkista(s.pyynnot.length === 0, 'ei ulkoisia pyyntöjä', s.pyynnot.join(' '));
     await s.close();
+  }
+
+  console.log('\nLiike');
+  {
+    const s = await selain.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+    const jsVirheet = []; s.on('pageerror', e => jsVirheet.push(e.message));
+    await s.goto(osoite('lieto/') + '#nakyma=yhteenveto');
+    const luku = () => s.evaluate(() => ({ bar: parseFloat(getComputedStyle(document.querySelector('#yearChart .bar')).height), kohde: parseFloat(document.querySelector('#yearChart .bar').style.height) / 100 * document.querySelector('#yearChart .area').clientHeight,
+      kpi: document.querySelector('#kpis .v').textContent, alku: document.body.classList.contains('alku') }));
+    const a = await luku(); await s.waitForTimeout(1500); const b = await luku();
+    tarkista(a.alku && a.bar < b.bar * 0.9 && Math.abs(b.bar - b.kohde) < 2 && !b.alku, 'pylväät kasvavat perusviivalta ja kortit tulevat sisään sivun avautuessa', JSON.stringify([a, b]));
+    tarkista(a.kpi !== b.kpi && b.kpi === await s.evaluate(() => MUODOT.short(+document.querySelector('#kpis .v').dataset.rv)), 'tunnusluku rullaa ja päätyy oikeaan arvoon', JSON.stringify([a.kpi, b.kpi]));
+    await s.click('#yearChart .col:nth-of-type(2)'); await s.waitForTimeout(60); const c = await s.evaluate(() => document.querySelector('#kpis .v').textContent); await s.waitForTimeout(700); const d = await luku();
+    tarkista(c !== d.kpi && d.kpi !== b.kpi, 'vuoden vaihto rullaa tunnusluvun uuteen arvoon', JSON.stringify([b.kpi, c, d.kpi]));
+    await axe(s, 'liikkeen jälkeen, yhteenveto');
+    await s.click('#t-kehitys'); await s.waitForTimeout(1200);
+    const laatikko = await s.locator('#kKaavio svg').boundingBox(); await s.mouse.move(laatikko.x + laatikko.width * 0.5, laatikko.y + laatikko.height * 0.5); await s.waitForTimeout(300);
+    const v = await s.evaluate(() => ({ nakyy: getComputedStyle(document.getElementById('tip')).display === 'block', teksti: document.getElementById('tip').textContent, risti: document.querySelector('#kKaavio .risti').style.opacity }));
+    tarkista(v.nakyy && /^20\d\d/.test(v.teksti) && v.risti === '1', 'viivakaavion päällä näkyy pystyviiva ja vihjelaatikko, jossa on vuosi ja sarjojen arvot', JSON.stringify(v));
+    await s.mouse.move(5, 5); await s.waitForTimeout(200); tarkista(await s.evaluate(() => getComputedStyle(document.getElementById('tip')).display === 'none'), 'vihjelaatikko katoaa, kun hiiri poistuu kaaviosta');
+    await s.goto('about:blank'); await s.goto(osoite('') + '#nakyma=toimittajahaku&yt=0204819-8'); await s.waitForTimeout(1300);
+    const d1 = await s.evaluate(() => document.querySelector('#tKaavio path[data-s="0"]').getAttribute('d')); await s.click('[data-tm="a"]'); await s.waitForTimeout(150);
+    const d2 = await s.evaluate(() => document.querySelector('#tKaavio path[data-s="0"]').getAttribute('d')); await s.waitForTimeout(700); const d3 = await s.evaluate(() => document.querySelector('#tKaavio path[data-s="0"]').getAttribute('d'));
+    tarkista(d1 !== d2 && d2 !== d3 && d1 !== d3, 'viivat liukuvat uuteen muotoon, kun mittari vaihtuu', [d1, d2, d3].map(x => x.slice(0, 30)).join(' | '));
+    await axe(s, 'liikkeen jälkeen, etusivun toimittaja');
+    tarkista(jsVirheet.length === 0, 'ei JavaScript-virheitä', jsVirheet.join(' | '));
+    await s.close();
+    const r = await selain.newPage({ viewport: { width: 1280, height: 900 } });   // vähennetty liike: kaikki on heti lopullisessa tilassa
+    await r.goto(osoite('lieto/') + '#nakyma=yhteenveto');
+    const heti = await r.evaluate(() => ({ bar: parseFloat(getComputedStyle(document.querySelector('#yearChart .bar')).height), kohde: parseFloat(document.querySelector('#yearChart .bar').style.height) / 100 * document.querySelector('#yearChart .area').clientHeight,
+      kpi: document.querySelector('#kpis .v').textContent === MUODOT.short(+document.querySelector('#kpis .v').dataset.rv), alku: document.body.classList.contains('alku') }));
+    tarkista(Math.abs(heti.bar - heti.kohde) < 2 && heti.kpi && !heti.alku, 'vähennetyn liikkeen asetuksella mitään ei animoida', JSON.stringify(heti));
+    await r.close();
   }
 
   await selain.close();

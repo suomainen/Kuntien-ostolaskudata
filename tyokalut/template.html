@@ -263,6 +263,11 @@ tbody tr:hover .rowbtn .rt,.rowbtn:focus-visible .rt{text-decoration:underline}
 .rowbtn[aria-pressed="true"]{font-weight:600}
 .mapsel{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:400;margin:0 0 10px;max-width:320px}
 .mapsel select{font:inherit;font-weight:400;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--input-line);border-radius:8px;padding:8px 10px;min-height:42px}
+@keyframes nousu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.alku .kpi,.alku .card{animation:nousu .45s cubic-bezier(0.16, 1, 0.3, 1) both;animation-delay:calc(var(--j,0)*60ms)}
+.risti{stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3;pointer-events:none;transition:transform .12s ease-out,opacity .12s}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.card,.kpi{transition:border-color .15s}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media (max-width:560px){
   #supTable th:nth-child(2),#supTable td:nth-child(2){display:none}
@@ -1190,11 +1195,13 @@ function yearsNav(){
 }
 
 const tip=$('tip');
+/*__LIIKE__*/
+const MUODOT={short:v=>short(v), int:v=>fmtE.format(Math.round(v)), pct:v=>v.toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})+' %'};
 function showTip(e,html){ tip.innerHTML=html; tip.style.display='block'; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); const y=Math.max(8,e.clientY-tip.offsetHeight-12); tip.style.left=x+'px'; tip.style.top=y+'px'; }
 function hideTip(){ tip.style.display='none'; }
 
 function colChart(el, items, opts={}){
-  const max=Math.max(1,...items.map(i=>i.v));
+  const max=Math.max(1,...items.map(i=>i.v)), ennen=palkitEnnen(el,'.bar','height','data-i');
   el.innerHTML='<div class="axisline"></div>'+items.map((it,i)=>{
     const h=Math.max(0,it.v)/max*100;
     // Painikkeen nimi alkaa näkyvällä tekstillä (puheohjaus), tarkka summa on ruudunlukijalle lisänä
@@ -1208,6 +1215,7 @@ function colChart(el, items, opts={}){
     c.onmouseleave=hideTip;
     if(opts.click){ c.onclick=()=>opts.click(it); c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();opts.click(it);} }; }
   });
+  palkitLiikkeelle(el,'.bar','height','data-i',ennen);
 }
 
 function hbars(el,key,agg,limit){
@@ -1216,7 +1224,7 @@ function hbars(el,key,agg,limit){
   arr.sort((a,b)=>b[m]-a[m]);
   const total=arr.reduce((s,a)=>s+Math.max(0,a[m]),0);   // osuudet lasketaan positiivisista summista
   if(limit) arr=arr.slice(0,limit);
-  const max=Math.max(1,...arr.map(a=>a[m]));
+  const max=Math.max(1,...arr.map(a=>a[m])), ennen=palkitEnnen(el,'.fill','width','data-k');
   el.innerHTML = arr.length? arr.map(a=>{
     const v=a[m]; const pct= (total && v>=0)? (v/total*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %' : '–';
     return `<div class="hrow ${S[key]===a.k?'on':''}" data-k="${a.k}" tabindex="0" role="button" aria-pressed="${S[key]===a.k}">
@@ -1230,6 +1238,7 @@ function hbars(el,key,agg,limit){
     r.onmousemove=e=>showTip(e,`<b>${esc(dn(key,k))}</b><br>${eur(a.eur)}<br>${t('nSup',fmtE.format(a.n))}`);
     r.onmouseleave=hideTip;
   });
+  palkitLiikkeelle(el,'.fill','width','data-k',ennen);
 }
 
 // Rivin lopun kuvake kertoo, mitä napsautus tekee: nuoli avaa toimittajan laskurivit, suppilo rajaa raportin
@@ -1358,6 +1367,7 @@ function restoreFocus(key){ if(!key) return; const el=document.querySelector(key
 let ekaPiirto=true, ilmoitus='';   // ilmoitus: seuraavan piirron tilaviestin alku (kielen tai ulkoasun vaihto)
 function update(){
   const focusKey=currentFocusKey();
+  naytaNakyma();   // näkymä esiin ennen piirtoa, jotta palkkien liike näkyy
   saveHash(); yearsNav(); chips();
   for(const [id,k] of VALIKOT) $(id).value = S[k]===null?'':S[k];
   $('f-vuosi').value=S.year;
@@ -1387,11 +1397,12 @@ function update(){
   // KPIs
   const yl = S.year===null? `${Y[0]}–${Y[Y.length-1]}` : Y[S.year];
   $('kpis').innerHTML = [
-    [t('kTot'), short(tot), (S.month!==null? monthLabel(S.month) : yl) + (hyv<0? t('credits',short(hyv)):'')],
-    [t('kSup'), fmtE.format(sups.size), t('kSupS')],
-    [t('kPaimio'), tot? (paimio/tot*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–', short(paimio)],
-    [t('kVs'), tot? (vs/tot*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–', short(vs)],
-  ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+    [t('kTot'), short(tot), (S.month!==null? monthLabel(S.month) : yl) + (hyv<0? t('credits',short(hyv)):''), ['tot',tot,'short']],
+    [t('kSup'), fmtE.format(sups.size), t('kSupS'), ['sup',sups.size,'int']],
+    [t('kPaimio'), tot? (paimio/tot*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–', short(paimio), tot>0&&['oma',paimio/tot*100,'pct']],
+    [t('kVs'), tot? (vs/tot*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–', short(vs), tot>0&&['vs',vs/tot*100,'pct']],
+  ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v"${k[3]?` data-rk="${k[3][0]}" data-rv="${k[3][1]}" data-rf="${k[3][2]}"`:''}>${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  rullaa($('kpis'),MUODOT);
   $('lisaluvut').textContent=t('kMore',fmtE.format(tos.size),fmtE.format(n),eur(n?tot/n:0),fmtE.format([...dimAgg.toimiala.keys()].filter(k=>tiedossa(D.toimiala[k])).length),fmtE.format(tiliAgg.size));
   // year chart
   $('yearChart').parentElement.querySelector('.sub').textContent = S.month===null ? t('yearSub') : (S.month===0 ? t('yearSubOther') : t('yearSubMonth',MN[S.month-1]));
@@ -1513,14 +1524,14 @@ function lineChart(el, sel, sarjat, o={}){
   for(let j=1;j<paat.length;j++) if(paat[j].y-paat[j-1].y<13) paat[j].y=paat[j-1].y+13;
   sarjat.forEach((s,k)=>{ const c=varit[k%varit.length]; let d='', jatkuu=false;
     s.vals.forEach((v,i)=>{ if(v===null){ jatkuu=false; return; } d+=(jatkuu?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1); jatkuu=true; });
-    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g+=`<path data-s="${k}" d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     s.vals.forEach((v,i)=>{ if(v!==null) g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${c}" data-s="${k}" data-i="${i}"/>`; });
   });
   if(sarjat.length>1) paat.forEach(e=>{ g+=`<text class="nro" x="${x(e.i)+9}" y="${e.y+4}" style="fill:${varit[e.k%varit.length]}">${e.k+1}</text>`; });
   const kuvaus=sarjat.map(s=>{ const a=s.vals.map((v,i)=>[v,i]).filter(e=>e[0]!==null); return a.length? `${s.name}: ${Y[a[0][1]]} ${fmt(a[0][0])}, ${Y[a[a.length-1][1]]} ${fmt(a[a.length-1][0])}` : s.name; }).join('; ');
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label+'. '+kuvaus)}">${g}</svg>`;
-  el.querySelectorAll('circle').forEach(c=>{ const s=sarjat[+c.dataset.s], i=+c.dataset.i;
-    c.onmousemove=e=>showTip(e,`<b>${esc(s.name)}</b><br>${Y[i]}: ${fmt(s.vals[i])}`); c.onmouseleave=hideTip; });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" data-pohja="${y(Math.max(min,0)).toFixed(1)}" aria-label="${esc(o.label+'. '+kuvaus)}">${g}</svg>`;
+  ristikko(el,{xs:Y.map((_,i)=>x(i)),yla:Tp,ala:H-B,otsikot:Y.map(String),muoto:fmt,sarjat:sarjat.map((s,k)=>({nimi:(sarjat.length>1?(k+1)+'. ':'')+s.name,vari:varit[k%varit.length],vals:s.vals}))});
+  viivatLiikkeelle(el);
   sel.innerHTML=sarjat.map((s,k)=>{ let i=s.vals.length-1; while(i>=0&&s.vals[i]===null) i--;
     return `<li><i style="background:${varit[k%varit.length]}"></i>${sarjat.length>1?`<b>${k+1}</b>`:''}<span${s.la||''}>${esc(s.name)}</span>${i>=0?`<span class="a">${Y[i]}: ${fmt(s.vals[i])}</span>`:''}</li>`; }).join('');
 }
@@ -1676,11 +1687,12 @@ function toimittajaNakyma(){
   $('tTiedot').innerHTML=supTiedot(s)+(sp[P.YT]? ` · <a href="https://tietopalvelu.ytj.fi/yritys/${encodeURIComponent(sp[P.YT])}" target="_blank" rel="noopener">${t('ytjLink')}<span class="sr">${t('nt')}</span></a>` : '');
   const paras=Y.map((_,i)=>i).filter(i=>nY[i]>0).sort((a,b)=>H.sija[s][a]-H.sija[s][b])[0];
   $('tKpis').innerHTML=[
-    [t('kTot'), short(H.kaikki[s]), `${Y[0]}–${Y[Y.length-1]}`],
+    [t('kTot'), short(H.kaikki[s]), `${Y[0]}–${Y[Y.length-1]}`, ['ttot',H.kaikki[s],'short']],
     [t('kActive'), vuodet.length===1? vuodet[0] : `${vuodet[0]}–${vuodet[vuodet.length-1]}`, t('nYears',vuodet.length,Y.length)],
-    [t('kRowsAll'), fmtE.format(rows.length), t('kRowsS',fmtE.format(new Set(rows.map(r=>r[C.Y]*1e10+r[C.TOS])).size))],
+    [t('kRowsAll'), fmtE.format(rows.length), t('kRowsS',fmtE.format(new Set(rows.map(r=>r[C.Y]*1e10+r[C.TOS])).size)), ['trows',rows.length,'int']],
     [t('kBest'), t('rank',H.sija[s][paras]), t('kBestS',Y[paras],fmtE.format(H.lkm[paras]))],
-  ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v"${k[3]?` data-rk="${k[3][0]}" data-rv="${k[3][1]}" data-rf="${k[3][2]}"`:''}>${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  rullaa($('tKpis'),MUODOT);
   const valitseVuosi=i=>{ S.supYear= S.supYear===i?null:i; tRaja=500; update(); };
   $('tChips').innerHTML=(ty!==null? `<span class="chip"><b>${t('year')}:</b> ${Y[ty]}<button type="button" id="tVuosiPois" aria-label="${t('rmFilter')}">×</button></span><button type="button" class="linkbtn" id="tKaikkiVuodet">${t('showAllYears')}</button>` : '')+'';
   for(const id of ['tVuosiPois','tKaikkiVuodet']) if($(id)) $(id).onclick=()=>{ S.supYear=null; tRaja=500; update(); $('tNimi').focus({preventScroll:true}); };
@@ -1832,6 +1844,7 @@ try{ $('vinkki').hidden= localStorage.getItem('paimio-ostolaskut-vinkki')==='1';
 $('vinkkiSulje').onclick=()=>{ $('vinkki').hidden=true; try{ localStorage.setItem('paimio-ostolaskut-vinkki','1'); }catch(e){} $('t-'+S.view).focus(); };
 kaanna(); naytaTeema();
 update();
+kortitSisaan();
 if(avattava!==null) openSup(avattava);
 </script>
 </body>
