@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.5.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.6.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -528,13 +528,56 @@ def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta='paimio'):
                 kynnys=ARVIO_KYNNYS, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
 
 
-def kuntalinkit(kunta):
-    """Sivupalkin linkit kuntien sivuille ja vertailuun. Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
-    ylos = '' if kunta == 'juuri' else '../'
-    osat = [f'<a class="koti" href="{ylos}index.html" data-t="home">Etusivu</a>'] + [f'<a href="{ylos}{k["polku"]}index.html" data-kunta="{k["koti"]}"{' aria-current="page"' if avain == kunta else ''}>{k["koti"]}</a>'
-            for avain, k in KUNNAT.items()]
-    osat.append(f'<a href="{ylos}index.html#nakyma=vertailu" data-t="compare">Vertailu</a>')
-    return ''.join(osat)
+KUVAKKEET = json.loads((HERE / 'kuvakkeet.json').read_text(encoding='utf-8'))      # Fluent Emoji Flat (Microsoft, MIT)
+NAKYMAT = (('ohje', 'tabO', 'Ohje', 'open-book'), ('yhteenveto', 'tabY', 'Yhteenveto', 'bar-chart'),
+           ('kehitys', 'tabK', 'Kehitys', 'chart-increasing'), ('toimittaja', 'tabT', 'Toimittaja', 'handshake'))
+
+
+def kuvake(nimi):
+    """Koristekuvake SVG:nä. Merkitys on aina myös tekstinä vieressä."""
+    return KUVAKKEET[nimi].replace('<svg ', '<svg class="kuvake" aria-hidden="true" focusable="false" ', 1)
+
+
+def kuvakkeet_paikalleen(sivu):
+    """Pohjan merkinnät __K:nimi__ kuvakkeiksi ja /*__KUVAKKEET__*/ JavaScript-taulukoksi."""
+    sivu = re.sub(r'__K:([a-z-]+)__', lambda m: kuvake(m.group(1)), sivu)
+    js = (f'/* {KUVAKKEET["_lisenssi"]} */\nconst KUVAKKEET=' + json.dumps({n: v for n, v in KUVAKKEET.items() if not n.startswith('_')}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n'
+          "const kuvake=(nimi,koko=22)=>KUVAKKEET[nimi].replace('<svg ',`<svg class=\"kuvake\" width=\"${koko}\" height=\"${koko}\" aria-hidden=\"true\" focusable=\"false\" `);")
+    return sivu.replace('/*__KUVAKKEET__*/', js)
+
+
+def kunnan_nakymat(k, ylos, luokka='pl ala'):
+    return ''.join(f'<a class="{luokka}" href="{ylos}{k["polku"]}index.html#nakyma={n}">{kuvake(ik)}<span data-t="{avain}">{nimi}</span></a>' for n, avain, nimi, ik in NAKYMAT)
+
+
+def navipuu(kunta):
+    """Kunnan sivun sivuvalikko: etusivu ja sen työkalut, sitten kunnat haitareina. Palauttaa osat ennen ja jälkeen nykyisen kunnan näkymien.
+    Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
+    alku = (f'<a class="pl" href="../index.html">{kuvake("house")}<span data-t="home">Etusivu</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=vertailu">{kuvake("balance-scale")}<span data-t="compare">Vertailu</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittaja kaikissa kunnissa</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=opas">{kuvake("open-book")}<span data-t="navGuide">Sivuston ohje</span></a>'
+            '<p class="sideh" data-t="navKunnat">Kunnat</p>')
+    loppu, nyt_ohi = '', False
+    for avain, k in KUNNAT.items():
+        otsikko = f'<summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>'
+        if avain == kunta:
+            alku += f'<details class="pk nyt" id="pkNyt" open>{otsikko}'
+            loppu += '</details>'
+            nyt_ohi = True
+        else:
+            osa = f'<details class="pk">{otsikko}{kunnan_nakymat(k, "../")}</details>'
+            if nyt_ohi: loppu += osa
+            else: alku += osa
+    return alku, loppu
+
+
+def valikkolinkit(kunta):
+    """Kapean näytön valikon lisälinkit kunnan sivulla: etusivu, sen työkalut ja muut kunnat."""
+    osat = [('../index.html', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', '<span data-t="compare">Vertailu</span>'),
+            ('../index.html#nakyma=toimittajahaku', '<span data-t="navSup">Toimittaja kaikissa kunnissa</span>')]
+    osat += [(f'../{k["polku"]}index.html', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
+    return '\n      '.join(f'<li class="vainvalikko"><a href="{osoite}">{teksti}</a></li>' for osoite, teksti in osat)
 
 
 def kuntamerkit(kunta):
@@ -559,10 +602,11 @@ def kokoa_sivu(data, lahteet, vuodet, kunta='paimio'):
                          ('__DOWNLOADS__', lataukset), ('__YEARS__', f'{vuodet[0]}–{vuodet[-1]}'),
                          ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO + k['polku']), ('__LAHDESIVU__', k['lahdesivu']),
-                         ('__KUNNAT__', kuntalinkit(kunta))):
+                         ('__PUU_ALKU__', navipuu(kunta)[0]), ('__PUU_LOPPU__', navipuu(kunta)[1]), ('__VALIKKO__', valikkolinkit(kunta))):
         if merkki not in sivu:
             sys.exit(f'template.html: paikkamerkki {merkki} puuttuu')
         sivu = sivu.replace(merkki, arvo)
+    sivu = kuvakkeet_paikalleen(sivu)
     kohde = ROOT / k['polku'] / 'index.html'
     kohde.parent.mkdir(parents=True, exist_ok=True)
     kohde.write_text(sivu, encoding='utf-8', newline='\n')
@@ -686,12 +730,13 @@ def kokoa_vertailu(luvut, vuodet):
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
                          ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
-                         ('__KUNNAT__', '\n    '.join(f'<a href="{k["polku"]}index.html" data-kunta="{k["koti"]}" data-polku="{k["polku"]}">{k["koti"]}</a>' for k in KUNNAT.values())),
+                         ('__KUNNAT__', '\n    '.join(f'<details class="mk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())),
                          ('__LAHTEET__', '\n    '.join(f'<a href="{k["lahdesivu"]}" target="_blank" rel="noopener" data-lahde="{k["koti"]}"><span>{k["koti"]}: ostolaskut</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>' for k in KUNNAT.values())),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO)):
         if merkki not in sivu:
             sys.exit(f'juuri_template.html: paikkamerkki {merkki} puuttuu')
         sivu = sivu.replace(merkki, arvo)
+    sivu = kuvakkeet_paikalleen(sivu)
     kohde = ROOT / 'index.html'
     kohde.write_text(sivu, encoding='utf-8', newline='\n')
     kirjoita_vertailuohjaus()

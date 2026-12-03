@@ -32,6 +32,7 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
     ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
     ├── juuri_template.html   etusivun pohja (esittely, vertailu, toimittaja, ohje)
+    ├── kuvakkeet.json        valikoiden kuvakkeet SVG:nä (Fluent Emoji Flat, © Microsoft, MIT); pohjassa merkintä __K:nimi__
     ├── liike.js              animaatiot ja kaavioiden vihjelaatikko, upotetaan molempiin pohjiin
     ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
     ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain

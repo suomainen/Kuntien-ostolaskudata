@@ -2,6 +2,14 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.6.0
+
+- Kuntien sivujen vasen valikko on uusittu: ylimpänä Etusivu ja etusivun työkalut (Vertailu, Toimittaja kaikissa kunnissa, Sivuston ohje), sitten kunnat haitareina, joiden alla ovat kunnan näkymät. Kapealla näytöllä samat linkit ovat valikossa. Etusivun valikossa kunnat ovat samoin haitareina.
+- Tunnusluvuissa on muutos edelliseen vuoteen ja pieni trendiviiva: kuntien sivujen Ostot yhteensä -luvussa sekä etusivun kuntakorteissa ja vertailussa.
+- Tyhjä tila: kun rajauksilla tai haulla ei löydy mitään, sivu kertoo sen selvästi ja tarjoaa painikkeen rajausten tai haun tyhjentämiseen.
+- Taulukoiden osuussarakkeissa on taustapalkki, josta suuruusluokan näkee silmäilemällä.
+- Valikoissa on värilliset kuvakkeet (Fluent Emoji Flat, © Microsoft, MIT): 🏠 house, ⚖️ balance-scale, 🔍 magnifying-glass-tilted-left, 📖 open-book, 🏛️ classical-building, 📊 bar-chart, 📈 chart-increasing ja 🤝 handshake. Kuvakkeet ovat koristeita, ja merkitys on aina tekstinä vieressä.
+
 ## 3.5.1
 
 - Etusivun näkymät (Esittely, Vertailu, Toimittaja, Ohje) ovat yläpalkissa sivuston nimen vieressä, ja nykyinen näkymä on korostettu.

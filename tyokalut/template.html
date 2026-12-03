@@ -377,12 +377,42 @@ td.tol{white-space:normal;min-width:120px;max-width:300px;overflow-wrap:anywhere
   #kpis{grid-template-columns:repeat(2,1fr)}
   .kpi{padding:12px 14px}
 }
-.kunnat{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.kunnat a{display:block;text-align:center;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
-.kunnat a.koti{grid-column:1/-1}
-.kunnat a:hover{border-color:var(--accent);background:var(--tint-2)}
-.kunnat a[aria-current="page"]{background:var(--head);border-color:var(--head);color:var(--bg)}
-@media (max-width:999px){.kunnat{grid-template-columns:repeat(4,1fr);margin-top:12px}}
+.kuvake{width:22px;height:22px;flex:none;display:inline-block;vertical-align:-0.22em}
+.muutos{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--tint);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.muutos i{font-style:normal;font-size:9px}
+.tyhja{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px dashed var(--edge);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.tyhja .kuvake{width:36px;height:36px}
+.tyhja b{display:block;color:var(--head);font-weight:600}
+.tyhja p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.tyhja div{flex:1 1 220px}
+td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transparent var(--p,0%));background-repeat:no-repeat}
+.kpi .l{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi .l .spark{width:64px;flex:none}
+.kpi{min-width:0}
+@media (max-width:420px){.kpi .l .spark{display:none}}
+.puu{display:flex;flex-direction:column;gap:2px}
+.puu .pl,.puu summary{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--head);text-decoration:none;font-weight:600;cursor:pointer;min-height:40px}
+.puu .pl:hover,.puu summary:hover{background:var(--tint)}
+.puu summary{list-style:none}.puu summary::-webkit-details-marker{display:none}
+.puu summary::after{content:"";margin-left:auto;margin-right:4px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.puu details[open]>summary::after{transform:rotate(45deg)}
+.puu details.nyt>summary{color:var(--head);background:var(--tint-2)}
+.puu .ala{font-weight:400;margin-left:14px}
+.puu .sideh{margin:14px 12px 4px}
+.puu .tabs{margin:2px 0 4px 14px}
+.puu .tabs button{flex-direction:row;align-items:center;gap:10px}
+.puu .tabs button .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.puu .tabs button .tt>span{display:none}
+.puu .tabs button b{font-weight:400;color:var(--head)}
+.puu .tabs button[aria-selected="true"] b{font-weight:600;color:var(--on-fill)}
+@media (max-width:999px){
+  .puu>.pl,.puu>.sideh,.puu>details:not(.nyt),.puu details.nyt>summary{display:none}
+  .puu .tabs{margin:14px 0 4px}
+  .puu .tabs button{justify-content:center}
+  .puu .tabs button b{font-weight:600;color:var(--accent)}
+  .puu .tabs button[aria-selected="true"] b{color:var(--on-fill)}
+}
+@media (max-width:420px){.puu .tabs button .kuvake{display:none}}
 </style>
 </head>
 <body>
@@ -399,6 +429,7 @@ td.tol{white-space:normal;min-width:120px;max-width:300px;overflow-wrap:anywhere
       <li class="vainvalikko"><a href="#sisalto" data-nakyma="kehitys" data-t="tabK">Kehitys</a></li>
       <li class="vainvalikko"><a href="#sisalto" data-nakyma="toimittaja" data-t="tabT">Toimittaja</a></li>
       <li><a href="#tietoa" data-t="about">Tietoa aineistosta</a></li>
+      __VALIKKO__
       <li><a href="https://github.com/suomainen/Kuntien-ostolaskudata" target="_blank" rel="noopener"><span data-t="navCode">Lähdekoodi</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a></li>
     </ul>
   </div>
@@ -418,13 +449,14 @@ td.tol{white-space:normal;min-width:120px;max-width:300px;overflow-wrap:anywhere
 
 <div class="lay">
 <aside class="side" id="sivu" aria-label="Näkymät ja rajaukset" data-ta="aria-label:sideLabel">
-  <nav class="kunnat" aria-label="Kunta" data-ta="aria-label:lKunta">__KUNNAT__</nav>
+  <nav class="puu" aria-label="Sivusto" data-ta="aria-label:navSite">__PUU_ALKU__
   <div class="tabs" id="tabit" role="tablist" aria-orientation="vertical" aria-label="Näkymä" data-ta="aria-label:view">
-    <button type="button" role="tab" id="t-ohje" aria-controls="p-ohje" aria-selected="true"><b data-t="tabO">Ohje</b><span data-t="tabOs">Aloita tästä: mitä sivulla on ja miten sitä käytetään</span></button>
-    <button type="button" role="tab" id="t-yhteenveto" aria-controls="p-yhteenveto" aria-selected="false" tabindex="-1"><b data-t="tabY">Yhteenveto</b><span data-t="tabYs">Valitun vuoden luvut, kartta ja toimittajat</span></button>
-    <button type="button" role="tab" id="t-kehitys" aria-controls="p-kehitys" aria-selected="false" tabindex="-1"><b data-t="tabK">Kehitys</b><span data-t="tabKs">Kaikki vuodet: trendit, uudet toimittajat ja paikallisuus</span></button>
-    <button type="button" role="tab" id="t-toimittaja" aria-controls="p-toimittaja" aria-selected="false" tabindex="-1"><b data-t="tabT">Toimittaja</b><span data-t="tabTs">Yhden toimittajan ostot koko historian ajalta</span></button>
+    <button type="button" role="tab" id="t-ohje" aria-controls="p-ohje" aria-selected="true">__K:open-book__<span class="tt"><b data-t="tabO">Ohje</b><span data-t="tabOs">Aloita tästä: mitä sivulla on ja miten sitä käytetään</span></span></button>
+    <button type="button" role="tab" id="t-yhteenveto" aria-controls="p-yhteenveto" aria-selected="false" tabindex="-1">__K:bar-chart__<span class="tt"><b data-t="tabY">Yhteenveto</b><span data-t="tabYs">Valitun vuoden luvut, kartta ja toimittajat</span></span></button>
+    <button type="button" role="tab" id="t-kehitys" aria-controls="p-kehitys" aria-selected="false" tabindex="-1">__K:chart-increasing__<span class="tt"><b data-t="tabK">Kehitys</b><span data-t="tabKs">Kaikki vuodet: trendit, uudet toimittajat ja paikallisuus</span></span></button>
+    <button type="button" role="tab" id="t-toimittaja" aria-controls="p-toimittaja" aria-selected="false" tabindex="-1">__K:handshake__<span class="tt"><b data-t="tabT">Toimittaja</b><span data-t="tabTs">Yhden toimittajan ostot koko historian ajalta</span></span></button>
   </div>
+  __PUU_LOPPU__</nav>
   <div class="rajaimet" id="rajaimet">
     <div class="sheethead"><h2 id="rajaaOts" data-t="filterTitle">Rajaa</h2><button type="button" class="btn kevyt" id="rajaaSulje" data-t="close">Sulje</button></div>
   <div class="yearbar"><span class="lbl" data-t="year">Vuosi</span><div class="years" id="years" role="group" aria-label="Vuosi" data-ta="aria-label:year"></div></div>
@@ -451,6 +483,7 @@ td.tol{white-space:normal;min-width:120px;max-width:300px;overflow-wrap:anywhere
   <div id="rajaus">
   <div class="vinkki" id="vinkki" hidden><p data-t="tip"><b>Vinkki:</b> napsauta toimittajan nimeä <svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>, niin sen laskurivit aukeavat sivuun. Napsauta tiliä, kuntaa, palkkia tai kartan kuntaa <svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>, niin koko raportti rajautuu siihen. Rajauksen saa pois napsauttamalla samaa kohtaa uudelleen.</p><button type="button" id="vinkkiSulje" data-t="tipClose">Selvä</button></div>
   <div class="chips" id="chips"></div>
+  <div class="tyhja" id="tyhjaTila" hidden>__K:magnifying-glass-tilted-left__<div><b data-t="emptyH">Rajauksilla ei löytynyt yhtään laskuriviä.</b><p data-t="emptyP">Poista jokin rajaus tai tyhjennä kaikki ja aloita alusta.</p></div><button class="btn" id="tyhjaNollaa" type="button" data-t="reset">Tyhjennä rajaukset</button></div>
   <section class="kpis" id="kpis" aria-label="Tunnusluvut" data-ta="aria-label:kpis"></section>
   <p class="lisaluvut" id="lisaluvut"></p>
   </div>
@@ -763,7 +796,7 @@ const T={
 fi:{
   title:'@@FI_GEN@@ ostolaskudata', nt:' (avautuu uuteen välilehteen)', milj:'M€', tuh:'t€',
   kk:['tammikuu','helmikuu','maaliskuu','huhtikuu','toukokuu','kesäkuu','heinäkuu','elokuu','syyskuu','lokakuu','marraskuu','joulukuu'],
-  all:'Kaikki', noRows:'Ei rivejä valinnalla.', nSup:n=>`${n} toimittajaa`, nRows:n=>`${n} riviä`,
+  chg:(p,y)=>`${p} vuodesta ${y}`, all:'Kaikki', noRows:'Ei rivejä valinnalla.', nSup:n=>`${n} toimittajaa`, nRows:n=>`${n} riviä`,
   allMonths:'Kaikki kuukaudet', otherDates:'Muiden vuosien päivämäärät', otherDatesL:'muiden vuosien päivämäärät',
   mapName:'Kuntakartta', noSup:'Ei toimittajia', noPurch:'ei ostoja', under:'alle', over:'yli',
   mapLabel:(sel,top)=>`Kuntakartta: toimittajien ostot kotikunnittain${sel?', valittu '+sel:''}. Suurimmat: ${top}. Kaikki kunnat ovat Kunta-valikossa ja Toimittajat kunnittain -luettelossa.`,
@@ -835,7 +868,7 @@ fi:{
 sv:{
   title:'@@SV_GEN@@ inköpsfakturor', nt:' (öppnas i en ny flik)', milj:'mn €', tuh:'t€',
   kk:['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'],
-  all:'Alla', noRows:'Inga rader med det här urvalet.', nSup:n=>`${n} leverantörer`, nRows:n=>`${n} rader`,
+  chg:(p,y)=>`${p} från ${y}`, emptyH:'Inga fakturarader hittades med avgränsningarna.', emptyP:'Ta bort någon avgränsning eller töm alla och börja om.', all:'Alla', noRows:'Inga rader med det här urvalet.', nSup:n=>`${n} leverantörer`, nRows:n=>`${n} rader`,
   allMonths:'Alla månader', otherDates:'Datum under andra år', otherDatesL:'datum under andra år',
   mapName:'Kommunkarta', noSup:'Inga leverantörer', noPurch:'inga inköp', under:'under', over:'över',
   mapLabel:(sel,top)=>`Kommunkarta: inköp enligt leverantörens hemkommun${sel?', vald '+sel:''}. Störst: ${top}. Alla kommuner finns i menyn Kommun och i listan Leverantörer per kommun.`,
@@ -915,7 +948,7 @@ sv:{
   gh8:'Att tänka på när du läser siffrorna', g8:`<ul><li>Från och med 2023 hör social- och hälsovården inte längre till staden, så inköpen minskar tydligt.</li><li>Hemkommunen säger inte var arbetet utförs. Ett riksomfattande företag syns i den kommun där huvudkontoret finns.</li><li>Organ och resultatområde för 2025 är delvis uppskattade. Uppskattade rader är märkta med en asterisk.</li><li>Leverantörens näringsgren och kommun beskriver nuläget, inte situationen när fakturan skrevs.</li><li>Fakturan visar summan, inte enhetspriset eller vilket avtal inköpet bygger på.</li><li>Tröskelvärden för upphandling och skyldigheten att konkurrensutsätta syns inte i fakturorna. Gällande tröskelvärden: ${ulos('https://www.hankinnat.fi/mika-julkinen-hankinta/kynnysarvot','hankinnat.fi (på finska)')}.</li><li>Närmare förklaringar och källor finns under <a href="#tietoa">Om materialet</a>.</li></ul>`,
   gh9:'Språk, utseende och tangentbord', g9:`<ul><li>Språket byts med knapparna FI, SV och EN i den övre balken. Namnen på konton, näringsgrenar och organ visas alltid på finska.</li><li>Månknappen byter till mörkt utseende. På en smal skärm finns länkarna bakom menyknappen.</li><li>Sidan kan användas med enbart tangentbord: tabb flyttar fokus, Enter eller mellanslag väljer, piltangenterna byter flik och Esc stänger leverantörspanelen.</li><li>På telefon visar tabellerna bara de viktigaste kolumnerna. Alla kolumner syns på en bredare skärm.</li></ul>`,
   gh0:'Välkommen', g0:`<p>Den här sidan har gjorts för att uppgifterna om stadens inköp ska vara lätt tillgängliga för alla. @@SV_STAD@@ publicerar sina inköpsfakturor som öppna data, men det är mödosamt att få en helhetsbild ur kalkylfiler. Här kan man bläddra i samma uppgifter: vad staden köper, av vem och hur mycket.</p><p>Sidan har gjorts med tanke på @@SV_BOR@@, särskilt företagarna. Du ser vad staden köper inom din bransch, av vem den köper nu och var det kunde finnas efterfrågan på ditt utbud.</p><p class="napit"><a class="btn" href="#sisalto" data-nakyma="yhteenveto">Öppna översikten</a><a class="btn toinen" href="#sisalto" data-nakyma="toimittaja">Sök ett företag</a><a class="btn toinen" href="#sisalto" data-nakyma="kehitys">Se utvecklingen</a></p>`,
-  compare:'Jämförelse', home:'Startsida', filterBtn:n=>n? `Avgränsa (${n})` : 'Avgränsa', showN:n=>`Visa ${n} leverantörer`, sideLabel:'Vyer och avgränsningar', filterTitle:'Avgränsa', close:'Stäng', selected:'Valt', lTol:'Näringsgren', lPalvelu:'Serviceklass',
+  compare:'Jämförelse', home:'Startsida', navSup:'En leverantör i alla kommuner', navGuide:'Webbplatsens guide', navKunnat:'Kommuner', navSite:'Webbplats', filterBtn:n=>n? `Avgränsa (${n})` : 'Avgränsa', showN:n=>`Visa ${n} leverantörer`, sideLabel:'Vyer och avgränsningar', filterTitle:'Avgränsa', close:'Stäng', selected:'Valt', lTol:'Näringsgren', lPalvelu:'Serviceklass',
   hAsk:'Fråga och föreslå', ask:`<p>Saknas någon uppgift, är något oklart eller hittade du ett fel? Berätta hur sidan kunde förbättras: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> eller ${ulos(ISSUES_URL,'issues på GitHub')}. Varje förslag läses, förr eller senare 😁</p><p>Sidan har gjorts av Oskari Summanen. Mer om upphovsmannen: ${ulos('https://summanen.org','summanen.org')}.</p>`,
   kMore:(tos,rivit,ka,tol,tilit)=>`${tos} verifikat · ${rivit} rader · genomsnittlig rad ${ka} · ${tol} näringsgrenar · ${tilit} konton · beloppen moms 0 %`,
   kieliNote:'Kontonamn, näringsgrenar, serviceklasser, organ och resultatområden kommer direkt ur källmaterialet och visas på finska. Den svenska översättningen av sidan är inofficiell och har gjorts med hjälp av en AI-assistent.',
@@ -953,7 +986,7 @@ sv:{
 en:{
   title:'@@EN_NIMI@@ purchase invoices', nt:' (opens in a new tab)', milj:'M€', tuh:'k€',
   kk:['January','February','March','April','May','June','July','August','September','October','November','December'],
-  all:'All', noRows:'No rows with this selection.', nSup:n=>`${n} suppliers`, nRows:n=>`${n} rows`,
+  chg:(p,y)=>`${p} from ${y}`, emptyH:'No invoice rows match the filters.', emptyP:'Remove a filter or clear them all and start over.', all:'All', noRows:'No rows with this selection.', nSup:n=>`${n} suppliers`, nRows:n=>`${n} rows`,
   allMonths:'All months', otherDates:'Dates in other years', otherDatesL:'dates in other years',
   mapName:'Map of municipalities', noSup:'No suppliers', noPurch:'no purchases', under:'under', over:'over',
   mapLabel:(sel,top)=>`Map of municipalities: purchases by the supplier's home municipality${sel?', selected '+sel:''}. Largest: ${top}. All municipalities are in the Municipality menu and in the Suppliers by municipality list.`,
@@ -1033,7 +1066,7 @@ en:{
   gh8:'When reading the figures', g8:`<ul><li>From 2023 onwards social and health services no longer belong to the city, so purchases drop clearly.</li><li>The home municipality does not tell where the work is done. A nationwide company appears in the municipality of its head office.</li><li>The body and result area for 2025 are partly estimated. Estimated rows are marked with an asterisk.</li><li>The supplier's industry and municipality describe the present situation, not the situation at the time of the invoice.</li><li>An invoice shows the sum, not the unit price or which contract the purchase is based on.</li><li>Procurement thresholds and the obligation to tender do not show in the invoices. Thresholds currently in force: ${ulos('https://www.hankinnat.fi/mika-julkinen-hankinta/kynnysarvot','hankinnat.fi (in Finnish)')}.</li><li>More detailed explanations and sources are under <a href="#tietoa">About the data</a>.</li></ul>`,
   gh9:'Language, appearance and keyboard', g9:`<ul><li>Change the language with the FI, SV and EN buttons in the top bar. The names of accounts, industries and bodies are always shown in Finnish.</li><li>The moon button switches to the dark appearance. On a narrow screen the links are behind the menu button.</li><li>The page can be used with the keyboard alone: Tab moves the focus, Enter or Space selects, the arrow keys change the tab and Esc closes the supplier panel.</li><li>On a phone the tables show only the most important columns. All columns are visible on a wider screen.</li></ul>`,
   gh0:'Welcome', g0:`<p>This page was made so that information about the city's purchases would be easily available to everyone. The @@EN_CITY@@ publishes its purchase invoices as open data, but it is laborious to see the whole picture from spreadsheet files. Here you can browse the same information: what the city buys, from whom and for how much.</p><p>The page was made with the people of @@EN_NIMI@@ in mind, especially entrepreneurs. You can see what the city buys in your industry, who it buys from now and where there could be demand for what you offer.</p><p class="napit"><a class="btn" href="#sisalto" data-nakyma="yhteenveto">Open the summary</a><a class="btn toinen" href="#sisalto" data-nakyma="toimittaja">Find a company</a><a class="btn toinen" href="#sisalto" data-nakyma="kehitys">See the trends</a></p>`,
-  compare:'Comparison', home:'Front page', filterBtn:n=>n? `Filter (${n})` : 'Filter', showN:n=>`Show ${n} suppliers`, sideLabel:'Views and filters', filterTitle:'Filter', close:'Close', selected:'Selected', lTol:'Industry', lPalvelu:'Service class',
+  compare:'Comparison', home:'Front page', navSup:'One supplier across all municipalities', navGuide:'Site guide', navKunnat:'Municipalities', navSite:'Site', filterBtn:n=>n? `Filter (${n})` : 'Filter', showN:n=>`Show ${n} suppliers`, sideLabel:'Views and filters', filterTitle:'Filter', close:'Close', selected:'Selected', lTol:'Industry', lPalvelu:'Service class',
   hAsk:'Ask and suggest', ask:`<p>Is some information missing, is something unclear or did you find an error? Tell us how the page could be improved: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> or ${ulos(ISSUES_URL,'GitHub issues')}. Every suggestion is read, sooner or later 😁</p><p>The page was made by Oskari Summanen. More about the author: ${ulos('https://summanen.org','summanen.org')}.</p>`,
   kMore:(tos,rivit,ka,tol,tilit)=>`${tos} vouchers · ${rivit} rows · average row ${ka} · ${tol} industries · ${tilit} accounts · amounts VAT 0%`,
   kieliNote:'Account names, industries, service classes, bodies and result areas come straight from the source data and are shown in Finnish. The English translation of the page is unofficial and was made with an AI assistant.',
@@ -1097,7 +1130,7 @@ function kaannaKiinteat(){
   document.documentElement.lang=KIELI; document.title=t('title');
   document.querySelectorAll('#kielet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kieli===KIELI));
   $('kuvaus').innerHTML=DATA.kunta.kuvaus[KIELI].map(k=>`<p>${k}</p>`).join('');
-  document.querySelectorAll('.kunnat [data-kunta]').forEach(a=>a.textContent=arvo(a.dataset.kunta));
+  document.querySelectorAll('[data-kunta]').forEach(a=>a.textContent=arvo(a.dataset.kunta));
   const kn=$('kieliNote'); kn.textContent=t('kieliNote'); kn.hidden=KIELI==='fi';
   const [pv,kk,v]=DATA.built.split('.').map(Number); $('built').textContent= KIELI==='fi'? DATA.built : new Date(v,kk-1,pv).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
   $('copyText').textContent=t('copyL'); $('copyShort').textContent=t('copyS');
@@ -1196,6 +1229,7 @@ function yearsNav(){
 
 const tip=$('tip');
 /*__LIIKE__*/
+/*__KUVAKKEET__*/
 const MUODOT={short:v=>short(v), int:v=>fmtE.format(Math.round(v)), pct:v=>v.toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})+' %'};
 function showTip(e,html){ tip.innerHTML=html; tip.style.display='block'; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); const y=Math.max(8,e.clientY-tip.offsetHeight-12); tip.style.left=x+'px'; tip.style.top=y+'px'; }
 function hideTip(){ tip.style.display='none'; }
@@ -1248,7 +1282,7 @@ function table(el, cols, rows, state, onRow, foot){
   const sorted=[...rows].sort((a,b)=>{ const x=a[sk],y=b[sk]; return (typeof x==='string'? x.localeCompare(y,'fi'): x-y)*(dir==='asc'?1:-1); });
   const shown=sorted.slice(0,state.limit||sorted.length);
   el.innerHTML = `<thead><tr>${cols.map(c=>`<th class="${c.num?'num':''} ${c.hide||''}" ${sk===c.k?`aria-sort="${dir==='asc'?'ascending':'descending'}"`:''} scope="col">${c.nosort? c.t : `<button type="button" class="sortbtn" data-sort="${c.k}">${c.t}</button>`}</th>`).join('')}</tr></thead>
-   <tbody>${shown.map((r,i)=>`<tr data-i="${i}">${cols.map((c,ci)=>{ const sis=c.f?c.f(r):esc(r[c.k]); return `<td class="${c.num?'num':''} ${c.cls||''} ${c.hide||''}"${c.dim?la(c.dim,r.k):''}>${onRow&&ci===0?`<button type="button" class="rowbtn" data-i="${i}" ${state.sel?`aria-pressed="${!!state.sel(r)}"`:''}><span class="rt">${sis}</span>${state.sel?KUVAKE_RAJAA:KUVAKE_AVAA}</button>`:sis}</td>`; }).join('')}</tr>`).join('')}</tbody>
+   <tbody>${shown.map((r,i)=>`<tr data-i="${i}">${cols.map((c,ci)=>{ const sis=c.f?c.f(r):esc(r[c.k]); const p=c.bar? c.bar(r) : null; return `<td class="${c.num?'num':''} ${c.cls||''} ${c.hide||''}${p!==null&&p>0?' osuus':''}"${p!==null&&p>0?` style="--p:${Math.min(100,p*100).toFixed(1)}%"`:''}${c.dim?la(c.dim,r.k):''}>${onRow&&ci===0?`<button type="button" class="rowbtn" data-i="${i}" ${state.sel?`aria-pressed="${!!state.sel(r)}"`:''}><span class="rt">${sis}</span>${state.sel?KUVAKE_RAJAA:KUVAKE_AVAA}</button>`:sis}</td>`; }).join('')}</tr>`).join('')}</tbody>
    ${foot?`<tfoot><tr>${foot.map((f,i)=>`<td class="${cols[i].num?'num':''}">${f}</td>`).join('')}</tr></tfoot>`:''}`;
   el.querySelectorAll('.sortbtn').forEach(b=>b.onclick=()=>{ const k=b.dataset.sort; if(state.sort===k) state.dir= state.dir==='asc'?'desc':'asc'; else { state.sort=k; state.dir= cols.find(c=>c.k===k).num?'desc':'asc'; } table(el,cols,rows,state,onRow,foot); el.querySelector(`.sortbtn[data-sort="${k}"]`).focus(); });
   // rivin painike on ensimmäisessä solussa; napsautus missä tahansa rivillä toimii samoin
@@ -1396,8 +1430,9 @@ function update(){
   }
   // KPIs
   const yl = S.year===null? `${Y[0]}–${Y[Y.length-1]}` : Y[S.year];
+  $('tyhjaTila').hidden= n>0;
   $('kpis').innerHTML = [
-    [t('kTot'), short(tot), (S.month!==null? monthLabel(S.month) : yl) + (hyv<0? t('credits',short(hyv)):''), ['tot',tot,'short']],
+    [t('kTot')+spark(yearAgg), short(tot), (S.month!==null? monthLabel(S.month) : yl) + (hyv<0? t('credits',short(hyv)):'') + muutos(n>0&&S.year!==null&&S.year>0? yearAgg[S.year] : null, S.year>0? yearAgg[S.year-1] : null, Y[S.year-1]), ['tot',tot,'short']],
     [t('kSup'), fmtE.format(sups.size), t('kSupS'), ['sup',sups.size,'int']],
     [t('kPaimio'), tot? (paimio/tot*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–', short(paimio), tot>0&&['oma',paimio/tot*100,'pct']],
     [t('kVs'), tot? (vs/tot*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–', short(vs), tot>0&&['vs',vs/tot*100,'pct']],
@@ -1457,7 +1492,7 @@ function update(){
   // tiliryhmät tilinumeron alun mukaan
   { const ryhmat=new Map(); for(const [k,o] of tiliAgg){ const g=tiliryhma(D.tilil[k]); let r=ryhmat.get(g); if(!r){ r={g,eur:0,sup:new Set()}; ryhmat.set(g,r); } r.eur+=o.eur; for(const x of o.sup) r.sup.add(x); }
     const rr=[...ryhmat.values()].map(r=>({i:r.g,name:t('ryhmat')[r.g],eur:r.eur,sup:r.sup.size})), pos=rr.reduce((x,r)=>x+Math.max(0,r.eur),0);
-    table($('ryhmaTable'),[{k:'i',t:t('hRyhmaCol'),cls:'name',f:r=>esc(r.name)},{k:'sup',t:t('hSups'),num:true,f:r=>fmtE.format(r.sup)},{k:'eur',t:t('hEur'),num:true,f:eurCell},{k:'os',t:t('hShare'),num:true,f:r=>r.eur<0?'–':pros(r.eur,pos)}],rr.map(r=>({...r,os:r.eur})),ryhmaState);
+    table($('ryhmaTable'),[{k:'i',t:t('hRyhmaCol'),cls:'name',f:r=>esc(r.name)},{k:'sup',t:t('hSups'),num:true,f:r=>fmtE.format(r.sup)},{k:'eur',t:t('hEur'),num:true,f:eurCell},{k:'os',t:t('hShare'),num:true,bar:r=>r.eur/pos,f:r=>r.eur<0?'–':pros(r.eur,pos)}],rr.map(r=>({...r,os:r.eur})),ryhmaState);
     if(NAK.ryhma==='k') rengas($('ryhmaK'),rr.filter(r=>r.eur>0).sort((a,b)=>b.eur-a.eur),t('hRyhma')); }
   const estTxt = est>0 ? t('est',(est/totAbs*100).toLocaleString(LOC,{maximumFractionDigits:0})+' %') : '';
   $('toimielinSub').textContent = estTxt; $('taSub').textContent = estTxt;
@@ -1535,6 +1570,9 @@ function lineChart(el, sel, sarjat, o={}){
   sel.innerHTML=sarjat.map((s,k)=>{ let i=s.vals.length-1; while(i>=0&&s.vals[i]===null) i--;
     return `<li><i style="background:${varit[k%varit.length]}"></i>${sarjat.length>1?`<b>${k+1}</b>`:''}<span${s.la||''}>${esc(s.name)}</span>${i>=0?`<span class="a">${Y[i]}: ${fmt(s.vals[i])}</span>`:''}</li>`; }).join('');
 }
+// Muutos edelliseen vuoteen: neutraali merkki, koska ostojen kasvu ei ole sinänsä hyvä eikä huono
+function muutos(nyt,ennen,vuosi){ if(nyt===null||ennen===null||!(ennen>0)||!(nyt>=0)) return ''; const d=(nyt-ennen)/ennen*100;
+  return ` <span class="muutos"><i aria-hidden="true">${d>=0?'▲':'▼'}</i>${t('chg',(d>=0?'+':'−')+Math.abs(d).toLocaleString(LOC,{maximumFractionDigits:1})+' %',vuosi)}</span>`; }
 function spark(vals){
   const max=Math.max(0,...vals), min=Math.min(0,...vals), d=max-min||1;
   const pts=vals.map((v,i)=>`${(2+68*i/Math.max(1,vals.length-1)).toFixed(1)},${(18-16*(v-min)/d).toFixed(1)}`).join(' ');
@@ -1627,14 +1665,14 @@ function analyysit(){
   const prows=[...tilit.entries()].map(([k,o])=>({k,name:D.tilil[k],eur:o.eur,ulos:o.eur-o.paimio,pp:o.eur>0?o.paimio/o.eur:-1,vp:o.eur>0?o.vs/o.eur:-1,paimio:o.paimio,vs:o.vs,sup:o.sup.size}));
   $('aPaikSub').textContent=t('paikSub',vuosi);
   prows.length? table($('aPaik'),[{k:'name',t:t('l').tilil,cls:'name',dim:'tilil'},{k:'eur',t:t('hEur'),num:true,f:eurCell},{k:'ulos',t:t('hOut'),num:true,hide:'hm',f:numCell('ulos')},
-    {k:'pp',t:t('hFromPaimio'),num:true,f:r=>r.pp<0?'–':pros(r.paimio,r.eur)},{k:'vp',t:t('hFromVs'),num:true,hide:'hm',f:r=>r.vp<0?'–':pros(r.vs,r.eur)},{k:'sup',t:t('hSups'),num:true,hide:'hm',f:r=>fmtE.format(r.sup)}],
+    {k:'pp',t:t('hFromPaimio'),num:true,bar:r=>r.pp,f:r=>r.pp<0?'–':pros(r.paimio,r.eur)},{k:'vp',t:t('hFromVs'),num:true,hide:'hm',bar:r=>r.vp,f:r=>r.vp<0?'–':pros(r.vs,r.eur)},{k:'sup',t:t('hSups'),num:true,hide:'hm',f:r=>fmtE.format(r.sup)}],
     prows,aState.paik,r=>{ S.tilil= S.tilil===r.k?null:r.k; update(); }) : $('aPaik').innerHTML=tyhja(t('noRows'));
   // 4. toimittajat ostojen koon mukaan
   const luokat=KOKOLUOKAT.map((l,i)=>({i,name:t('koko')[i],n:0,eur:0})); let nTot=0, eTot=0;
   for(const b of supY.values()){ if(!b.n[yi]) continue; const v=b.eur[yi]; const l=luokat[KOKOLUOKAT.findIndex(x=>v>=x[0]&&v<x[1])]; l.n++; l.eur+=v; nTot++; eTot+=v; }
   $('aKokoSub').textContent=t('kokoSub',vuosi);
-  table($('aKoko'),[{k:'i',t:t('hKokoCol'),cls:'name',f:r=>esc(r.name)},{k:'n',t:t('hSups'),num:true,f:r=>fmtE.format(r.n)},{k:'np',t:t('hSupShare'),num:true,hide:'hm',f:r=>pros(r.n,nTot)},
-    {k:'eur',t:t('hEur'),num:true,f:eurCell},{k:'ep',t:t('hEurShare'),num:true,hide:'hm',f:r=>r.eur<0?'–':pros(r.eur,eTot)}],
+  table($('aKoko'),[{k:'i',t:t('hKokoCol'),cls:'name',f:r=>esc(r.name)},{k:'n',t:t('hSups'),num:true,f:r=>fmtE.format(r.n)},{k:'np',t:t('hSupShare'),num:true,hide:'hm',bar:r=>nTot?r.n/nTot:0,f:r=>pros(r.n,nTot)},
+    {k:'eur',t:t('hEur'),num:true,f:eurCell},{k:'ep',t:t('hEurShare'),num:true,hide:'hm',bar:r=>eTot>0?r.eur/eTot:0,f:r=>r.eur<0?'–':pros(r.eur,eTot)}],
     luokat.filter(l=>l.n).map(l=>({...l,np:l.n/(nTot||1),ep:l.eur/(eTot||1)})),aState.koko);
   // 5. vuodet
   const vrows=vuodet.map((v,i)=>{ const es=[...supY.values()].filter(b=>b.n[i]>0).map(b=>b.eur[i]).sort((a,b)=>b-a); const top=es.slice(0,10).reduce((x,y)=>x+y,0);
@@ -1642,7 +1680,7 @@ function analyysit(){
   const pr=v=>(v*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %';
   lineChart($('kPaikKaavio'),$('kPaikSelite'),[{name:t('hFromPaimio'),vals:vrows.map(r=>r.eur>0?r.pp:null)},{name:t('hFromVs'),vals:vrows.map(r=>r.eur>0?r.vp:null)},{name:t('hTop10'),vals:vrows.map(r=>r.eur>0?r.tp:null)}],{label:$('kPaikKaavio').parentElement.querySelector('h2').textContent,fmt:pr,sote:true,h:220});
   table($('aVuodet'),[{k:'y',t:t('hYearCol'),f:r=> r.y===vuosi? `<b>${r.y}</b>` : r.y},{k:'eur',t:t('hEur'),num:true,f:eurCell},{k:'n',t:t('hSups'),num:true,hide:'hm',f:r=>fmtE.format(r.n)},
-    {k:'pp',t:t('hFromPaimio'),num:true,f:r=>pros(r.paimio,r.eur)},{k:'vp',t:t('hFromVs'),num:true,f:r=>pros(r.vs,r.eur)},{k:'tp',t:t('hTop10'),num:true,hide:'hm',f:r=>pros(r.top,r.eur)}],
+    {k:'pp',t:t('hFromPaimio'),num:true,bar:r=>r.pp,f:r=>pros(r.paimio,r.eur)},{k:'vp',t:t('hFromVs'),num:true,bar:r=>r.vp,f:r=>pros(r.vs,r.eur)},{k:'tp',t:t('hTop10'),num:true,hide:'hm',bar:r=>r.tp,f:r=>pros(r.top,r.eur)}],
     vrows,aState.vuodet);
 }
 
@@ -1765,6 +1803,7 @@ $('dClose').onclick=closeSup; $('dbg').onclick=closeSup; addEventListener('keydo
 document.querySelectorAll('.seg.nak').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ NAK[g.dataset.nak]=b.dataset.v; update(); }));
 document.querySelectorAll('.seg[data-for]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ mode[g.dataset.for]=b.dataset.m; g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); update(); }));
 let qt; $('q').value=S.q||''; $('q').oninput=e=>{ clearTimeout(qt); qt=setTimeout(()=>{ S.q=e.target.value.trim().toLowerCase(); korvaaSeuraava=true; update(); },200); };
+$('tyhjaNollaa').onclick=()=>{ $('reset').click(); $('t-'+S.view).focus(); };
 $('reset').onclick=()=>{ for(const k in S) if(!['year','view','adim','sup','supYear','raja'].includes(k)) S[k]= k==='q'?'':null; $('q').value=''; update(); };
 let kopioAjastin;
 const kopioTeksti=(pitka,lyhyt)=>{ $('copyText').textContent=t(pitka); $('copyShort').textContent=t(lyhyt); };
@@ -1838,7 +1877,8 @@ $('rajaaAvaa').onclick=avaaRajaus; for(const id of ['rajaaSulje','rajaaValmis','
 addEventListener('keydown',e=>{ if(e.key==='Escape') suljeRajaus(); });
 $('f-vuosi').innerHTML=Y.map((y,i)=>`<option value="${i}">${y}</option>`).join(''); $('f-vuosi').onchange=e=>{ S.year=+e.target.value; update(); };
 const asetaPalkinKorkeus=()=>document.documentElement.style.setProperty('--tb',$('topbar').offsetHeight+'px');
-asetaPalkinKorkeus(); addEventListener('resize',()=>{ asetaPalkinKorkeus(); if(!kapea()) suljeRajaus(false); });
+const pidaKuntaAuki=()=>{ if(kapea()) $('pkNyt').open=true; };   // kapealla näytöllä kunnan näkymät ovat aina näkyvissä
+asetaPalkinKorkeus(); pidaKuntaAuki(); addEventListener('resize',()=>{ asetaPalkinKorkeus(); pidaKuntaAuki(); if(!kapea()) suljeRajaus(false); });
 // Vinkki napsautettavista riveistä: näytetään, kunnes käyttäjä kuittaa sen
 try{ $('vinkki').hidden= localStorage.getItem('paimio-ostolaskut-vinkki')==='1'; }catch(e){ $('vinkki').hidden=false; }
 $('vinkkiSulje').onclick=()=>{ $('vinkki').hidden=true; try{ localStorage.setItem('paimio-ostolaskut-vinkki','1'); }catch(e){} $('t-'+S.view).focus(); };
