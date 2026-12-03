@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Kuntien ostolaskudata</title>
+<meta name="description" content="Paimion, Liedon ja Kaarinan ostolaskut selattavina: oma sivu jokaiselle kunnalle ja vertailu. Epävirallinen katselusivu kuntien avoimesta datasta.">
+<link rel="canonical" href="__URL__vertailu/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+<meta property="og:type" content="website">
+<meta property="og:url" content="__URL__">
+<meta property="og:title" content="Kuntien ostolaskudata: Paimio, Lieto ja Kaarina">
+<meta property="og:description" content="Kuntien ostolaskut selattavina: oma sivu jokaiselle kunnalle ja vertailu.">
+<meta property="og:image" content="__URL__vertailu/og-kuva.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+// Juuri ohjaa vertailuun. Vanhat Paimion sivun linkit (rajaukset osoitteen #-osassa) ohjataan Paimion sivulle.
+(function(){ var h=location.hash, p=new URLSearchParams(h.slice(1)), paimio=false;
+  p.forEach(function(v,k){ if(k!=='kieli') paimio=true; });
+  location.replace((paimio?'paimio/':'vertailu/')+'index.html'+h); })();
+</script>
+<style>body{font-family:system-ui,sans-serif;margin:40px auto;max-width:40em;padding:0 20px;line-height:1.6;color:#2d2f30;background:#f5f7fb}a{color:#0f5ba1}</style>
+</head>
+<body>
+<main>
+<h1>Kuntien ostolaskudata</h1>
+<p>Valitse sivu:</p>
+<ul>
+__KUNNAT__
+</ul>
+</main>
+</body>
+</html>

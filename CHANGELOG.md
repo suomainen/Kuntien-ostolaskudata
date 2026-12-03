@@ -2,6 +2,10 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.1.0
+
+- Paimion sivu on omassa kansiossaan `/paimio/` kuten muutkin kunnat. Sivuston juuri ohjaa vertailuun. Vanhat Paimion linkit, joissa on rajauksia tai näkymä, ohjautuvat juuresta Paimion sivulle.
+
 ## 3.0.1
 
 - Repon nimi on nyt Kuntien-ostolaskudata, ja sivuston osoite on https://suomainen.github.io/Kuntien-ostolaskudata/. Sivujen osoitteet, jakotiedot, sivukartta ja linkit lähdekoodiin on päivitetty. Vanha osoite `/paimion-ostolaskudata/` ei enää toimi.

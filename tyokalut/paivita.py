@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.0.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.1.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -150,7 +150,7 @@ def etsi_uudet_lahteet(lahteet, html=None, kunta='paimio'):
 
 def lahdetiedosto(kunta, vuosi):
     """Paimion tiedostot ovat kansion lahdedata juuressa (vanha sijainti), muiden kuntien omassa alikansiossaan."""
-    kansio = LAHDE if kunta == 'paimio' else LAHDE / kunta
+    kansio = LAHDE if kunta == 'paimio' and not (LAHDE / kunta).exists() else LAHDE / kunta
     return kansio / f'ostolaskut_{vuosi}.{KUNNAT[kunta]["tiedostopaate"]}'
 
 
@@ -529,7 +529,7 @@ def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta='paimio'):
 
 def kuntalinkit(kunta):
     """Sivupalkin linkit kuntien sivuille ja vertailuun. Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
-    ylos = '../' if (kunta == 'vertailu' or KUNNAT[kunta]['polku']) else ''
+    ylos = '../'
     osat = [f'<a href="{ylos}{k["polku"]}index.html" data-kunta="{k["koti"]}"{' aria-current="page"' if avain == kunta else ''}>{k["koti"]}</a>'
             for avain, k in KUNNAT.items()]
     osat.append(f'<a href="{ylos}vertailu/index.html" data-t="compare"{' aria-current="page"' if kunta == 'vertailu' else ''}>Vertailu</a>')
@@ -565,6 +565,13 @@ def kokoa_sivu(data, lahteet, vuodet, kunta='paimio'):
     kohde.parent.mkdir(parents=True, exist_ok=True)
     kohde.write_text(sivu, encoding='utf-8', newline='\n')
     return kohde, len(sivu.encode()) / 1e6
+
+
+def kirjoita_juuri():
+    """Repon juuren index.html: ohjaa vertailuun, ja vanhat Paimion linkit (rajaukset #-osassa) Paimion sivulle."""
+    linkit = ''.join(f'<li><a href="{k["polku"]}index.html">{k["koti"]}</a></li>\n' for k in KUNNAT.values()) + '<li><a href="vertailu/index.html">Vertailu</a></li>'
+    sivu = (HERE / 'juuri_template.html').read_text(encoding='utf-8').replace('__URL__', SIVUSTO).replace('__KUNNAT__', linkit)
+    (ROOT / 'index.html').write_text(sivu, encoding='utf-8', newline='\n')
 
 
 def kirjoita_sivukartta():
@@ -647,6 +654,7 @@ def main():
         vuodet = sorted(set.intersection(*(set(v) for _, v in luvut)))
         kohde, koko, n = kokoa_vertailu([l for l, _ in luvut], vuodet)
         print(f'Valmis: {kohde} ({koko:.2f} Mt, {n} yhteistä toimittajaa)')
+        kirjoita_juuri()
         kirjoita_sivukartta()
 
 

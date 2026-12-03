@@ -1,4 +1,4 @@
-// Selaintarkistus valmiille index.html:lle: saavutettavuus (axe), näppäimistökäyttö,
+// Selaintarkistus Paimion valmiille sivulle paimio/index.html: saavutettavuus (axe), näppäimistökäyttö,
 // linkkien pysyvyys, kielet ja ulkoasu sekä analyysien luvut.
 //
 // Asennus kerran repon juuressa:   npm install && npx playwright install chromium
@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const SIVU = 'file://' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/');
+const SIVU = 'file://' + path.resolve(__dirname, '..', 'paimio', 'index.html').replace(/\\/g, '/');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const LEVEYDET = [1280, 375];
 let virheet = 0;
@@ -248,7 +248,7 @@ const kohdistus = sivu => sivu.evaluate(() => { const a = document.activeElement
   await hst.click('#supTable .rowbtn'); await hst.waitForTimeout(300); await hst.goBack(); await hst.waitForTimeout(400);
   tarkista(await hst.evaluate(() => !document.getElementById('drawer').classList.contains('open') && !document.getElementById('sisalto').inert && S.tilil !== null), 'Takaisin sulkee toimittajan ikkunan');
   const meta = await hst.evaluate(() => ({ kuvake: (document.querySelector('link[rel="icon"]') || {}).href || '', og: ['og:title', 'og:description', 'og:image', 'og:url'].every(p => (document.querySelector(`meta[property="${p}"]`) || {}).content), kuvaus: (document.querySelector('meta[name="description"]') || {}).content || '', ld: !!JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).name }));
-  tarkista(meta.kuvake.startsWith('data:image/svg+xml') && meta.og && meta.kuvaus.length > 80 && meta.ld && fs.existsSync(path.resolve(__dirname, '..', 'og-kuva.jpg')) && fs.existsSync(path.resolve(__dirname, '..', 'llms.txt')), 'sivukuvake, kuvaus, jakotiedot ja jakokuva ovat paikallaan', JSON.stringify(meta).slice(0, 200));
+  tarkista(meta.kuvake.startsWith('data:image/svg+xml') && meta.og && meta.kuvaus.length > 80 && meta.ld && fs.existsSync(path.resolve(__dirname, '..', 'paimio', 'og-kuva.jpg')) && fs.existsSync(path.resolve(__dirname, '..', 'llms.txt')), 'sivukuvake, kuvaus, jakotiedot ja jakokuva ovat paikallaan', JSON.stringify(meta).slice(0, 200));
   const csp = await hst.evaluate(() => (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '');
   tarkista(csp.includes("default-src 'none'") && !/https?:/.test(csp) && csp.includes("form-action 'none'"), 'sisältöturvakäytäntö estää ulkoiset lataukset ja lomakkeiden lähetyksen', csp);
   tarkista(await hst.evaluate(() => fetch('https://example.com/').then(() => false, () => true)), 'selain estää sivulta lähtevät verkkopyynnöt');

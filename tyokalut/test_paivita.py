@@ -162,7 +162,7 @@ def test_versio_on_muutoslokin_uusin():
 
 
 def test_sivulla_on_sama_versio():
-    sivu = p.ROOT / 'index.html'
+    sivu = p.ROOT / p.KUNNAT['paimio']['polku'] / 'index.html'
     if not sivu.exists():
         pytest.skip('index.html puuttuu')
     assert f'>Versio</span> {p.VERSIO}<' in sivu.read_text(encoding='utf-8')
@@ -236,3 +236,12 @@ def test_sivun_data_on_ehja():
     # arvioituja rivejä saa olla vain vuosilla, joilta kaupungin tieto puuttuu
     arvioidut = {data['years'][r[0]] for r in data['rows'] if r[8]}
     assert arvioidut == {int(v) for a in data['arviot'].values() for v in a}
+
+
+def test_juuri_ohjaa_vertailuun_ja_vanhat_linkit_paimioon():
+    sivu = p.ROOT / 'index.html'
+    if not sivu.exists():
+        pytest.skip('index.html puuttuu')
+    teksti = sivu.read_text(encoding='utf-8')
+    assert "location.replace((paimio?'paimio/':'vertailu/')+'index.html'+h)" in teksti
+    assert all(f'href="{k["polku"]}index.html"' in teksti for k in p.KUNNAT.values()) and len(teksti) < 5000

@@ -47,7 +47,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
         nykyinen: document.querySelector('.kunnat [aria-current="page"]').textContent, linkit: [...document.querySelectorAll('.kunnat a')].map(a => a.getAttribute('href')),
         vuodet: Y.join(), summa: Math.round(DATA.rows.reduce((a, r) => a + r[6], 0) / 100) }));
       tarkista(t.title.includes(k.fi.gen) && t.koti === k.koti && t.nykyinen === k.koti, 'otsikko ja kuntavalinta ovat oikean kunnan', JSON.stringify(t));
-      tarkista(t.linkit.join() === '../index.html,../lieto/index.html,../kaarina/index.html,../vertailu/index.html', 'kuntalinkit ovat suhteellisia', t.linkit.join());
+      tarkista(t.linkit.join() === '../paimio/index.html,../lieto/index.html,../kaarina/index.html,../vertailu/index.html', 'kuntalinkit ovat suhteellisia', t.linkit.join());
       tarkista(avain === 'lieto' ? (!t.on && t.piilossa) : t.on, avain === 'lieto' ? 'toimielinosat on piilotettu, kun aineistossa ei ole toimielintä' : 'toimielimet näkyvät', JSON.stringify(t));
       tarkista(t.vuodet === '2020,2021,2022,2023,2024,2025', 'vuodet 2020–2025', t.vuodet);
       tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));
@@ -64,7 +64,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     const v = await s.evaluate(() => ({ vuosi: Y[S.year], kpi: document.querySelectorAll('.kpi').length, rivit: document.querySelectorAll('#yhteiset tbody tr').length,
       linkki: document.querySelector('#yhteiset small a').getAttribute('href'), kaikki: DATA.yhteiset.length }));
     tarkista(v.vuosi === 2021 && v.kpi === 3 && v.rivit > 0, 'linkin vuosi valitaan ja kolme kuntaa näkyy', JSON.stringify(v));
-    tarkista(/^\.\.\/(lieto\/|kaarina\/)?index\.html#nakyma=toimittaja&toimittaja=\d{7}-\d$/.test(v.linkki), 'toimittajan linkki vie kunnan toimittajasivulle', v.linkki);
+    tarkista(/^\.\.\/(paimio|lieto|kaarina)\/index\.html#nakyma=toimittaja&toimittaja=\d{7}-\d$/.test(v.linkki), 'toimittajan linkki vie kunnan toimittajasivulle', v.linkki);
     await s.selectOption('#minimi', '3'); await s.waitForTimeout(200);
     const kolme = await s.evaluate(() => [...document.querySelectorAll('#yhteiset tbody tr')].every(r => [...r.querySelectorAll('td.num')].slice(0, 3).every(td => td.textContent !== '–')));
     tarkista(kolme && (await s.evaluate(() => location.hash.includes('ostajia=3'))), 'rajaus kaikkiin kolmeen kuntaan toimii ja tallentuu osoitteeseen');

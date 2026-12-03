@@ -1,12 +1,13 @@
 # Työkalut: sivun päivitys
 
-Näillä tiedostoilla kootaan kuntien sivut ja vertailusivu uudelleen, kun kunnat julkaisevat uutta ostolaskudataa. Kuntia on kolme: Paimio (repon juuri), Lieto ja Kaarina.
+Näillä tiedostoilla kootaan kuntien sivut ja vertailusivu uudelleen, kun kunnat julkaisevat uutta ostolaskudataa. Kuntia on kolme: Paimio, Lieto ja Kaarina, jokainen omassa kansiossaan.
 
 ## Kansiorakenne
 
 ```
 Kuntien-ostolaskudata/        (GitHub-repo)
-├── index.html                Paimion valmis sivu (koottu tiedosto, älä muokkaa käsin)
+├── index.html                ohjaus vertailuun ja vanhojen Paimion linkkien ohjaus (koottu)
+├── paimio/index.html         Paimion sivu (koottu tiedosto, älä muokkaa käsin) ja sen og-kuva.jpg
 ├── lieto/index.html          Liedon sivu (koottu) ja sen og-kuva.jpg
 ├── kaarina/index.html        Kaarinan sivu (koottu) ja sen og-kuva.jpg
 ├── vertailu/index.html       vertailusivu (koottu) ja sen og-kuva.jpg
@@ -20,7 +21,6 @@ Kuntien-ostolaskudata/        (GitHub-repo)
 ├── .github/dependabot.yml    riippuvuuksien viikoittainen tarkistus
 ├── llms.txt                  sivun tiivistelmä tekoälyhakukoneille
 ├── sitemap.xml               sivukartta (skripti kirjoittaa)
-├── og-kuva.jpg               some-jakokuva (tee_og.js tekee)
 ├── .gitignore                jättää lahdedata-kansion pois GitHubista
 ├── lahdedata/                kuntien lähdetiedostot: Paimio juuressa, muut kansioissa lieto/ ja kaarina/ (vain omalla koneella)
 └── tyokalut/
@@ -30,6 +30,7 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── tarkista_sivu.js      laaja selaintarkistus Paimion sivulle (Playwright ja axe)
     ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
     ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
+    ├── juuri_template.html   repon juuren ohjaussivun pohja
     ├── vertailu_template.html vertailusivun pohja
     ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
     ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain

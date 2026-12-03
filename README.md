@@ -4,7 +4,7 @@ Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta osto
 
 | Sivu | Osoite |
 |---|---|
-| Paimio | https://suomainen.github.io/Kuntien-ostolaskudata/ |
+| Paimio | https://suomainen.github.io/Kuntien-ostolaskudata/paimio/ |
 | Lieto | https://suomainen.github.io/Kuntien-ostolaskudata/lieto/ |
 | Kaarina | https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/ |
 | Vertailu | https://suomainen.github.io/Kuntien-ostolaskudata/vertailu/ |
@@ -49,7 +49,7 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 
 ## Käyttö
 
-Jokainen sivu on yksi itsenäinen `index.html`-tiedosto, johon data on upotettu: Paimio repon juuressa, muut kansioissa `lieto/`, `kaarina/` ja `vertailu/`. Palvelinta tai asennuksia ei tarvita.
+Jokainen sivu on yksi itsenäinen `index.html`-tiedosto, johon data on upotettu, kansioissa `paimio/`, `lieto/`, `kaarina/` ja `vertailu/`. Repon juuren `index.html` ohjaa vertailuun, ja vanhat Paimion linkit, joissa on rajauksia, se ohjaa Paimion sivulle. Palvelinta tai asennuksia ei tarvita.
 
 - **Paikallisesti:** avaa `index.html` selaimessa.
 - **GitHub Pagesissa:** Settings → Pages → Source: *Deploy from a branch*, haara `main`, kansio `/ (root)`.

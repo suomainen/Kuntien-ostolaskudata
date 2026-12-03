@@ -1,6 +1,6 @@
 {
   "paimio": {
-    "polku": "",
+    "polku": "paimio/",
     "koti": "Paimio",
     "lahdesivu": "https://www.paimio.fi/kaupunki-ja-hallinto/talous/",
     "tiedostopaate": "xlsx",

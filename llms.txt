@@ -6,7 +6,7 @@ Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivut toimi
 
 ## Sivut
 
-- Paimio: https://suomainen.github.io/Kuntien-ostolaskudata/
+- Paimio: https://suomainen.github.io/Kuntien-ostolaskudata/paimio/
 - Lieto: https://suomainen.github.io/Kuntien-ostolaskudata/lieto/
 - Kaarina: https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/
 - Vertailu: https://suomainen.github.io/Kuntien-ostolaskudata/vertailu/ (kunnat rinnakkain vuosittain ja toimittajat, joilta ostaa useampi kunta)
@@ -36,4 +36,4 @@ Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivut toimi
 
 ## In English
 
-Browsable web pages of the purchase invoice open data published by the municipalities of Paimio, Lieto and Kaarina, Finland, from 2020 onwards: what each municipality buys, from whom and for how much. One page per municipality (/, /lieto/, /kaarina/) and a comparison page (/vertailu/) with the municipalities side by side and the suppliers they share. These are unofficial viewers, not publications of the municipalities. The datasets differ in scope (Kaarina includes investments, Lieto includes grants), so euro amounts are not directly comparable. Views on each page: Summary (one year), Trends (all years), Supplier (the full history of one supplier) and Guide. Amounts exclude VAT. Supplier details come from the Finnish business register (YTJ) and describe the present situation. The pages were made with the help of an AI assistant; check anything essential against the original data. Source code (MIT): https://github.com/suomainen/Kuntien-ostolaskudata
+Browsable web pages of the purchase invoice open data published by the municipalities of Paimio, Lieto and Kaarina, Finland, from 2020 onwards: what each municipality buys, from whom and for how much. One page per municipality (/paimio/, /lieto/, /kaarina/) and a comparison page (/vertailu/) with the municipalities side by side and the suppliers they share. These are unofficial viewers, not publications of the municipalities. The datasets differ in scope (Kaarina includes investments, Lieto includes grants), so euro amounts are not directly comparable. Views on each page: Summary (one year), Trends (all years), Supplier (the full history of one supplier) and Guide. Amounts exclude VAT. Supplier details come from the Finnish business register (YTJ) and describe the present situation. The pages were made with the help of an AI assistant; check anything essential against the original data. Source code (MIT): https://github.com/suomainen/Kuntien-ostolaskudata
