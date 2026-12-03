@@ -90,7 +90,7 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 
 ## Kuntien logot
 
-Etusivun kuntakortti näyttää kunnan logon tai vaakunan, jos kansiossa `tyokalut/logot` on tiedosto kunnan avaimella: `paimio.svg`, `lieto.png` ja niin edelleen (svg, png, jpg tai webp). Kuva upotetaan sivuun. Jos tiedostoa ei ole, kortissa on kunnan alkukirjain. Kunnan logon ja vaakunan käyttöön tarvitaan yleensä kunnan lupa, joten lisää vain kuvia, joiden käyttöön on lupa.
+Etusivun kuntakortti näyttää kunnan logon tai vaakunan, jos kansiossa `tyokalut/logot` on tiedosto kunnan avaimella: `paimio.svg`, `lieto.png` ja niin edelleen (svg, png, jpg tai webp). Kuva upotetaan sivuun. Jos tiedostoa ei ole, kortissa on kunnan alkukirjain. Nykyiset logot on haettu kuntien verkkosivujen ylätunnisteista (paimio.fi, lieto.fi, kaarina.fi). Logot ovat kuntien omaisuutta eivätkä kuulu repon MIT-lisenssiin. Kunnan logon ja vaakunan käyttöön tarvitaan yleensä kunnan lupa.
 
 ## Uuden kunnan lisääminen
 

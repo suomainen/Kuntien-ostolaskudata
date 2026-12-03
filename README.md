@@ -216,4 +216,4 @@ Sivu on tehty yhdessä Clauden kanssa, Anthropicin tekoälyavustajalla, jota kä
 
 Sivun koodi on julkaistu MIT-lisenssillä (katso `LICENSE`).
 
-Lisenssi ei koske aineistoja. Ostolaskudata on Paimion, Liedon (CC BY 4.0) ja Kaarinan kaupunkien julkaisemaa avointa dataa, toimittajatiedot ovat PRH:n avointa dataa ja kuntarajat Tilastokeskuksen avointa dataa (CC BY 4.0). Niihin sovelletaan kunkin julkaisijan käyttöehtoja. Otsikkokuva on tehty tämän repon koodilla (`tyokalut/tee_kuva.py`) ja kuuluu MIT-lisenssin piiriin.
+Lisenssi ei koske aineistoja eikä kuntien logoja (`tyokalut/logot`), jotka ovat kuntien omaisuutta. Ostolaskudata on Paimion, Liedon (CC BY 4.0) ja Kaarinan kaupunkien julkaisemaa avointa dataa, toimittajatiedot ovat PRH:n avointa dataa ja kuntarajat Tilastokeskuksen avointa dataa (CC BY 4.0). Niihin sovelletaan kunkin julkaisijan käyttöehtoja. Otsikkokuva on tehty tämän repon koodilla (`tyokalut/tee_kuva.py`) ja kuuluu MIT-lisenssin piiriin.

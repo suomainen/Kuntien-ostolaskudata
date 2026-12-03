@@ -2,6 +2,10 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.2.1
+
+- Etusivun kuntakorteissa ovat kuntien logot. Logot on haettu kuntien verkkosivuilta (paimio.fi, lieto.fi, kaarina.fi), ja ne ovat kuntien omaisuutta.
+
 ## 3.2.0
 
 - Sivuston juuressa on etusivu, jossa on kolme näkymää: Esittely (mistä on kyse ja kortit kuntien sivuille), Vertailu ja Ohje (mitä sivuilla voi tehdä ja mitä luvuista kannattaa tietää).
