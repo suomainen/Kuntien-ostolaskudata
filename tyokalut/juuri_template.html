@@ -5,30 +5,415 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Kuntien ostolaskudata</title>
-<meta name="description" content="Paimion, Liedon ja Kaarinan ostolaskut selattavina: oma sivu jokaiselle kunnalle ja vertailu. Epävirallinen katselusivu kuntien avoimesta datasta.">
-<link rel="canonical" href="__URL__vertailu/">
+<meta name="theme-color" content="#0f5ba1">
+<meta name="description" content="Paimion, Liedon ja Kaarinan ostolaskut selattavina: mitä kunta ostaa, keneltä ja kuinka paljon. Oma sivu jokaiselle kunnalle, vertailu ja ohje. Epävirallinen katselusivu kuntien avoimesta datasta.">
+<link rel="canonical" href="__URL__">
+<link rel="alternate" type="text/plain" href="__URL__llms.txt" title="llms.txt">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
 <meta property="og:type" content="website">
 <meta property="og:url" content="__URL__">
 <meta property="og:title" content="Kuntien ostolaskudata: Paimio, Lieto ja Kaarina">
-<meta property="og:description" content="Kuntien ostolaskut selattavina: oma sivu jokaiselle kunnalle ja vertailu.">
-<meta property="og:image" content="__URL__vertailu/og-kuva.jpg">
+<meta property="og:description" content="Mitä kunta ostaa, keneltä ja kuinka paljon. Oma sivu jokaiselle kunnalle, vertailu ja ohje.">
+<meta property="og:image" content="__URL__og-kuva.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script>
-// Juuri ohjaa vertailuun. Vanhat Paimion sivun linkit (rajaukset osoitteen #-osassa) ohjataan Paimion sivulle.
-(function(){ var h=location.hash, p=new URLSearchParams(h.slice(1)), paimio=false;
-  p.forEach(function(v,k){ if(k!=='kieli') paimio=true; });
-  location.replace((paimio?'paimio/':'vertailu/')+'index.html'+h); })();
+// Vanhat Paimion sivun linkit (rajaukset osoitteen #-osassa) ohjataan Paimion sivulle. Tämän sivun omat näkymät: esittely, vertailu, opas.
+(function(){ var h=location.hash, p=new URLSearchParams(h.slice(1)), muu=false;
+  if(['esittely','vertailu','opas'].indexOf(p.get('nakyma'))>=0) return;
+  p.forEach(function(v,k){ if(k!=='kieli') muu=true; });
+  if(muu) location.replace('paimio/index.html'+h); })();
+try{ if(localStorage.getItem('paimio-ostolaskut-teema')==='tumma') document.documentElement.dataset.teema='tumma'; }catch(e){}
 </script>
-<style>body{font-family:system-ui,sans-serif;margin:40px auto;max-width:40em;padding:0 20px;line-height:1.6;color:#2d2f30;background:#f5f7fb}a{color:#0f5ba1}</style>
+<style>
+@font-face{font-family:"Rubik";font-style:normal;font-weight:300 900;font-display:swap;src:url(data:font/woff2;base64,__FONT__) format("woff2")}
+:root{color-scheme:only light;--navy:#072b4c;--yellow:#ffd166;--bg:#f5f7fb;--surface:#fff;--tint:#e4ebf5;--tint-2:#ecf5fd;--ink:#2d2f30;--ink-2:#363636;--muted:#5a5f64;--line:#e3e3e3;--card-line:#ececec;--head:#072b4c;--accent:#0f5ba1;--fill:#0f5ba1;--on-fill:#fff;--topbar:#0f5ba1;--edge:#7a8594;--focus:#072b4c;--neg:#b3261e;--input-line:#7a8594}
+:root[data-teema="tumma"]{color-scheme:dark;--bg:#0e1621;--surface:#162231;--tint:#22344a;--tint-2:#1b2a3c;--ink:#e6ebf1;--ink-2:#d5dce5;--muted:#a8b3c0;--line:#33455a;--card-line:#2a3b4f;--head:#eaf2fb;--accent:#8fc4f5;--fill:#9cc8f2;--on-fill:#06223d;--topbar:#0a2742;--edge:#8a97a8;--focus:#ffd166;--neg:#ff9a8f;--input-line:#8a97a8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.topbar{background:var(--topbar);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(7,43,76,.25)}
+.topbar .wrap{display:flex;gap:10px;min-height:54px;align-items:center;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:600;font-size:20px;margin-right:auto}
+.brand svg{width:28px;height:28px;flex:none}
+.versio{color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:3px 9px}
+.teemanappi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:8px;cursor:pointer}
+.teemanappi svg{width:20px;height:20px}
+.teemanappi[aria-pressed="true"] svg:first-child,.teemanappi[aria-pressed="false"] svg:last-child{display:none}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.65);border-radius:8px;overflow:hidden}
+.lang button{font:inherit;font-size:13px;font-weight:600;background:transparent;color:#fff;border:0;padding:0 10px;min-width:36px;height:38px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:#fff;color:#0f5ba1}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,main:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.topbar a:focus-visible,.topbar button:focus-visible,.skip:focus-visible{outline-color:var(--yellow)}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--navy);color:#fff;padding:10px 16px;border-radius:0 0 8px 8px}.skip:focus{top:0}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+main{padding:20px 0 48px}
+h1{font-size:26px;margin:0 0 6px;color:var(--head)}
+.lead{margin:0 0 18px;color:var(--ink-2);max-width:80ch}
+.nakymat{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 24px}
+.nakymat a{display:block;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);text-decoration:none;font-weight:600}
+.nakymat a:hover{border-color:var(--accent);background:var(--tint-2)}
+.nakymat a[aria-current="page"]{background:var(--head);border-color:var(--head);color:var(--bg)}
+.kuntakortti{display:flex;flex-direction:column;gap:6px}
+.kuntakortti .paa{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.kuntakortti img,.kuntakortti .merkki{width:56px;height:56px;flex:none;object-fit:contain}
+.kuntakortti .merkki{display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--tint);color:var(--head);font-size:26px;font-weight:600}
+.kuntakortti h2{margin:0}
+.nappi{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:8px;background:var(--fill);color:var(--on-fill);text-decoration:none;font-weight:600;text-align:center}
+.nappi.toinen{background:var(--surface);color:var(--accent);border:2px solid var(--accent)}
+.napit{display:flex;gap:10px;flex-wrap:wrap}
+.teksti{max-width:75ch}.teksti p{margin:0 0 12px}.teksti ol,.teksti ul{margin:0 0 12px;padding-left:22px}.teksti li{margin:6px 0}
+.teksti h3{font-size:15px;margin:18px 0 6px;color:var(--head)}
+.card.c6{grid-column:span 6}
+@media (max-width:900px){.card.c6{grid-column:span 12}}
+.years{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px;align-items:center}
+.years span{font-size:13px;margin-right:6px}
+.years button{font:inherit;font-weight:600;border:2px solid var(--accent);background:var(--surface);color:var(--accent);padding:6px 14px;border-radius:8px;cursor:pointer;min-height:38px}
+.years button[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.card{grid-column:span 12;background:var(--surface);border:1px solid var(--card-line);border-radius:12px;padding:24px;min-width:0}
+.c4{grid-column:span 4}
+@media (max-width:900px){.c4{grid-column:span 12}}
+.card h2{font-size:20px;margin:0 0 6px;color:var(--head)}
+.sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.kpi .v{font-size:26px;font-weight:600;color:var(--head);font-variant-numeric:tabular-nums}
+.kpi dl{margin:10px 0 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px}
+.kpi dt{color:var(--muted)}.kpi dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.kpi a{font-size:13px;font-weight:600;display:inline-block;margin-top:12px}
+.tblwrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tblwrap{position:relative;overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--tint);color:var(--head);font-weight:600;white-space:normal;vertical-align:bottom;z-index:1}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.name{white-space:normal;min-width:140px;overflow-wrap:anywhere}
+td small{display:block;color:var(--muted);font-size:12px}
+td small a{margin-right:8px}
+.neg{color:var(--neg)}
+.sortbtn{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+th[aria-sort]::after{content:" ▾";color:var(--accent)}th[aria-sort="ascending"]::after{content:" ▴"}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 14px}
+.tools label{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 220px;max-width:360px}
+.tools input,.tools select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--input-line);border-radius:8px;padding:8px 10px;min-height:42px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-size:12px;fill:var(--muted);font-family:inherit}
+.chart .apu{stroke:var(--line)}
+.sarjat{list-style:none;margin:8px 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.sarjat i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{background:var(--tint-2);border-left:4px solid var(--yellow);padding:14px 16px;border-radius:0 8px 8px 0;font-size:13px;color:var(--ink-2)}
+.note ul{margin:6px 0 0;padding-left:18px}.note li{margin:4px 0}
+.more{font-size:13px;color:var(--muted);margin:8px 0 0}
+footer{font-size:13px;color:var(--ink);line-height:1.7}
+footer .wrap{padding-top:24px;padding-bottom:32px;border-top:4px solid var(--tint-2)}
+footer a{color:var(--ink)}
+@media (max-width:720px){.nakymat a{padding:8px 14px}.hm{display:none}th,td{padding:9px 5px}td.name{min-width:90px}.brand{font-size:14px;gap:6px}.topbar .wrap{padding-left:14px;padding-right:14px;gap:8px}.lang button{min-width:32px;padding:0 7px}.versio{display:none}.card{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-<main>
-<h1>Kuntien ostolaskudata</h1>
-<p>Valitse sivu:</p>
-<ul>
-__KUNNAT__
-</ul>
+<a class="skip" href="#sisalto" data-t="skip">Siirry sisältöön</a>
+<nav class="topbar" id="topbar" aria-label="Sivun asetukset" data-ta="aria-label:topbarLabel"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc233"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-width="7"><path stroke="#7a4d00" d="M47 22a16 16 0 1 0 0 26M14 33h22M14 41h22"/><path stroke="url(#eg)" d="M44 19a16 16 0 1 0 0 26M11 30h22M11 38h22"/></g></svg><span data-t="brand">Kuntien ostolaskudata</span></a>
+  <a class="versio" href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="sr" data-t="version">Versio</span> <span aria-hidden="true">v</span>__VERSION__<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+  <button class="teemanappi" id="teema" type="button" aria-pressed="false" aria-label="Tumma ulkoasu" title="Tumma ulkoasu" data-ta="aria-label:dark;title:dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+  <div class="lang" id="kielet" role="group" aria-label="Kieli – Språk – Language">
+    <button type="button" data-kieli="fi" lang="fi" aria-pressed="true" aria-label="FI – suomeksi">FI</button><button type="button" data-kieli="sv" lang="sv" aria-pressed="false" aria-label="SV – på svenska">SV</button><button type="button" data-kieli="en" lang="en" aria-pressed="false" aria-label="EN – in English">EN</button>
+  </div>
+</div></nav>
+<main class="wrap" id="sisalto" tabindex="-1">
+  <nav class="nakymat" id="nakymat" aria-label="Näkymä" data-ta="aria-label:lView">
+    <a href="#nakyma=esittely" data-nakyma="esittely" data-t="vEsittely">Esittely</a>
+    <a href="#nakyma=vertailu" data-nakyma="vertailu" data-t="vVertailu">Vertailu</a>
+    <a href="#nakyma=opas" data-nakyma="opas" data-t="vOpas">Ohje</a>
+  </nav>
+  <p class="sr" id="live" role="status"></p>
+
+  <div id="p-esittely">
+  <h1 data-t="eH1">Kuntien ostolaskudata</h1>
+  <p class="lead" data-t="eLead">Mitä kunta ostaa, keneltä ja kuinka paljon? Täällä voit selata Paimion, Liedon ja Kaarinan ostolaskuja vuodesta 2020 alkaen.</p>
+  <div class="grid">
+    <div id="kuntakortit" style="display:contents"></div>
+    <section class="card c6 teksti">
+      <h2 data-t="eMistaH">Mistä on kyse</h2>
+      <p data-t="eMista1">Kunnat julkaisevat ostolaskunsa avoimena datana: jokaisen laskun summan, toimittajan ja tilin. Taulukkotiedostoina tietoa on kuitenkin hankala selata. Tämä sivusto tekee samasta aineistosta selattavan.</p>
+      <p data-t="eMista2">Sivusto on tehty tiedon edistämiseksi. Sitä tehdessä on ajateltu kuntalaisia ja erityisesti yrittäjiä: mitä oma kunta ostaa, keneltä ja kuinka paljon.</p>
+      <p data-t="eMista3">Sivusto on epävirallinen, eikä se ole kuntien julkaisu. Se on tehty tekoälyavustajan avulla, joten tiedoissa voi olla virheitä. Tarkista olennaiset tiedot kuntien alkuperäisistä aineistoista.</p>
+    </section>
+    <section class="card c6 teksti">
+      <h2 data-t="eAloitaH">Näin pääset alkuun</h2>
+      <ol>
+        <li data-t="eAloita1">Avaa kunnan sivu yllä olevasta kortista. Sivulla näet vuoden ostot, toimittajat, tilit ja kartan.</li>
+        <li data-t="eAloita2">Vertailussa näet kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta.</li>
+        <li data-t="eAloita3">Ohjeessa kerrotaan, mitä sivuilla voi tehdä ja mitä luvuista kannattaa tietää.</li>
+      </ol>
+      <div class="napit"><a class="nappi" href="#nakyma=vertailu" data-nakyma="vertailu" data-t="eVertaa">Vertaa kuntia</a><a class="nappi toinen" href="#nakyma=opas" data-nakyma="opas" data-t="eLue">Lue ohje</a></div>
+    </section>
+  </div>
+  </div>
+
+  <div id="p-vertailu" hidden>
+  <h1 data-t="h1">Kuntien ostolaskut rinnakkain</h1>
+  <p class="lead" data-t="lead">Paimion, Liedon ja Kaarinan ostolaskut samassa näkymässä. Kunkin kunnan omalla sivulla voi selata ostoja tarkemmin.</p>
+  <div class="years"><span data-t="year">Vuosi</span><div id="years" role="group" aria-label="Vuosi" data-ta="aria-label:year" style="display:contents"></div></div>
+  <div class="grid">
+    <div id="kpit" style="display:contents"></div>
+    <section class="card">
+      <h2 id="vuodetH" data-t="hYears">Ostot vuosittain</h2>
+      <p class="sub" data-t="sYears">Kunnan aineiston ostot yhteensä, alv 0 %. Kuntien aineistot eivät ole täysin vertailukelpoisia, ks. huomiot.</p>
+      <div class="chart" id="kaavio"></div><ul class="sarjat" id="selite"></ul>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="vuodetH"><table id="vuodet"></table></div>
+    </section>
+    <section class="card">
+      <h2 id="ryhmaH"></h2>
+      <p class="sub" data-t="sRyhma">Ostot kirjanpidon tiliryhmän mukaan ja osuus kunnan ostoista.</p>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="ryhmaH"><table id="ryhmat"></table></div>
+    </section>
+    <section class="card">
+      <h2 id="yhtH"></h2>
+      <p class="sub" id="yhtSub"></p>
+      <div class="tools"><label><span data-t="fSup">Toimittaja tai Y-tunnus</span><input id="q" type="search" autocomplete="off"></label>
+      <label><span data-t="lMin">Ostajia</span><select id="minimi"><option value="2" data-t="min2">Vähintään kaksi kuntaa</option><option value="3" data-t="min3">Kaikki kolme kuntaa</option></select></label></div>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="yhtH"><table id="yhteiset"></table></div>
+      <p class="more" id="yhtMore"></p>
+    </section>
+    <section class="card">
+      <div class="note"><strong data-t="noteH">Huomioita vertailusta</strong>
+        <ul>
+          <li data-t="n1">Kunnat julkaisevat ostolaskunsa eri rajauksilla. Kaarinan aineistossa ovat mukana investoinnit mutta eivät avustukset. Liedon aineistossa ovat mukana avustukset. Paimion aineisto sisältää palvelujen, aineiden, tarvikkeiden ja tavaroiden ostot sekä vuokrat ja muut toimintakulut.</li>
+          <li data-t="n2">Kunnat ovat erikokoisia, eikä lukuja ole suhteutettu asukasmäärään. Euromäärien sijaan kannattaa verrata osuuksia ja kehitystä.</li>
+          <li data-t="n3">Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi siirtyivät Varsinais-Suomen hyvinvointialueelle, mikä näkyy kaikissa kolmessa kunnassa ostojen selvänä laskuna.</li>
+          <li data-t="n4">Yhteiset toimittajat tunnistetaan Y-tunnuksella. Liedon anonymisoimat toiminimet ja toimittajat ilman Y-tunnusta eivät ole mukana.</li>
+          <li data-t="n5">Oman kunnan ja Varsinais-Suomen osuus perustuu toimittajan rekisteröityyn kotikuntaan (YTJ), ei paikkaan, jossa palvelu tuotetaan.</li>
+          <li data-t="n6">Sivu on tehty tekoälyavustajan avulla, joten tiedoissa voi olla virheitä. Tarkista olennaiset tiedot kuntien alkuperäisistä aineistoista.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <div id="p-opas" hidden>
+  <h1 data-t="oH1">Ohje</h1>
+  <p class="lead" data-t="oLead">Sivustolla on oma sivu jokaiselle kunnalle ja kuntien vertailu. Tässä kerrotaan, mitä niillä voi tehdä.</p>
+  <div class="grid">
+    <section class="card c6 teksti">
+      <h2 data-t="oKuntaH">Kunnan sivu</h2>
+      <p data-t="oKunta0">Kunnan sivulla on neljä näkymää.</p>
+      <ul>
+        <li data-t="oKunta1"><strong>Yhteenveto:</strong> valitun vuoden ostot, suurimmat toimittajat, tilit, toimialat ja kartta toimittajien kotikunnista.</li>
+        <li data-t="oKunta2"><strong>Kehitys:</strong> kaikki vuodet rinnakkain, uudet ja poistuneet toimittajat sekä paikallisten toimittajien osuus.</li>
+        <li data-t="oKunta3"><strong>Toimittaja:</strong> yhden toimittajan ostot koko ajalta vuosittain ja tileittäin.</li>
+        <li data-t="oKunta4"><strong>Ohje:</strong> kunnan sivun tarkempi käyttöohje ja tiedot kunnan aineistosta.</li>
+      </ul>
+      <p data-t="oKunta5">Lähes kaikkea voi napsauttaa: kun valitset toimittajan, tilin, kunnan kartalta tai kuukauden kaaviosta, koko sivu rajautuu siihen. Rajaukset tallentuvat osoitteeseen, joten näkymän voi jakaa kopioimalla linkin.</p>
+      <div class="napit" id="opasKunnat"></div>
+    </section>
+    <section class="card c6 teksti">
+      <h2 data-t="oVertH">Vertailu</h2>
+      <p data-t="oVert1">Vertailussa valitaan vuosi. Näet kuntien ostot, toimittajamäärät, oman kunnan ja Varsinais-Suomen toimittajien osuuden sekä ostot tiliryhmittäin.</p>
+      <p data-t="oVert2">Yhteiset toimittajat -taulukossa ovat toimittajat, joilta osti samana vuonna vähintään kaksi kuntaa. Toimittajan nimen alla olevista linkeistä pääset sen historiaan kunkin kunnan sivulla.</p>
+      <h3 data-t="oKysH">Mihin kysymyksiin löydät vastauksen</h3>
+      <ul>
+        <li data-t="oKys1">Keneltä kunta ostaa eniten? Kunnan sivu, Yhteenveto.</li>
+        <li data-t="oKys2">Miten ostot ovat muuttuneet vuosien aikana? Kunnan sivu, Kehitys.</li>
+        <li data-t="oKys3">Kuinka paljon tietyltä yritykseltä on ostettu? Kunnan sivu, Toimittaja.</li>
+        <li data-t="oKys4">Ostaako sama yritys useammalle kunnalle? Vertailu, Yhteiset toimittajat.</li>
+      </ul>
+    </section>
+    <section class="card c6 teksti">
+      <h2 data-t="oTietH">Hyvä tietää luvuista</h2>
+      <ul>
+        <li data-t="oTiet1">Summat ovat arvonlisäverottomia. Hyvityslaskut näkyvät negatiivisina ja vähentävät summia.</li>
+        <li data-t="oTiet2">Lasku kertoo summan. Se ei kerro yksikköhintaa, ostettua määrää eikä sitä, mihin sopimukseen tai kilpailutukseen osto perustuu.</li>
+        <li data-t="oTiet3">Toimittajan kotikunta, toimiala ja yhtiömuoto on haettu yritysrekisteristä (YTJ), ja ne kuvaavat nykytilaa. Kotikunta on rekisteröity osoite, ei paikka, jossa työ tehdään.</li>
+        <li data-t="oTiet4">Kuntien aineistot on rajattu eri tavoin, joten euromäärät eivät ole suoraan vertailukelpoisia. Erot kerrotaan vertailun huomioissa.</li>
+        <li data-t="oTiet5">Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi kuuluvat hyvinvointialueelle, joten kuntien ostot laskivat selvästi.</li>
+      </ul>
+    </section>
+    <section class="card c6 teksti">
+      <h2 data-t="oEhdH">Kysy ja ehdota</h2>
+      <p data-t="oEhd1">Puuttuuko jotain, onko jokin epäselvää tai löysitkö virheen? Kerro: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> tai <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHubin issues</a>. Jokainen ehdotus luetaan.</p>
+      <p data-t="oEhd2">Sivuston on koonnut Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Lähdekoodi on avoin (MIT), ja uusia kuntia voi lisätä.</p>
+    </section>
+  </div>
+  </div>
 </main>
+<footer><div class="wrap">
+  <span data-t="foot1">Lähteet: <a href="https://www.paimio.fi/kaupunki-ja-hallinto/talous/">Paimion kaupunki</a>, <a href="https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/">Liedon kaupunki</a> (CC BY 4.0) ja <a href="https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut">Kaarinan kaupunki</a>, ostolaskudata. Toimittajatiedot: PRH / YTJ avoin data.</span><br>
+  <span data-t="foot2">Epävirallinen katselusivu kuntien julkaisemasta avoimesta datasta, ei kuntien julkaisu.</span> <span data-t="updated">Päivitetty</span> <span id="built"></span>.<br>
+  <span data-t="foot3">Koonnut Oskari Summanen</span>, <a href="https://summanen.org">summanen.org</a> · <a href="https://github.com/suomainen/Kuntien-ostolaskudata"><span data-t="footCode">Lähdekoodi GitHubissa</span></a>
+</div></footer>
+<script>
+const DATA=__DATA__;
+const Y=DATA.years, K=DATA.kunnat, $=id=>document.getElementById(id);
+const KIELET=['fi','sv','en'], LOKAALI={fi:'fi-FI',sv:'sv-FI',en:'en-GB'};
+const KUNTA={sv:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins','Ei tiedossa':'Okänd',Ulkomaat:'Utlandet',Turku:'Åbo',Helsinki:'Helsingfors',Espoo:'Esbo',Vantaa:'Vanda',Raisio:'Reso',Naantali:'Nådendal',Parainen:'Pargas',Tampere:'Tammerfors'},en:{'Ei tiedossa':'Unknown',Ulkomaat:'Abroad'}};
+const T={
+fi:{title:'Kuntien ostolaskudata', titleV:'Kuntien ostolaskudata: vertailu', titleO:'Kuntien ostolaskudata: ohje', korttiOstot:y=>`Ostot ${y}`, korttiSup:n=>`${n} toimittajaa`, milj:'M€', tuh:'t€', total:'Ostot yhteensä', sup:'Toimittajia', rows:'Laskurivejä', oma:'Omasta kunnasta', vs:'Varsinais-Suomesta', avaa:k=>`Avaa ${k} sivu`,
+  gen:{Paimio:'Paimion',Lieto:'Liedon',Kaarina:'Kaarinan'}, hYearCol:'Vuosi', ryhmaH:y=>`Tiliryhmät ${y}`, hRyhma:'Tiliryhmä', share:'osuus',
+  ryhmat:['Palvelujen ostot','Aineet, tarvikkeet ja tavarat','Vuokrat','Muut toimintakulut','Muut tilit','Avustukset'],
+  yhtH:y=>`Yhteiset toimittajat ${y}`, yhtSub:(n,s)=>`${n} toimittajaa, joilta osti vuoden aikana useampi kunta. Ostot heiltä yhteensä ${s}.`, hSup:'Toimittaja', hKoti:'Kotikunta', hSum:'Yhteensä €', noYt:'',
+  more:(a,b)=>`Näytetään ${a} suurinta / ${b}. Tarkenna hakua nähdäksesi muut.`, none:'Ei toimittajia valinnalla.', live:(y,n)=>`Vuosi ${y}: ${n} yhteistä toimittajaa.`, sivu:k=>`${k}: toimittajan historia`, chart:'Ostot vuosittain kunnittain', nt:' (avautuu uuteen välilehteen)'},
+sv:{title:'Kommunernas inköpsfakturor', titleV:'Kommunernas inköpsfakturor: jämförelse', titleO:'Kommunernas inköpsfakturor: guide', milj:'mn €', tuh:'t€', total:'Inköp totalt', sup:'Leverantörer', rows:'Fakturarader', oma:'Från den egna kommunen', vs:'Från Egentliga Finland', avaa:k=>`Öppna sidan för ${k}`,
+  gen:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins'}, hYearCol:'År', ryhmaH:y=>`Kontogrupper ${y}`, hRyhma:'Kontogrupp', share:'andel',
+  ryhmat:['Köp av tjänster','Material, förnödenheter och varor','Hyror','Övriga verksamhetskostnader','Övriga konton','Understöd'],
+  yhtH:y=>`Gemensamma leverantörer ${y}`, yhtSub:(n,s)=>`${n} leverantörer som flera kommuner köpte av under året. Inköpen av dem var totalt ${s}.`, hSup:'Leverantör', hKoti:'Hemkommun', hSum:'Totalt €',
+  more:(a,b)=>`Visar de ${a} största / ${b}. Precisera sökningen för att se de övriga.`, none:'Inga leverantörer med det här urvalet.', live:(y,n)=>`År ${y}: ${n} gemensamma leverantörer.`, sivu:k=>`${k}: leverantörens historik`, chart:'Inköp per år och kommun', nt:' (öppnas i en ny flik)',
+  skip:'Hoppa till innehållet', lView:'Vy', vEsittely:'Presentation', vVertailu:'Jämförelse', vOpas:'Guide',
+  korttiOstot:y=>`Inköp ${y}`, korttiSup:n=>`${n} leverantörer`,
+  eH1:'Kommunernas inköpsfakturor', eLead:'Vad köper kommunen, av vem och för hur mycket? Här kan du bläddra i inköpsfakturorna i Pemar, Lundo och S:t Karins från och med 2020.',
+  eMistaH:'Vad handlar det om', eMista1:'Kommunerna publicerar sina inköpsfakturor som öppna data: varje fakturas belopp, leverantör och konto. Som kalkylfiler är uppgifterna ändå svåra att bläddra i. Den här webbplatsen gör samma material lätt att granska.',
+  eMista2:'Webbplatsen har gjorts för att främja kunskap. Den har gjorts med tanke på kommuninvånarna och särskilt företagarna: vad den egna kommunen köper, av vem och för hur mycket.',
+  eMista3:'Webbplatsen är inofficiell och inte kommunernas publikation. Den har gjorts med hjälp av en AI-assistent, så uppgifterna kan innehålla fel. Kontrollera väsentliga uppgifter i kommunernas ursprungliga material.',
+  eAloitaH:'Så kommer du i gång', eAloita1:'Öppna kommunens sida via kortet ovan. Där ser du årets inköp, leverantörer, konton och en karta.', eAloita2:'I jämförelsen ser du kommunerna sida vid sida och de leverantörer som flera kommuner köper av.', eAloita3:'Guiden berättar vad man kan göra på sidorna och vad som är bra att veta om siffrorna.',
+  eVertaa:'Jämför kommunerna', eLue:'Läs guiden',
+  oH1:'Guide', oLead:'Webbplatsen har en egen sida för varje kommun och en jämförelse av kommunerna. Här berättas vad man kan göra med dem.',
+  oKuntaH:'Kommunens sida', oKunta0:'Kommunens sida har fyra vyer.',
+  oKunta1:'<strong>Sammandrag:</strong> det valda årets inköp, de största leverantörerna, konton, branscher och en karta över leverantörernas hemkommuner.',
+  oKunta2:'<strong>Utveckling:</strong> alla år sida vid sida, nya och bortfallna leverantörer samt de lokala leverantörernas andel.',
+  oKunta3:'<strong>Leverantör:</strong> inköpen av en leverantör under hela perioden per år och konto.',
+  oKunta4:'<strong>Guide:</strong> en närmare bruksanvisning för kommunens sida och uppgifter om kommunens material.',
+  oKunta5:'Nästan allt går att klicka på: när du väljer en leverantör, ett konto, en kommun på kartan eller en månad i diagrammet avgränsas hela sidan enligt valet. Avgränsningarna sparas i adressen, så du kan dela vyn genom att kopiera länken.',
+  oVertH:'Jämförelse', oVert1:'I jämförelsen väljer man år. Du ser kommunernas inköp, antalet leverantörer, andelen leverantörer från den egna kommunen och från Egentliga Finland samt inköpen per kontogrupp.',
+  oVert2:'Tabellen Gemensamma leverantörer visar de leverantörer som minst två kommuner köpte av samma år. Via länkarna under leverantörens namn kommer du till dess historik på respektive kommuns sida.',
+  oKysH:'Vilka frågor du får svar på', oKys1:'Av vem köper kommunen mest? Kommunens sida, Sammandrag.', oKys2:'Hur har inköpen förändrats under åren? Kommunens sida, Utveckling.', oKys3:'Hur mycket har man köpt av ett visst företag? Kommunens sida, Leverantör.', oKys4:'Säljer samma företag till flera kommuner? Jämförelse, Gemensamma leverantörer.',
+  oTietH:'Bra att veta om siffrorna', oTiet1:'Beloppen är exklusive moms. Kreditfakturor visas som negativa och minskar summorna.', oTiet2:'Fakturan visar beloppet. Den visar inte enhetspris, köpt mängd eller vilket avtal eller vilken upphandling inköpet bygger på.',
+  oTiet3:'Leverantörens hemkommun, bransch och bolagsform har hämtats ur företagsregistret (FODS) och beskriver nuläget. Hemkommunen är den registrerade adressen, inte den ort där arbetet utförs.',
+  oTiet4:'Kommunernas material har avgränsats på olika sätt, så eurobeloppen är inte direkt jämförbara. Skillnaderna beskrivs i jämförelsens anmärkningar.', oTiet5:'Från och med 2023 hör social- och hälsovården samt räddningsväsendet till välfärdsområdet, så kommunernas inköp minskade tydligt.',
+  oEhdH:'Fråga och föreslå', oEhd1:'Saknas något, är något oklart eller hittade du ett fel? Berätta: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> eller <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Varje förslag läses.',
+  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Sidans inställningar', brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
+  lead:'Inköpsfakturorna i Pemar, Lundo och S:t Karins i samma vy. På varje kommuns egen sida kan man granska inköpen närmare.', year:'År', compare:'Jämförelse',
+  hYears:'Inköp per år', sYears:'Inköpen i kommunens material totalt, moms 0 %. Kommunernas material är inte helt jämförbara, se anmärkningarna.', sRyhma:'Inköp enligt bokföringens kontogrupp och andel av kommunens inköp.',
+  fSup:'Leverantör eller FO-nummer', lMin:'Köpare', min2:'Minst två kommuner', min3:'Alla tre kommuner', noteH:'Anmärkningar om jämförelsen',
+  n1:'Kommunerna publicerar sina inköpsfakturor med olika avgränsningar. S:t Karins material omfattar investeringar men inte understöd. Lundos material omfattar understöd. Pemars material omfattar inköp av tjänster, material, förnödenheter och varor samt hyror och övriga verksamhetskostnader.',
+  n2:'Kommunerna är olika stora, och siffrorna har inte ställts i relation till invånarantalet. I stället för eurobelopp lönar det sig att jämföra andelar och utveckling.',
+  n3:'Från och med 2023 överfördes social- och hälsovården samt räddningsväsendet till Egentliga Finlands välfärdsområde, vilket syns som en tydlig minskning av inköpen i alla tre kommunerna.',
+  n4:'Gemensamma leverantörer identifieras med FO-nummer. De firmor som Lundo har anonymiserat och leverantörer utan FO-nummer ingår inte.',
+  n5:'Andelen från den egna kommunen och från Egentliga Finland bygger på leverantörens registrerade hemkommun (FODS), inte på den ort där tjänsten produceras.',
+  n6:'Sidan har gjorts med hjälp av en AI-assistent, så uppgifterna kan innehålla fel. Kontrollera väsentliga uppgifter i kommunernas ursprungliga material.',
+  foot1:'Källor: <a href="https://www.paimio.fi/kaupunki-ja-hallinto/talous/">Pemar stad</a>, <a href="https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/">Lundo stad</a> (CC BY 4.0) och <a href="https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut">S:t Karins stad</a>, inköpsfakturadata. Leverantörsuppgifter: PRS / FODS öppna data.',
+  foot2:'Inofficiell sida för att granska öppna data som kommunerna har publicerat, inte kommunernas publikation.', updated:'Uppdaterad', foot3:'Sammanställd av Oskari Summanen', footCode:'Källkod på GitHub'},
+en:{title:'Municipal purchase invoices', titleV:'Municipal purchase invoices: comparison', titleO:'Municipal purchase invoices: guide', milj:'M€', tuh:'k€', total:'Total purchases', sup:'Suppliers', rows:'Invoice rows', oma:'From the own municipality', vs:'From Southwest Finland', avaa:k=>`Open the ${k} page`,
+  gen:{Paimio:'Paimio',Lieto:'Lieto',Kaarina:'Kaarina'}, hYearCol:'Year', ryhmaH:y=>`Account groups ${y}`, hRyhma:'Account group', share:'share',
+  ryhmat:['Purchases of services','Materials, supplies and goods','Rents','Other operating expenses','Other accounts','Grants'],
+  yhtH:y=>`Shared suppliers ${y}`, yhtSub:(n,s)=>`${n} suppliers that more than one municipality bought from during the year. Purchases from them totalled ${s}.`, hSup:'Supplier', hKoti:'Home municipality', hSum:'Total €',
+  more:(a,b)=>`Showing the ${a} largest / ${b}. Narrow the search to see the rest.`, none:'No suppliers with this selection.', live:(y,n)=>`Year ${y}: ${n} shared suppliers.`, sivu:k=>`${k}: supplier history`, chart:'Purchases by year and municipality', nt:' (opens in a new tab)',
+  skip:'Skip to content', lView:'View', vEsittely:'Introduction', vVertailu:'Comparison', vOpas:'Guide',
+  korttiOstot:y=>`Purchases ${y}`, korttiSup:n=>`${n} suppliers`,
+  eH1:'Municipal purchase invoices', eLead:'What does a municipality buy, from whom and for how much? Here you can browse the purchase invoices of Paimio, Lieto and Kaarina from 2020 onwards.',
+  eMistaH:'What this is about', eMista1:'The municipalities publish their purchase invoices as open data: the amount, supplier and account of every invoice. As spreadsheet files, though, the information is hard to browse. This site makes the same data easy to explore.',
+  eMista2:'The site was made to promote knowledge. It was made with residents and especially entrepreneurs in mind: what their own municipality buys, from whom and for how much.',
+  eMista3:'The site is unofficial and is not a publication of the municipalities. It was made with the help of an AI assistant, so the information may contain errors. Check anything essential against the municipalities’ original data.',
+  eAloitaH:'How to get started', eAloita1:'Open a municipality’s page from a card above. It shows the year’s purchases, suppliers, accounts and a map.', eAloita2:'The comparison shows the municipalities side by side and the suppliers that more than one municipality buys from.', eAloita3:'The guide explains what you can do on the pages and what is worth knowing about the figures.',
+  eVertaa:'Compare the municipalities', eLue:'Read the guide',
+  oH1:'Guide', oLead:'The site has a page for each municipality and a comparison of the municipalities. This explains what you can do with them.',
+  oKuntaH:'A municipality’s page', oKunta0:'A municipality’s page has four views.',
+  oKunta1:'<strong>Summary:</strong> the selected year’s purchases, the largest suppliers, accounts, industries and a map of the suppliers’ home municipalities.',
+  oKunta2:'<strong>Trends:</strong> all years side by side, new and lost suppliers and the share of local suppliers.',
+  oKunta3:'<strong>Supplier:</strong> purchases from one supplier over the whole period by year and account.',
+  oKunta4:'<strong>Guide:</strong> more detailed instructions for the municipality’s page and information about its data.',
+  oKunta5:'Almost everything can be clicked: when you select a supplier, an account, a municipality on the map or a month in the chart, the whole page is filtered accordingly. The filters are stored in the address, so you can share the view by copying the link.',
+  oVertH:'Comparison', oVert1:'In the comparison you choose a year. You see the municipalities’ purchases, the number of suppliers, the share of suppliers from the own municipality and from Southwest Finland, and purchases by account group.',
+  oVert2:'The Shared suppliers table lists the suppliers that at least two municipalities bought from in the same year. The links under a supplier’s name take you to its history on each municipality’s page.',
+  oKysH:'Questions you can answer', oKys1:'Who does the municipality buy most from? Municipality page, Summary.', oKys2:'How have purchases changed over the years? Municipality page, Trends.', oKys3:'How much has been bought from a certain company? Municipality page, Supplier.', oKys4:'Does the same company sell to several municipalities? Comparison, Shared suppliers.',
+  oTietH:'Good to know about the figures', oTiet1:'Amounts exclude VAT. Credit notes appear as negative and reduce the totals.', oTiet2:'An invoice shows the amount. It does not show the unit price, the quantity bought or which contract or tender the purchase is based on.',
+  oTiet3:'A supplier’s home municipality, industry and company form come from the business register (YTJ) and describe the present situation. The home municipality is the registered address, not where the work is done.',
+  oTiet4:'The municipalities’ data have different scopes, so euro amounts are not directly comparable. The differences are described in the notes of the comparison.', oTiet5:'From 2023 onwards social and health services and rescue services belong to the wellbeing services county, so the municipalities’ purchases dropped clearly.',
+  oEhdH:'Ask and suggest', oEhd1:'Is something missing or unclear, or did you find an error? Tell us: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> or <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Every suggestion is read.',
+  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Page settings', brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
+  lead:'The purchase invoices of Paimio, Lieto and Kaarina in one view. Each municipality’s own page lets you browse the purchases in more detail.', year:'Year', compare:'Comparison',
+  hYears:'Purchases by year', sYears:'Total purchases in the municipality’s data, VAT 0%. The municipalities’ data are not fully comparable, see the notes.', sRyhma:'Purchases by bookkeeping account group and share of the municipality’s purchases.',
+  fSup:'Supplier or Business ID', lMin:'Buyers', min2:'At least two municipalities', min3:'All three municipalities', noteH:'Notes on the comparison',
+  n1:'The municipalities publish their purchase invoices with different scopes. Kaarina’s data includes investments but not grants. Lieto’s data includes grants. Paimio’s data contains purchases of services, materials, supplies and goods as well as rents and other operating expenses.',
+  n2:'The municipalities differ in size, and the figures are not scaled by population. Compare shares and development rather than euro amounts.',
+  n3:'From 2023 onwards social and health services and rescue services were transferred to the Wellbeing Services County of Southwest Finland, which shows as a clear drop in purchases in all three municipalities.',
+  n4:'Shared suppliers are identified by Business ID. The sole traders anonymised by Lieto and suppliers without a Business ID are not included.',
+  n5:'The share from the own municipality and from Southwest Finland is based on the supplier’s registered home municipality (YTJ business register), not on where the service is produced.',
+  n6:'The page was made with the help of an AI assistant, so the information may contain errors. Check anything essential against the municipalities’ original data.',
+  foot1:'Sources: <a href="https://www.paimio.fi/kaupunki-ja-hallinto/talous/">City of Paimio</a>, <a href="https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/">Town of Lieto</a> (CC BY 4.0) and <a href="https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut">City of Kaarina</a>, purchase invoice data. Supplier information: PRH / YTJ open data.',
+  foot2:'An unofficial page for viewing open data published by the municipalities, not a publication of the municipalities.', updated:'Updated', foot3:'Compiled by Oskari Summanen', footCode:'Source code on GitHub'}};
+let KIELI='fi', LOC='fi-FI', fmt=new Intl.NumberFormat('fi-FI',{maximumFractionDigits:0});
+const NAKYMAT=['esittely','vertailu','opas'];
+const S={view:'esittely',year:Y.length-1,q:'',min:2}, tila={sort:'sum',dir:'desc'};
+const t=(k,...a)=>{ let v=T[KIELI][k]; if(v===undefined) v=T.fi[k]; return typeof v==='function'? v(...a) : v; };
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kn=n=>(KIELI!=='fi'&&KUNTA[KIELI][n])||n;
+const short=v=>{ const a=Math.abs(v); return a>=1e6? (v/1e6).toLocaleString(LOC,{maximumFractionDigits:1})+' '+t('milj') : a>=1e3? (v/1e3).toLocaleString(LOC,{maximumFractionDigits:0})+' '+t('tuh') : fmt.format(v)+' €'; };
+const pros=(a,b)=> b>0? (a/b*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %' : '–';
+const VARIT={vaalea:['#0f5ba1','#c2410c','#1b6e3c'],tumma:['#6fb1ee','#ffa366','#7fd6a0']}, tumma=()=>document.documentElement.dataset.teema==='tumma';
+function lueOsoite(){ const h=new URLSearchParams(location.hash.slice(1));
+  if(KIELET.includes(h.get('kieli'))) KIELI=h.get('kieli'); S.view= NAKYMAT.includes(h.get('nakyma'))? h.get('nakyma') : 'esittely'; const i=Y.indexOf(+h.get('vuosi')); if(i>=0) S.year=i; if(h.get('haku')) S.q=h.get('haku'); if(h.get('ostajia')==='3') S.min=3; }
+function osoite(){ const p=new URLSearchParams(); if(S.view!=='esittely') p.set('nakyma',S.view);
+  if(S.view==='vertailu'){ p.set('vuosi',Y[S.year]); if(S.q) p.set('haku',S.q); if(S.min===3) p.set('ostajia','3'); }
+  if(KIELI!=='fi') p.set('kieli',KIELI); const h=p.toString(); return h? '#'+h : location.pathname+location.search; }
+function tallenna(uusi){ history[uusi?'pushState':'replaceState'](null,'',osoite()); }
+const kl=()=> KIELI!=='fi'? '&kieli='+KIELI : '';
+function naytaNakyma(){
+  for(const n of NAKYMAT) $('p-'+n).hidden= n!==S.view;
+  document.querySelectorAll('#nakymat a').forEach(a=>{ if(a.dataset.nakyma===S.view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  document.title=t(S.view==='vertailu'?'titleV':S.view==='opas'?'titleO':'title');
+  piirra();
+}
+function vaihda(n,kohdista){ S.view=n; tallenna(true); naytaNakyma(); scrollTo({top:0,behavior:'instant'}); if(kohdista){ const h=$('p-'+n).querySelector('h1'); h.tabIndex=-1; h.focus(); } }
+function kortit(){
+  const yi=Y.length-1;
+  $('kuntakortit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi kuntakortti"><div class="paa">${k.logo? `<img src="${k.logo}" alt="">` : `<span class="merkki" aria-hidden="true">${esc(kn(k.koti)[0])}</span>`}<h2>${esc(kn(k.koti))}</h2></div><div class="v">${short(v.eur)}</div><div class="sub" style="margin:0">${t('korttiOstot',Y[yi])} · ${t('korttiSup',fmt.format(v.sup))}</div><a class="nappi" href="${k.polku}index.html${KIELI!=='fi'?'#kieli='+KIELI:''}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
+  $('opasKunnat').innerHTML=K.map(k=>`<a class="nappi toinen" href="${k.polku}index.html${KIELI!=='fi'?'#kieli='+KIELI:''}">${t('avaa',t('gen')[k.koti])}</a>`).join('');
+}
+function kaanna(){
+  LOC=LOKAALI[KIELI]; fmt=new Intl.NumberFormat(LOC,{maximumFractionDigits:0});
+  document.querySelectorAll('[data-t]').forEach(e=>{ const k=e.dataset.t; if(T.fi[k]===undefined) T.fi[k]=e.innerHTML; e.innerHTML=t(k); });
+  document.querySelectorAll('[data-ta]').forEach(e=>{ for(const pari of e.dataset.ta.split(';')){ const [a,k]=pari.split(':'); if(T.fi[k]===undefined) T.fi[k]=e.getAttribute(a); e.setAttribute(a,t(k)); } });
+  document.documentElement.lang=KIELI;
+  document.querySelectorAll('#kielet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kieli===KIELI));
+  const [pv,kk,v]=DATA.built.split('.').map(Number); $('built').textContent= KIELI==='fi'? DATA.built : new Date(v,kk-1,pv).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
+}
+function kaavio(){
+  const el=$('kaavio'), W=Math.max(280,Math.round(el.clientWidth)||800), H=240, L=56, R=20, Tp=14, B=26, varit=VARIT[tumma()?'tumma':'vaalea'];
+  const max0=Math.max(...K.flatMap(k=>k.vuodet.map(v=>v.eur))), askel=Math.pow(10,Math.floor(Math.log10(max0)))/2, max=Math.ceil(max0/askel)*askel;
+  const x=i=>L+(W-L-R)*i/(Y.length-1||1), y=v=>Tp+(H-Tp-B)*(1-v/max); let g='';
+  for(let v=0; v<=max+1; v+=askel*2) g+=`<line class="apu" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;
+  Y.forEach((v,i)=>g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${v}</text>`);
+  K.forEach((k,j)=>{ g+=`<path d="${k.vuodet.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v.eur).toFixed(1)).join('')}" fill="none" stroke="${varit[j]}" stroke-width="2.5"/>`+k.vuodet.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v.eur).toFixed(1)}" r="4" fill="${varit[j]}"><title>${esc(kn(k.koti))} ${Y[i]}: ${short(v.eur)}</title></circle>`).join(''); });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('chart')+'. '+K.map(k=>`${kn(k.koti)}: ${Y[0]} ${short(k.vuodet[0].eur)}, ${Y[Y.length-1]} ${short(k.vuodet[Y.length-1].eur)}`).join('; '))}">${g}</svg>`;
+  $('selite').innerHTML=K.map((k,j)=>`<li><i style="background:${varit[j]}"></i>${esc(kn(k.koti))}</li>`).join('');
+}
+function piirra(){
+  kortit(); if(S.view!=='vertailu') return;
+  const yi=S.year, vuosi=Y[yi]; tallenna();
+  $('years').innerHTML=Y.map((v,i)=>`<button type="button" data-y="${i}" aria-pressed="${i===yi}">${v}</button>`).join('');
+  $('years').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.year=+b.dataset.y; piirra(); $('years').querySelector(`[data-y="${S.year}"]`).focus(); });
+  $('kpit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi"><h2>${esc(kn(k.koti))}</h2><div class="v">${short(v.eur)}</div><dl><dt>${t('sup')}</dt><dd>${fmt.format(v.sup)}</dd><dt>${t('rows')}</dt><dd>${fmt.format(v.n)}</dd><dt>${t('oma')}</dt><dd>${pros(v.oma,v.eur)}</dd><dt>${t('vs')}</dt><dd>${pros(v.vs,v.eur)}</dd></dl><a href="${k.polku}index.html#nakyma=yhteenveto&vuosi=${vuosi}${kl()}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
+  kaavio();
+  $('vuodet').innerHTML=`<thead><tr><th scope="col">${t('hYearCol')}</th>${K.map(k=>`<th scope="col" class="num">${esc(kn(k.koti))} €</th>`).join('')}</tr></thead><tbody>${Y.map((v,i)=>`<tr><th scope="row" style="position:static;background:none">${i===yi?`<b>${v}</b>`:v}</th>${K.map(k=>`<td class="num">${fmt.format(k.vuodet[i].eur)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('ryhmaH').textContent=t('ryhmaH',vuosi);
+  const jarj=[0,1,2,3,5,4].filter(g=>K.some(k=>k.vuodet[yi].ryhmat[g]));
+  $('ryhmat').innerHTML=`<thead><tr><th scope="col">${t('hRyhma')}</th>${K.map(k=>`<th scope="col" class="num">${esc(kn(k.koti))} €</th><th scope="col" class="num">${t('share')}</th>`).join('')}</tr></thead><tbody>${jarj.map(g=>`<tr><td class="name">${t('ryhmat')[g]}</td>${K.map(k=>{ const e=k.vuodet[yi].ryhmat[g]||0; return `<td class="num${e<0?' neg':''}">${e?fmt.format(e):'–'}</td><td class="num">${e>0?pros(e,k.vuodet[yi].eur):'–'}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  // yhteiset toimittajat valittuna vuonna
+  const q=S.q.trim().toLowerCase();
+  let rivit=DATA.yhteiset.map(r=>{ const e=r[3].map(o=>o? o[yi] : 0), n=e.filter(v=>v!==0).length; return {yt:r[0],name:r[1],koti:r[2],e,n,sum:e.reduce((a,b)=>a+b,0)}; }).filter(r=>r.n>=S.min);
+  const kaikki=rivit.length, summa=rivit.reduce((a,r)=>a+r.sum,0);
+  if(q) rivit=rivit.filter(r=>(r.name+' '+r.yt).toLowerCase().includes(q));
+  const avain=tila.sort, suunta=tila.dir==='asc'?1:-1, arvo=r=> avain==='name'? r.name : avain==='koti'? kn(r.koti) : avain==='sum'? r.sum : r.e[+avain];
+  rivit.sort((a,b)=>{ const x=arvo(a), y=arvo(b); return (typeof x==='string'? x.localeCompare(y,'fi') : x-y)*suunta; });
+  const sarakkeet=[['name',t('hSup'),''],['koti',t('hKoti'),'hm'],...K.map((k,j)=>[String(j),kn(k.koti)+' €','num']),['sum',t('hSum'),'num']];
+  $('yhtH').textContent=t('yhtH',vuosi); $('yhtSub').textContent=t('yhtSub',fmt.format(kaikki),short(summa));
+  $('yhteiset').innerHTML= rivit.length? `<thead><tr>${sarakkeet.map(c=>`<th scope="col" class="${c[2]}" ${avain===c[0]?`aria-sort="${tila.dir==='asc'?'ascending':'descending'}"`:''}><button type="button" class="sortbtn" data-sort="${c[0]}">${esc(c[1])}</button></th>`).join('')}</tr></thead><tbody>${rivit.slice(0,300).map(r=>`<tr><td class="name">${esc(r.name)}<small>${esc(r.yt)} ${K.map((k,j)=>r.e[j]? `<a href="${k.polku}index.html#nakyma=toimittaja&toimittaja=${encodeURIComponent(r.yt)}${kl()}" aria-label="${esc(t('sivu',kn(k.koti))+': '+r.name)}">${esc(kn(k.koti))}</a>` : '').join('')}</small></td><td class="hm">${esc(kn(r.koti))}</td>${r.e.map(v=>`<td class="num${v<0?' neg':''}">${v?fmt.format(v):'–'}</td>`).join('')}<td class="num"><b>${fmt.format(r.sum)}</b></td></tr>`).join('')}</tbody>` : `<tbody><tr><td>${t('none')}</td></tr></tbody>`;
+  $('yhteiset').querySelectorAll('.sortbtn').forEach(b=>b.onclick=()=>{ const k=b.dataset.sort; if(tila.sort===k) tila.dir=tila.dir==='asc'?'desc':'asc'; else { tila.sort=k; tila.dir=(k==='name'||k==='koti')?'asc':'desc'; } piirra(); $('yhteiset').querySelector(`[data-sort="${k}"]`).focus(); });
+  $('yhtMore').textContent= rivit.length>300? t('more',300,fmt.format(rivit.length)) : '';
+  $('live').textContent=t('live',vuosi,fmt.format(rivit.length));
+}
+try{ const k=localStorage.getItem('paimio-ostolaskut-kieli'); if(KIELET.includes(k)) KIELI=k; }catch(e){}
+try{ lueOsoite(); }catch(e){}
+$('q').value=S.q; $('minimi').value=S.min;
+let ajastin; $('q').oninput=e=>{ clearTimeout(ajastin); ajastin=setTimeout(()=>{ S.q=e.target.value; piirra(); },200); };
+$('minimi').onchange=e=>{ S.min=+e.target.value; piirra(); };
+document.querySelectorAll('#kielet button').forEach(b=>b.onclick=()=>{ KIELI=b.dataset.kieli; try{ localStorage.setItem('paimio-ostolaskut-kieli',KIELI); }catch(e){} kaanna(); tallenna(); naytaNakyma(); });
+const naytaTeema=()=>{ const on=tumma(); $('teema').setAttribute('aria-pressed',on); document.querySelector('meta[name="theme-color"]').content=on?'#0a2742':'#0f5ba1'; };
+$('teema').onclick=()=>{ const on=!tumma(); if(on) document.documentElement.dataset.teema='tumma'; else delete document.documentElement.dataset.teema; try{ on? localStorage.setItem('paimio-ostolaskut-teema','tumma') : localStorage.removeItem('paimio-ostolaskut-teema'); }catch(e){} naytaTeema(); if(S.view==='vertailu') kaavio(); };
+let leveys=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==leveys){ leveys=innerWidth; if(S.view==='vertailu') kaavio(); } });
+document.addEventListener('click',e=>{ const a=e.target.closest('a[data-nakyma]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); if(a.dataset.nakyma!==S.view) vaihda(a.dataset.nakyma,!a.closest('#nakymat')); });
+addEventListener('popstate',()=>{ S.q=''; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
+kaanna(); naytaTeema(); naytaNakyma();
+</script>
 </body>
 </html>

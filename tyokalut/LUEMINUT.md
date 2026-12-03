@@ -1,16 +1,17 @@
 # Työkalut: sivun päivitys
 
-Näillä tiedostoilla kootaan kuntien sivut ja vertailusivu uudelleen, kun kunnat julkaisevat uutta ostolaskudataa. Kuntia on kolme: Paimio, Lieto ja Kaarina, jokainen omassa kansiossaan.
+Näillä tiedostoilla kootaan kuntien sivut ja etusivu uudelleen, kun kunnat julkaisevat uutta ostolaskudataa. Kuntia on kolme: Paimio, Lieto ja Kaarina, jokainen omassa kansiossaan.
 
 ## Kansiorakenne
 
 ```
 Kuntien-ostolaskudata/        (GitHub-repo)
-├── index.html                ohjaus vertailuun ja vanhojen Paimion linkkien ohjaus (koottu)
+├── index.html                etusivu: esittely, vertailu ja ohje (koottu); ohjaa vanhat Paimion linkit
+├── og-kuva.jpg               etusivun some-jakokuva (tee_og.js tekee)
 ├── paimio/index.html         Paimion sivu (koottu tiedosto, älä muokkaa käsin) ja sen og-kuva.jpg
 ├── lieto/index.html          Liedon sivu (koottu) ja sen og-kuva.jpg
 ├── kaarina/index.html        Kaarinan sivu (koottu) ja sen og-kuva.jpg
-├── vertailu/index.html       vertailusivu (koottu) ja sen og-kuva.jpg
+├── vertailu/index.html       ohjaus etusivun vertailuun (vanha osoite)
 ├── README.md
 ├── CHANGELOG.md              muutosloki, uusin versio ensin
 ├── requirements.txt          Python-kirjastot
@@ -30,8 +31,8 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── tarkista_sivu.js      laaja selaintarkistus Paimion sivulle (Playwright ja axe)
     ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
     ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
-    ├── juuri_template.html   repon juuren ohjaussivun pohja
-    ├── vertailu_template.html vertailusivun pohja
+    ├── juuri_template.html   etusivun pohja (esittely, vertailu, ohje)
+    ├── logot/                kuntien logot tai vaakunat etusivun kortteihin (valinnainen)
     ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
     ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
@@ -57,15 +58,15 @@ Kaupungin Excel-tiedostot ovat kansiossa `lahdedata`, joko repon juuressa tai se
    ```
    python tyokalut/paivita.py
    ```
-   Yhden kunnan voi koota nimellä, esimerkiksi `python tyokalut/paivita.py lieto`. Vertailusivu ja sivukartta kirjoitetaan vain, kun kaikki kunnat kootaan.
+   Yhden kunnan voi koota nimellä, esimerkiksi `python tyokalut/paivita.py lieto`. Etusivu ja sivukartta kirjoitetaan vain, kun kaikki kunnat kootaan.
    Skripti tekee jokaiselle kunnalle seuraavat asiat ja tulostaa jokaisesta rivin:
    - tarkistaa kunnan sivulta, onko siellä uusia vuosia, ja lisää ne tiedostoon `lahteet.json`
    - lataa puuttuvat tiedostot ja tulostaa rivimäärät ja summat vuosittain
    - Paimio: ajaa takautuvan testin arviointimenetelmälle ja arvioi puuttuvat toimielimet ja tulosalueet
    - hakee PRH:sta uudet toimittajat sekä ne, joiden tiedot ovat yli vuoden vanhoja
    - kirjoittaa tiedoston `tunnistamattomat.csv`
-   - kokoaa kunnan `index.html`:n ja lopuksi vertailusivun
-3. Aja testit. Ne tarkistavat muun muassa, että jokaisen sivun vuosisummat vastaavat lähdetiedostoja sentilleen ja että vertailusivun luvut vastaavat kuntien sivuja:
+   - kokoaa kunnan `index.html`:n ja lopuksi etusivun (esittely, vertailu, ohje)
+3. Aja testit. Ne tarkistavat muun muassa, että jokaisen sivun vuosisummat vastaavat lähdetiedostoja sentilleen ja että etusivun vertailun luvut vastaavat kuntien sivuja:
    ```
    pip install pytest
    python -m pytest tyokalut
@@ -87,12 +88,16 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 "2026": "https://www.paimio.fi/uploads/2027/06/xxxxxxxx-ostolaskut_vuodelta_2026.xlsx"
 ```
 
+## Kuntien logot
+
+Etusivun kuntakortti näyttää kunnan logon tai vaakunan, jos kansiossa `tyokalut/logot` on tiedosto kunnan avaimella: `paimio.svg`, `lieto.png` ja niin edelleen (svg, png, jpg tai webp). Kuva upotetaan sivuun. Jos tiedostoa ei ole, kortissa on kunnan alkukirjain. Kunnan logon ja vaakunan käyttöön tarvitaan yleensä kunnan lupa, joten lisää vain kuvia, joiden käyttöön on lupa.
+
 ## Uuden kunnan lisääminen
 
 1. Lisää kunta tiedostoon `kunnat.json`: kansio (`polku`), kotikunnan nimi, lähdesivu, tiedostopääte, hakukuvio uusien vuosien löytämiseen, nimien taivutusmuodot kolmella kielellä, mahdolliset otsikoiden nimet (`nimet`) ja aineiston kuvaus.
 2. Lisää vuosien tiedostojen osoitteet tiedostoon `lahteet.json`.
 3. Aja `python tyokalut/paivita.py <kunta>`. Jos sarakkeita ei tunnisteta, lisää ne `SARAKKEET`-sanakirjaan.
-4. Lisää kunnan nimi vertailusivun pohjan teksteihin (`vertailu_template.html`: johdanto, huomiot, lähteet ja taulukko `gen`) ja tarkistukseen `tarkista_kunnat.js`.
+4. Lisää kunnan nimi etusivun pohjan teksteihin (`juuri_template.html`: johdanto, huomiot, lähteet ja taulukko `gen`) ja tarkistukseen `tarkista_kunnat.js`.
 5. Aja koko koonti, testit ja `tee_og.js`.
 
 Jos kunnan aineistossa ei ole toimielintä, sivu piilottaa toimielimen rajauksen ja siihen perustuvat osat itse.

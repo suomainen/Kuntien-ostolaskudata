@@ -2,6 +2,12 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.2.0
+
+- Sivuston juuressa on etusivu, jossa on kolme näkymää: Esittely (mistä on kyse ja kortit kuntien sivuille), Vertailu ja Ohje (mitä sivuilla voi tehdä ja mitä luvuista kannattaa tietää).
+- Vertailu on nyt etusivun näkymä. Vanha osoite `/vertailu/` ohjaa sinne, ja kuntien sivujen Vertailu-linkki vie etusivun vertailuun.
+- Kuntakortissa näkyy kunnan logo tai vaakuna, jos sen tiedosto on kansiossa `tyokalut/logot`. Muuten kortissa on kunnan alkukirjain.
+
 ## 3.1.0
 
 - Paimion sivu on omassa kansiossaan `/paimio/` kuten muutkin kunnat. Sivuston juuri ohjaa vertailuun. Vanhat Paimion linkit, joissa on rajauksia tai näkymä, ohjautuvat juuresta Paimion sivulle.

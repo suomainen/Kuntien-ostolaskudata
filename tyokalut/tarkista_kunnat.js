@@ -1,4 +1,4 @@
-// Kevyt selaintarkistus muiden kuntien sivuille ja vertailusivulle: saavutettavuus (axe), JavaScript-virheet,
+// Kevyt selaintarkistus Liedon ja Kaarinan sivuille ja etusivulle (esittely, vertailu, ohje): saavutettavuus (axe), JavaScript-virheet,
 // ulkoiset pyynnöt, sivuttaisvieritys, kielet ja kuntakohtaiset erot. Paimion sivun laaja tarkistus on tarkista_sivu.js.
 //
 // Ajo:   node tyokalut/tarkista_kunnat.js
@@ -8,7 +8,7 @@ const path = require('path');
 
 const KUNNAT = JSON.parse(fs.readFileSync(path.join(__dirname, 'kunnat.json'), 'utf8'));
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const osoite = polku => 'file://' + path.resolve(__dirname, '..', polku, 'index.html').replace(/\\/g, '/');
+const osoite = polku => 'file://' + path.resolve(__dirname, '..', polku || '.', 'index.html').replace(/\\/g, '/');
 let virheet = 0;
 const tarkista = (ehto, kuvaus, lisa = '') => { console.log((ehto ? '  ok   ' : '  VIRHE ') + kuvaus + (ehto ? '' : ' ' + lisa)); if (!ehto) virheet++; };
 async function axe(sivu, nimi) {
@@ -47,7 +47,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
         nykyinen: document.querySelector('.kunnat [aria-current="page"]').textContent, linkit: [...document.querySelectorAll('.kunnat a')].map(a => a.getAttribute('href')),
         vuodet: Y.join(), summa: Math.round(DATA.rows.reduce((a, r) => a + r[6], 0) / 100) }));
       tarkista(t.title.includes(k.fi.gen) && t.koti === k.koti && t.nykyinen === k.koti, 'otsikko ja kuntavalinta ovat oikean kunnan', JSON.stringify(t));
-      tarkista(t.linkit.join() === '../paimio/index.html,../lieto/index.html,../kaarina/index.html,../vertailu/index.html', 'kuntalinkit ovat suhteellisia', t.linkit.join());
+      tarkista(t.linkit.join() === '../paimio/index.html,../lieto/index.html,../kaarina/index.html,../index.html#nakyma=vertailu', 'kuntalinkit ovat suhteellisia', t.linkit.join());
       tarkista(avain === 'lieto' ? (!t.on && t.piilossa) : t.on, avain === 'lieto' ? 'toimielinosat on piilotettu, kun aineistossa ei ole toimielintä' : 'toimielimet näkyvät', JSON.stringify(t));
       tarkista(t.vuodet === '2020,2021,2022,2023,2024,2025', 'vuodet 2020–2025', t.vuodet);
       tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));
@@ -57,20 +57,36 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
   }
 
   for (const leveys of [1280, 375, 320]) {
-    console.log(`\nVertailu ${leveys} px`);
+    console.log(`\nEtusivu ${leveys} px`);
     const s = await uusi(leveys);
-    for (const kieli of ['fi', 'sv', 'en']) { await avaa(s, 'vertailu', '#kieli=' + kieli); await axe(s, kieli); const yli = await ylivuoto(s); tarkista(yli <= 0, `ei sivuttaisvieritystä: ${kieli}`, String(yli)); }
-    await avaa(s, 'vertailu', '#vuosi=2021'); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, 'tumma ulkoasu'); await s.click('#teema');
-    const v = await s.evaluate(() => ({ vuosi: Y[S.year], kpi: document.querySelectorAll('.kpi').length, rivit: document.querySelectorAll('#yhteiset tbody tr').length,
-      linkki: document.querySelector('#yhteiset small a').getAttribute('href'), kaikki: DATA.yhteiset.length }));
+    for (const kieli of ['fi', 'sv', 'en']) for (const nakyma of ['esittely', 'vertailu', 'opas']) {
+      await avaa(s, '', `#nakyma=${nakyma}&kieli=${kieli}`); await axe(s, `${nakyma}, ${kieli}`); const yli = await ylivuoto(s); tarkista(yli <= 0, `ei sivuttaisvieritystä: ${nakyma}, ${kieli}`, String(yli));
+    }
+    await s.click('#kielet [data-kieli="fi"]');
+    for (const nakyma of ['esittely', 'vertailu', 'opas']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
+    await avaa(s, '', '');
+    const e = await s.evaluate(() => ({ nakyma: S.view, h1: [...document.querySelectorAll('h1')].filter(h => h.offsetParent).length, kortit: document.querySelectorAll('.kuntakortti').length,
+      linkit: [...document.querySelectorAll('.kuntakortti a')].map(a => a.getAttribute('href')).join(), hash: location.hash, nykyinen: document.querySelector('#nakymat [aria-current]').dataset.nakyma }));
+    tarkista(e.nakyma === 'esittely' && e.h1 === 1 && e.kortit === 3 && e.nykyinen === 'esittely' && e.hash === '', 'esittely on oletus: yksi otsikko, kolme kuntakorttia, puhdas osoite', JSON.stringify(e));
+    tarkista(e.linkit === 'paimio/index.html,lieto/index.html,kaarina/index.html', 'kuntakortit vievät kuntien sivuille', e.linkit);
+    await s.click('#nakymat [data-nakyma="vertailu"]'); await s.waitForTimeout(300);
+    tarkista(await s.evaluate(() => S.view === 'vertailu' && location.hash.includes('nakyma=vertailu') && !document.getElementById('p-vertailu').hidden && document.getElementById('p-esittely').hidden && scrollY === 0 && document.title.includes('vertailu')), 'näkymän vaihto näyttää vertailun, päivittää osoitteen ja otsikon');
+    await s.goBack(); await s.waitForTimeout(300); tarkista(await s.evaluate(() => S.view === 'esittely' && !document.getElementById('p-esittely').hidden), 'selaimen Takaisin palaa esittelyyn');
+    await s.click('#p-esittely a[data-nakyma="opas"]'); await s.waitForTimeout(300);
+    tarkista(await s.evaluate(() => S.view === 'opas' && document.activeElement.tagName === 'H1'), 'esittelyn painike avaa ohjeen ja siirtää kohdistuksen otsikkoon');
+    await avaa(s, '', '#nakyma=vertailu&vuosi=2021');
+    const v = await s.evaluate(() => ({ vuosi: Y[S.year], kpi: document.querySelectorAll('#kpit .kpi').length, rivit: document.querySelectorAll('#yhteiset tbody tr').length,
+      linkki: document.querySelector('#yhteiset small a').getAttribute('href') }));
     tarkista(v.vuosi === 2021 && v.kpi === 3 && v.rivit > 0, 'linkin vuosi valitaan ja kolme kuntaa näkyy', JSON.stringify(v));
-    tarkista(/^\.\.\/(paimio|lieto|kaarina)\/index\.html#nakyma=toimittaja&toimittaja=\d{7}-\d$/.test(v.linkki), 'toimittajan linkki vie kunnan toimittajasivulle', v.linkki);
+    tarkista(/^(paimio|lieto|kaarina)\/index\.html#nakyma=toimittaja&toimittaja=\d{7}-\d$/.test(v.linkki), 'toimittajan linkki vie kunnan toimittajasivulle', v.linkki);
     await s.selectOption('#minimi', '3'); await s.waitForTimeout(200);
     const kolme = await s.evaluate(() => [...document.querySelectorAll('#yhteiset tbody tr')].every(r => [...r.querySelectorAll('td.num')].slice(0, 3).every(td => td.textContent !== '–')));
     tarkista(kolme && (await s.evaluate(() => location.hash.includes('ostajia=3'))), 'rajaus kaikkiin kolmeen kuntaan toimii ja tallentuu osoitteeseen');
     await s.fill('#q', 'zzzzzz'); await s.waitForTimeout(400); tarkista(await s.evaluate(() => document.querySelectorAll('#yhteiset thead').length === 0), 'haku ilman osumia näyttää tyhjän tilan');
     await s.fill('#q', ''); await s.waitForTimeout(400); await s.click('#yhteiset [data-sort="name"]'); await s.waitForTimeout(200);
     tarkista(await s.evaluate(() => document.activeElement.dataset.sort === 'name' && document.querySelector('#yhteiset th[aria-sort]').getAttribute('aria-sort') === 'ascending'), 'lajittelu säilyttää kohdistuksen ja kertoo suunnan');
+    await avaa(s, '', '#vuosi=2023&tili=4340'); tarkista(s.url().includes('/paimio/index.html#vuosi=2023&tili=4340'), 'vanha Paimion linkki ohjautuu Paimion sivulle', s.url());
+    await avaa(s, 'vertailu', '#vuosi=2022'); tarkista(/\/index\.html#nakyma=vertailu&vuosi=2022/.test(s.url()) && !s.url().includes('/vertailu/'), 'vanha vertailun osoite ohjautuu etusivun vertailuun', s.url());
     tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));
     tarkista(s.pyynnot.length === 0, 'ei ulkoisia pyyntöjä', s.pyynnot.join(' '));
     await s.close();

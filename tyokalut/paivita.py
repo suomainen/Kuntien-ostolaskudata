@@ -2,8 +2,8 @@
 """
 Kuntien ostolaskudata – sivujen päivitys (Paimio, Lieto ja Kaarina).
 
-Ajo:    python tyokalut/paivita.py            kaikki kunnat ja vertailusivu
-        python tyokalut/paivita.py lieto      vain yksi kunta (vertailusivua ei päivitetä)
+Ajo:    python tyokalut/paivita.py            kaikki kunnat ja etusivu
+        python tyokalut/paivita.py lieto      vain yksi kunta (etusivua ei päivitetä)
 Vaatii: Python 3.10+ ja requirements.txt:n kirjastot  (pip install -r requirements.txt)
 
 Kunnat ja niiden tekstit ovat tiedostossa kunnat.json, lähdetiedostojen osoitteet tiedostossa lahteet.json.
@@ -15,7 +15,7 @@ Vaiheet kunnittain:
  4. Rikastaa toimittajat PRH:n YTJ-rajapinnasta (yhteinen välimuisti prh_valimuisti.json)
  5. Hakee kunta–maakunta-luokituksen Tilastokeskukselta
  6. Kokoaa kunnan sivun (data, kuntakartta, fontti ja kuva upotettuina): Paimio repon juureen, muut omaan kansioonsa
-Lopuksi kootaan vertailusivu vertailu/index.html kuntien yhteenlasketuista luvuista.
+Lopuksi kootaan etusivu index.html (esittely, vertailu, ohje) kuntien yhteenlasketuista luvuista.
 """
 import base64
 import concurrent.futures as cf
@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.1.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.2.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -529,10 +529,10 @@ def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta='paimio'):
 
 def kuntalinkit(kunta):
     """Sivupalkin linkit kuntien sivuille ja vertailuun. Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
-    ylos = '../'
+    ylos = '' if kunta == 'juuri' else '../'
     osat = [f'<a href="{ylos}{k["polku"]}index.html" data-kunta="{k["koti"]}"{' aria-current="page"' if avain == kunta else ''}>{k["koti"]}</a>'
             for avain, k in KUNNAT.items()]
-    osat.append(f'<a href="{ylos}vertailu/index.html" data-t="compare"{' aria-current="page"' if kunta == 'vertailu' else ''}>Vertailu</a>')
+    osat.append(f'<a href="{ylos}index.html#nakyma=vertailu" data-t="compare">Vertailu</a>')
     return ''.join(osat)
 
 
@@ -567,22 +567,49 @@ def kokoa_sivu(data, lahteet, vuodet, kunta='paimio'):
     return kohde, len(sivu.encode()) / 1e6
 
 
-def kirjoita_juuri():
-    """Repon juuren index.html: ohjaa vertailuun, ja vanhat Paimion linkit (rajaukset #-osassa) Paimion sivulle."""
-    linkit = ''.join(f'<li><a href="{k["polku"]}index.html">{k["koti"]}</a></li>\n' for k in KUNNAT.values()) + '<li><a href="vertailu/index.html">Vertailu</a></li>'
-    sivu = (HERE / 'juuri_template.html').read_text(encoding='utf-8').replace('__URL__', SIVUSTO).replace('__KUNNAT__', linkit)
-    (ROOT / 'index.html').write_text(sivu, encoding='utf-8', newline='\n')
+def logo(kunta):
+    """Kunnan logo tai vaakuna data-osoitteena, jos kansiossa tyokalut/logot on tiedosto <kunta>.svg, .png, .jpg tai .webp. Muuten None."""
+    tyypit = {'.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp'}
+    for paate, tyyppi in tyypit.items():
+        f = HERE / 'logot' / (kunta + paate)
+        if f.exists():
+            return f'data:{tyyppi};base64,' + base64.b64encode(f.read_bytes()).decode()
+    return None
+
+
+def kirjoita_vertailuohjaus():
+    """Vanha osoite /vertailu/ ohjaa etusivun vertailunäkymään."""
+    kohde = ROOT / 'vertailu' / 'index.html'
+    kohde.parent.mkdir(exist_ok=True)
+    kohde.write_text(f'''<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Kuntien ostolaskudata: vertailu</title>
+<link rel="canonical" href="{SIVUSTO}">
+<script>
+(function(){{ var p=new URLSearchParams(location.hash.slice(1)); p.set('nakyma','vertailu'); location.replace('../index.html#'+p); }})();
+</script>
+</head>
+<body>
+<p>Vertailu on siirtynyt: <a href="../index.html#nakyma=vertailu">avaa vertailu</a>.</p>
+</body>
+</html>
+''', encoding='utf-8', newline='\n')
 
 
 def kirjoita_sivukartta():
-    osoitteet = [SIVUSTO + k['polku'] for k in KUNNAT.values()] + [SIVUSTO + 'vertailu/']
+    osoitteet = [SIVUSTO] + [SIVUSTO + k['polku'] for k in KUNNAT.values()]
     (ROOT / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url>\n    <loc>{u}</loc>\n    <lastmod>{date.today().isoformat()}</lastmod>\n  </url>\n' for u in osoitteet)
         + '</urlset>\n', encoding='utf-8', newline='\n')
 
 
-# ---------- 7. vertailusivu ----------
+# ---------- 7. etusivu ja vertailu ----------
 def tiliryhma(tili):
     """Sama jako kuin sivun tiliryhmissä: tilinumeron kaksi ensimmäistä numeroa."""
     a = tili[:2] if isinstance(tili, str) else ''
@@ -606,8 +633,8 @@ def vertailuluvut(d, toimittajat, vuodet, kunta):
 
 
 def kokoa_vertailu(luvut, vuodet):
-    """Vertailusivu: kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
-    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet']) for l in luvut]
+    """Etusivu (esittely, vertailu ja ohje): kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
+    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], logo=logo(l['avain']), vuodet=l['vuodet']) for l in luvut]
     kaikki = {}
     for i, l in enumerate(luvut):
         for yt, eurot in l['toimittajat'].items():
@@ -617,16 +644,16 @@ def kokoa_vertailu(luvut, vuodet):
                 for yt, osat in kaikki.items() if sum(o is not None and any(o) for o in osat) >= 2]
     tanaan = date.today()
     data = dict(years=vuodet, kunnat=kunnat, yhteiset=yhteiset, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
-    sivu = (HERE / 'vertailu_template.html').read_text(encoding='utf-8')
+    sivu = (HERE / 'juuri_template.html').read_text(encoding='utf-8')
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
-                         ('__VERSION__', VERSIO), ('__URL__', SIVUSTO + 'vertailu/'), ('__KUNNAT__', kuntalinkit('vertailu'))):
+                         ('__VERSION__', VERSIO), ('__URL__', SIVUSTO)):
         if merkki not in sivu:
-            sys.exit(f'vertailu_template.html: paikkamerkki {merkki} puuttuu')
+            sys.exit(f'juuri_template.html: paikkamerkki {merkki} puuttuu')
         sivu = sivu.replace(merkki, arvo)
-    kohde = ROOT / 'vertailu' / 'index.html'
-    kohde.parent.mkdir(exist_ok=True)
+    kohde = ROOT / 'index.html'
     kohde.write_text(sivu, encoding='utf-8', newline='\n')
+    kirjoita_vertailuohjaus()
     return kohde, len(sivu.encode()) / 1e6, len(yhteiset)
 
 
@@ -654,7 +681,6 @@ def main():
         vuodet = sorted(set.intersection(*(set(v) for _, v in luvut)))
         kohde, koko, n = kokoa_vertailu([l for l, _ in luvut], vuodet)
         print(f'Valmis: {kohde} ({koko:.2f} Mt, {n} yhteistä toimittajaa)')
-        kirjoita_juuri()
         kirjoita_sivukartta()
 
 

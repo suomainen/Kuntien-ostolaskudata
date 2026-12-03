@@ -209,9 +209,9 @@ def test_muiden_kuntien_data_on_ehja(kunta):
 
 
 def test_vertailun_luvut_vastaavat_kuntien_sivuja():
-    sivu = p.ROOT / 'vertailu' / 'index.html'
+    sivu = p.ROOT / 'index.html'
     if not sivu.exists():
-        pytest.skip('vertailusivu puuttuu')
+        pytest.skip('etusivu puuttuu')
     v = json.loads(re.search(r'const DATA=(\{.*?\});\n', sivu.read_text(encoding='utf-8')).group(1).replace('<\\/', '</'))
     assert [k['avain'] for k in v['kunnat']] == list(p.KUNNAT)
     for k in v['kunnat']:
@@ -238,10 +238,18 @@ def test_sivun_data_on_ehja():
     assert arvioidut == {int(v) for a in data['arviot'].values() for v in a}
 
 
-def test_juuri_ohjaa_vertailuun_ja_vanhat_linkit_paimioon():
+def test_etusivu_ohjaa_vanhat_linkit():
     sivu = p.ROOT / 'index.html'
     if not sivu.exists():
-        pytest.skip('index.html puuttuu')
+        pytest.skip('etusivu puuttuu')
     teksti = sivu.read_text(encoding='utf-8')
-    assert "location.replace((paimio?'paimio/':'vertailu/')+'index.html'+h)" in teksti
-    assert all(f'href="{k["polku"]}index.html"' in teksti for k in p.KUNNAT.values()) and len(teksti) < 5000
+    assert "location.replace('paimio/index.html'+h)" in teksti, 'vanhat Paimion linkit'
+    assert "location.replace('../index.html#'+p)" in (p.ROOT / 'vertailu' / 'index.html').read_text(encoding='utf-8'), 'vanha vertailun osoite'
+
+
+def test_logo_luetaan_vain_jos_tiedosto_on(tmp_path, monkeypatch):
+    monkeypatch.setattr(p, 'HERE', tmp_path)
+    assert p.logo('paimio') is None
+    (tmp_path / 'logot').mkdir()
+    (tmp_path / 'logot' / 'paimio.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding='utf-8')
+    assert p.logo('paimio').startswith('data:image/svg+xml;base64,') and p.logo('lieto') is None

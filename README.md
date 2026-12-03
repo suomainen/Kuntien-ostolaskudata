@@ -1,13 +1,13 @@
 # Kuntien ostolaskudata: Paimio, Lieto ja Kaarina
 
-Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta ostolaskudatasta vuosilta 2020–2025. Jokaisella kunnalla on oma sivunsa, jolla voi tarkastella ostoja vuosittain, toimittajittain, tileittäin ja toimittajan sijainnin tai toimialan mukaan. Vertailusivu näyttää kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta.
+Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta ostolaskudatasta vuosilta 2020–2025. Jokaisella kunnalla on oma sivunsa, jolla voi tarkastella ostoja vuosittain, toimittajittain, tileittäin ja toimittajan sijainnin tai toimialan mukaan. Etusivulla on esittely, ohje ja vertailu, joka näyttää kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta.
 
 | Sivu | Osoite |
 |---|---|
+| Etusivu: esittely, vertailu ja ohje | https://suomainen.github.io/Kuntien-ostolaskudata/ |
 | Paimio | https://suomainen.github.io/Kuntien-ostolaskudata/paimio/ |
 | Lieto | https://suomainen.github.io/Kuntien-ostolaskudata/lieto/ |
 | Kaarina | https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/ |
-| Vertailu | https://suomainen.github.io/Kuntien-ostolaskudata/vertailu/ |
 
 > **Huom.** Nämä ovat epävirallisia katselusivuja kuntien avoimesta datasta. Ne eivät ole kuntien ylläpitämiä palveluja. Viralliset aineistot löytyvät kuntien omilta sivuilta: [Paimio](https://www.paimio.fi/kaupunki-ja-hallinto/talous/), [Lieto](https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/) ja [Kaarina](https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut).
 >
@@ -49,7 +49,7 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 
 ## Käyttö
 
-Jokainen sivu on yksi itsenäinen `index.html`-tiedosto, johon data on upotettu, kansioissa `paimio/`, `lieto/`, `kaarina/` ja `vertailu/`. Repon juuren `index.html` ohjaa vertailuun, ja vanhat Paimion linkit, joissa on rajauksia, se ohjaa Paimion sivulle. Palvelinta tai asennuksia ei tarvita.
+Jokainen sivu on yksi itsenäinen `index.html`-tiedosto, johon data on upotettu, kansioissa `paimio/`, `lieto/` ja `kaarina/`. Repon juuren `index.html` on etusivu, jossa ovat esittely, kuntien vertailu ja ohje. Vanhat Paimion linkit, joissa on rajauksia, etusivu ohjaa Paimion sivulle, ja vanha osoite `/vertailu/` ohjaa etusivun vertailuun. Palvelinta tai asennuksia ei tarvita.
 
 - **Paikallisesti:** avaa `index.html` selaimessa.
 - **GitHub Pagesissa:** Settings → Pages → Source: *Deploy from a branch*, haara `main`, kansio `/ (root)`.

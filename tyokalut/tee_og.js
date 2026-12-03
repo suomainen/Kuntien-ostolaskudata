@@ -1,4 +1,4 @@
-// Tekee some-jakokuvat og-kuva.jpg (1200 × 630) jokaisen kunnan kansioon ja vertailusivulle.
+// Tekee some-jakokuvat og-kuva.jpg (1200 × 630) jokaisen kunnan kansioon ja etusivulle.
 // Ajo sivujen koonnin jälkeen: node tyokalut/tee_og.js
 // Kuva on oma, MIT-lisenssillä kuten muukin koodi. Fontti luetaan tiedostosta rubik-latin.woff2.
 const { chromium } = require('playwright');
@@ -6,12 +6,12 @@ const fs = require('fs');
 const path = require('path');
 const fontti = fs.readFileSync(path.join(__dirname, 'rubik-latin.woff2')).toString('base64');
 const kunnat = JSON.parse(fs.readFileSync(path.join(__dirname, 'kunnat.json'), 'utf8'));
-// Pylväät (ostot vuosittain, vain kuvitusta) luetaan valmiista vertailusivusta.
-const vertailu = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vertailu', 'index.html'), 'utf8').match(/const DATA=(\{.*?\});\n/)[1].replace(/<\\\//g, '</'));
+// Pylväät (ostot vuosittain, vain kuvitusta) luetaan valmiista etusivusta.
+const vertailu = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/const DATA=(\{.*?\});\n/)[1].replace(/<\\\//g, '</'));
 const vuodet = `${vertailu.years[0]}–${vertailu.years[vertailu.years.length - 1]}`;
 const kuvat = Object.entries(kunnat).map(([avain, k]) => ({ polku: k.polku, otsikko: `${k.fi.kaupungin} ostolaskut`, teksti: 'Mitä kaupunki ostaa, keneltä ja kuinka paljon.',
   pylvaat: [vertailu.kunnat.find(v => v.avain === avain).vuodet.map(v => v.eur)] }));
-kuvat.push({ polku: 'vertailu/', otsikko: 'Kuntien ostolaskut rinnakkain', teksti: `${Object.values(kunnat).map(k => k.koti).join(', ').replace(/, ([^,]*)$/, ' ja $1')}: ostot, tiliryhmät ja yhteiset toimittajat.`,
+kuvat.push({ polku: '', otsikko: 'Kuntien ostolaskudata', teksti: `${Object.values(kunnat).map(k => k.koti).join(', ').replace(/, ([^,]*)$/, ' ja $1')}: mitä kunta ostaa, keneltä ja kuinka paljon.`,
   pylvaat: [vertailu.kunnat.map(v => v.vuodet[v.vuodet.length - 1].eur)] });   // uusin vuosi kunnittain
 const sivu = ({ polku, otsikko, teksti, pylvaat }) => { const suurin = Math.max(...pylvaat.flat()); return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Rubik;src:url(data:font/woff2;base64,${fontti}) format('woff2');font-weight:300 900}
