@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.5.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.5.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -686,6 +686,8 @@ def kokoa_vertailu(luvut, vuodet):
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
                          ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
+                         ('__KUNNAT__', '\n    '.join(f'<a href="{k["polku"]}index.html" data-kunta="{k["koti"]}" data-polku="{k["polku"]}">{k["koti"]}</a>' for k in KUNNAT.values())),
+                         ('__LAHTEET__', '\n    '.join(f'<a href="{k["lahdesivu"]}" target="_blank" rel="noopener" data-lahde="{k["koti"]}"><span>{k["koti"]}: ostolaskut</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>' for k in KUNNAT.values())),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO)):
         if merkki not in sivu:
             sys.exit(f'juuri_template.html: paikkamerkki {merkki} puuttuu')

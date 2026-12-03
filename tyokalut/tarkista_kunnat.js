@@ -64,7 +64,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     for (const kieli of ['fi', 'sv', 'en']) for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) {
       await avaa(s, '', `#nakyma=${nakyma}&kieli=${kieli}`); await axe(s, `${nakyma}, ${kieli}`); const yli = await ylivuoto(s); tarkista(yli <= 0, `ei sivuttaisvieritystä: ${nakyma}, ${kieli}`, String(yli));
     }
-    await s.click('#kielet [data-kieli="fi"]');
+    await s.evaluate(() => document.querySelector('#kielet [data-kieli="fi"]').click());
     for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
     await avaa(s, '', '');
     const e = await s.evaluate(() => ({ nakyma: S.view, h1: [...document.querySelectorAll('h1')].filter(h => h.offsetParent).length, kortit: document.querySelectorAll('.kuntakortti').length,
@@ -106,6 +106,18 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     tarkista(haku.n > 0 && haku.kaikki && haku.hash.includes('haku=kuntaliitto'), 'toimittajahaku rajaa listan ja tallentuu osoitteeseen', JSON.stringify(haku));
     await s.click('#tOsumat button'); await s.waitForTimeout(300); tarkista(await s.evaluate(() => /kuntaliitto/i.test(document.getElementById('tNimi').textContent) && document.querySelector('#tOsumat [aria-current]') !== null), 'listan toimittaja avautuu ja on merkitty valituksi');
     await s.fill('#tq', 'zzzzzz'); await s.waitForTimeout(400); tarkista(await s.evaluate(() => document.querySelectorAll('#tOsumat button').length === 0 && document.getElementById('tOsumaSub').textContent.length > 5), 'toimittajahaku ilman osumia kertoo sen');
+    await avaa(s, '', ''); await s.focus('#menuBtn'); await s.keyboard.press('Enter'); await s.waitForTimeout(200); await axe(s, 'valikko auki');
+    const mv = await s.evaluate(() => ({ auki: !document.getElementById('valikko').hidden && document.getElementById('menuBtn').getAttribute('aria-expanded') === 'true', fokus: document.activeElement.closest('#valikko') !== null,
+      linkit: [...document.querySelectorAll('#valikko a')].map(a => a.getAttribute('href')), nykyinen: document.querySelector('#valikko [aria-current]').dataset.nakyma, yli: document.documentElement.scrollWidth - innerWidth }));
+    tarkista(mv.auki && mv.fokus && mv.nykyinen === 'esittely' && mv.yli <= 0, 'valikko aukeaa näppäimistöllä, kohdistus siirtyy siihen ja nykyinen näkymä on merkitty', JSON.stringify(mv));
+    tarkista(mv.linkit.length === 14 && ['paimio/index.html', 'lieto/index.html', 'kaarina/index.html'].every(l => mv.linkit.includes(l)) && mv.linkit.filter(l => l.startsWith('#nakyma=')).length === 4 && mv.linkit.some(l => l.includes('lieto.fi')) && mv.linkit.some(l => l.includes('CHANGELOG')), 'valikossa ovat näkymät, kuntien sivut, alkuperäiset aineistot ja muut linkit', mv.linkit.join(' '));
+    await s.keyboard.press('Escape'); await s.waitForTimeout(100); tarkista(await s.evaluate(() => document.getElementById('valikko').hidden && document.activeElement.id === 'menuBtn'), 'Esc sulkee valikon ja palauttaa kohdistuksen painikkeeseen');
+    await s.click('#menuBtn'); await s.click('#valikko a[data-nakyma="vertailu"]'); await s.waitForTimeout(300);
+    tarkista(await s.evaluate(() => S.view === 'vertailu' && document.getElementById('valikko').hidden && document.activeElement.tagName === 'H1'), 'valikon linkki avaa näkymän, sulkee valikon ja siirtää kohdistuksen otsikkoon');
+    await s.click('#menuBtn'); await s.mouse.click(4, 700); await s.waitForTimeout(100); tarkista(await s.evaluate(() => document.getElementById('valikko').hidden), 'napsautus valikon ulkopuolella sulkee sen');
+    if (leveys < 720) { await s.click('#menuBtn'); await s.click('#valikko .lang [data-kieli="sv"]'); await s.waitForTimeout(300);
+      tarkista(await s.evaluate(() => document.documentElement.lang === 'sv' && getComputedStyle(document.getElementById('kielet')).display === 'none'), 'kapealla näytöllä kieli vaihdetaan valikosta'); await axe(s, 'valikko auki, sv');
+      await s.click('#valikko .lang [data-kieli="fi"]'); await s.keyboard.press('Escape'); }
     await avaa(s, '', '#vuosi=2023&tili=4340'); tarkista(s.url().includes('/paimio/index.html#vuosi=2023&tili=4340'), 'vanha Paimion linkki ohjautuu Paimion sivulle', s.url());
     await avaa(s, 'vertailu', '#vuosi=2022'); tarkista(/\/index\.html#nakyma=vertailu&vuosi=2022/.test(s.url()) && !s.url().includes('/vertailu/'), 'vanha vertailun osoite ohjautuu etusivun vertailuun', s.url());
     tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));

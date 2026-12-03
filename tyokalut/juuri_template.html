@@ -33,8 +33,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,
 a{color:var(--accent)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
 .topbar{background:var(--topbar);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(7,43,76,.25)}
-.topbar .wrap{display:flex;gap:10px;min-height:54px;align-items:center;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}
-.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:600;font-size:20px;margin-right:auto}
+.topbar .wrap{display:flex;gap:10px;min-height:54px;align-items:center;flex-wrap:wrap;padding-top:7px;padding-bottom:7px;position:relative}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:600;font-size:20px}
 .brand svg{width:28px;height:28px;flex:none}
 .versio{color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:3px 9px}
 .teemanappi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:8px;cursor:pointer}
@@ -47,13 +47,28 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,ma
 .topbar a:focus-visible,.topbar button:focus-visible,.skip:focus-visible{outline-color:var(--yellow)}
 .skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--navy);color:#fff;padding:10px 16px;border-radius:0 0 8px 8px}.skip:focus{top:0}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-main{padding:20px 0 48px}
+main.wrap{padding-top:28px;padding-bottom:48px}
 h1{font-size:26px;margin:0 0 6px;color:var(--head)}
 .lead{margin:0 0 18px;color:var(--ink-2);max-width:80ch}
-.nakymat{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 24px}
-.nakymat a{display:block;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);text-decoration:none;font-weight:600}
-.nakymat a:hover{border-color:var(--accent);background:var(--tint-2)}
-.nakymat a[aria-current="page"]{background:var(--head);border-color:var(--head);color:var(--bg)}
+.nakymat{display:flex;gap:2px;margin:0 auto 0 14px;align-self:stretch}
+.nakymat a{display:flex;align-items:center;padding:0 14px;color:#fff;text-decoration:none;font-weight:600;border-radius:8px;position:relative;min-height:40px}
+.nakymat a:hover{background:rgba(255,255,255,.14)}
+.nakymat a[aria-current="page"]{background:rgba(255,255,255,.18)}
+.nakymat a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-7px;height:3px;border-radius:3px 3px 0 0;background:var(--yellow)}
+.valikkonappi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:8px;cursor:pointer}
+.valikkonappi svg{width:22px;height:22px}
+.valikkonappi[aria-expanded="true"]{background:#fff;color:#0f5ba1}
+.valikko{position:absolute;right:20px;top:calc(100% + 6px);width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 100% - 24px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(7,43,76,.28);padding:8px}
+.valikko p{margin:10px 10px 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:none}
+.valikko a{display:block;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:400}
+.valikko a:hover{background:var(--tint-2)}
+.valikko a[aria-current="page"]{background:var(--tint);font-weight:600;color:var(--head)}
+.valikko a:focus-visible{outline-color:var(--focus)}
+.valikko hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.valikko .lang{display:none;margin:6px 10px 4px;border-color:var(--input-line)}
+.valikko .lang button{color:var(--accent)}
+.valikko .lang button[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
+.valikko .lang button:focus-visible{outline-color:var(--focus)}
 .kuntakortti{display:flex;flex-direction:column;gap:6px}
 .card.kuntakortti h2{margin:0 0 4px;font-size:26px}
 .kpi.kuntakortti .v{font-size:20px}
@@ -114,7 +129,8 @@ th[aria-sort]::after{content:" ▾";color:var(--accent)}th[aria-sort="ascending"
 footer{font-size:13px;color:var(--ink);line-height:1.7}
 footer .wrap{padding-top:24px;padding-bottom:32px;border-top:4px solid var(--tint-2)}
 footer a{color:var(--ink)}
-@media (max-width:720px){.nakymat a{padding:8px 14px}.hm{display:none}th,td{padding:9px 5px}td.name{min-width:90px}.brand{font-size:14px;gap:6px}.topbar .wrap{padding-left:14px;padding-right:14px;gap:8px}.lang button{min-width:32px;padding:0 7px}.versio{display:none}.card{padding:16px}}
+@media (max-width:860px){.brand{margin-right:auto}.nakymat{order:10;flex-basis:100%;margin:0;flex-wrap:wrap;row-gap:10px}.nakymat a{padding:0 9px;min-height:36px;font-size:14px}.nakymat a[aria-current="page"]::after{left:10px;right:10px;bottom:-7px}}
+@media (max-width:720px){.topbar #kielet{display:none}.valikko .lang{display:inline-flex}.valikko{right:14px}.hm{display:none}th,td{padding:9px 5px}td.name{min-width:90px}.brand{font-size:14px;gap:6px}.topbar .wrap{padding-left:14px;padding-right:14px;gap:8px}.lang button{min-width:32px;padding:0 7px}.versio{display:none}.card{padding:16px}}
 @keyframes nousu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .alku .kpi,.alku .card{animation:nousu .45s cubic-bezier(0.16, 1, 0.3, 1) both;animation-delay:calc(var(--j,0)*60ms)}
 .risti{stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3;pointer-events:none;transition:transform .12s ease-out,opacity .12s}
@@ -128,25 +144,46 @@ footer a{color:var(--ink)}
 </head>
 <body>
 <a class="skip" href="#sisalto" data-t="skip">Siirry sisältöön</a>
-<nav class="topbar" id="topbar" aria-label="Sivun asetukset" data-ta="aria-label:topbarLabel"><div class="wrap">
+<nav class="topbar" id="topbar" aria-label="Päävalikko" data-ta="aria-label:topbarLabel"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc233"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-width="7"><path stroke="#7a4d00" d="M47 22a16 16 0 1 0 0 26M14 33h22M14 41h22"/><path stroke="url(#eg)" d="M44 19a16 16 0 1 0 0 26M11 30h22M11 38h22"/></g></svg><span data-t="brand">Kuntien ostolaskudata</span></a>
+  <div class="nakymat" id="nakymat">
+    <a href="#nakyma=esittely" data-nakyma="esittely" data-t="vEsittely">Esittely</a>
+    <a href="#nakyma=vertailu" data-nakyma="vertailu" data-t="vVertailu">Vertailu</a>
+    <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku" data-t="vToim">Toimittaja</a>
+    <a href="#nakyma=opas" data-nakyma="opas" data-t="vOpas">Ohje</a>
+  </div>
   <a class="versio" href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="sr" data-t="version">Versio</span> <span aria-hidden="true">v</span>__VERSION__<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
   <button class="teemanappi" id="teema" type="button" aria-pressed="false" aria-label="Tumma ulkoasu" title="Tumma ulkoasu" data-ta="aria-label:dark;title:dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
   <div class="lang" id="kielet" role="group" aria-label="Kieli – Språk – Language">
     <button type="button" data-kieli="fi" lang="fi" aria-pressed="true" aria-label="FI – suomeksi">FI</button><button type="button" data-kieli="sv" lang="sv" aria-pressed="false" aria-label="SV – på svenska">SV</button><button type="button" data-kieli="en" lang="en" aria-pressed="false" aria-label="EN – in English">EN</button>
   </div>
-</div></nav>
-<main class="wrap" id="sisalto" tabindex="-1">
-  <nav class="nakymat" id="nakymat" aria-label="Näkymä" data-ta="aria-label:lView">
+  <button class="valikkonappi" id="menuBtn" type="button" aria-expanded="false" aria-controls="valikko" aria-label="Valikko" title="Valikko" data-ta="aria-label:menu;title:menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="valikko" id="valikko" hidden>
+    <div class="lang" role="group" aria-label="Kieli – Språk – Language"><button type="button" data-kieli="fi" lang="fi" aria-pressed="true" aria-label="FI – suomeksi">FI</button><button type="button" data-kieli="sv" lang="sv" aria-pressed="false" aria-label="SV – på svenska">SV</button><button type="button" data-kieli="en" lang="en" aria-pressed="false" aria-label="EN – in English">EN</button></div>
+    <p data-t="mNakymat">Näkymät</p>
     <a href="#nakyma=esittely" data-nakyma="esittely" data-t="vEsittely">Esittely</a>
     <a href="#nakyma=vertailu" data-nakyma="vertailu" data-t="vVertailu">Vertailu</a>
-    <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku" data-t="vToim">Toimittaja</a>
+    <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku" data-t="vToimPitka">Toimittaja kaikissa kunnissa</a>
     <a href="#nakyma=opas" data-nakyma="opas" data-t="vOpas">Ohje</a>
-  </nav>
+    <hr>
+    <p data-t="mKunnat">Kuntien sivut</p>
+    __KUNNAT__
+    <hr>
+    <p data-t="mLahteet">Alkuperäiset aineistot</p>
+    __LAHTEET__
+    <hr>
+    <p data-t="mMuut">Muut</p>
+    <a href="https://github.com/suomainen/Kuntien-ostolaskudata" target="_blank" rel="noopener"><span data-t="footCode">Lähdekoodi GitHubissa</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+    <a href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span data-t="mLoki">Muutosloki</span>, v__VERSION__<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+    <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues" target="_blank" rel="noopener"><span data-t="mPalaute">Ilmoita virheestä tai ehdota</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+    <a href="https://summanen.org" target="_blank" rel="noopener"><span data-t="mTekija">Tekijän sivu summanen.org</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+  </div>
+</div></nav>
+<main class="wrap" id="sisalto" tabindex="-1">
   <p class="sr" id="live" role="status"></p>
 
   <div id="p-esittely">
-  <h1 data-t="eH1">Kuntien ostolaskudata</h1>
+  <h1 tabindex="-1" data-t="eH1">Kuntien ostolaskudata</h1>
   <p class="lead" data-t="eLead">Mitä kunta ostaa, keneltä ja kuinka paljon? Täällä voit selata Paimion, Liedon ja Kaarinan ostolaskuja vuodesta 2020 alkaen.</p>
   <div class="grid">
     <div id="kuntakortit" style="display:contents"></div>
@@ -169,7 +206,7 @@ footer a{color:var(--ink)}
   </div>
 
   <div id="p-vertailu" hidden>
-  <h1 data-t="h1">Kuntien ostolaskut rinnakkain</h1>
+  <h1 tabindex="-1" data-t="h1">Kuntien ostolaskut rinnakkain</h1>
   <p class="lead" data-t="lead">Paimion, Liedon ja Kaarinan ostolaskut samassa näkymässä. Kunkin kunnan omalla sivulla voi selata ostoja tarkemmin.</p>
   <div class="years"><span data-t="year">Vuosi</span><div id="years" role="group" aria-label="Vuosi" data-ta="aria-label:year" style="display:contents"></div></div>
   <div class="grid">
@@ -209,7 +246,7 @@ footer a{color:var(--ink)}
   </div>
 
   <div id="p-toimittajahaku" hidden>
-  <h1 data-t="tH1">Toimittaja kaikissa kunnissa</h1>
+  <h1 tabindex="-1" data-t="tH1">Toimittaja kaikissa kunnissa</h1>
   <p class="lead" data-t="tLead">Hae toimittaja nimellä tai Y-tunnuksella. Näet, kuinka paljon kunnat ovat ostaneet siltä vuosittain koko aineiston ajalta.</p>
   <div class="grid">
     <section class="card c5">
@@ -227,7 +264,7 @@ footer a{color:var(--ink)}
   </div>
 
   <div id="p-opas" hidden>
-  <h1 data-t="oH1">Ohje</h1>
+  <h1 tabindex="-1" data-t="oH1">Ohje</h1>
   <p class="lead" data-t="oLead">Sivustolla on oma sivu jokaiselle kunnalle ja kuntien vertailu. Tässä kerrotaan, mitä niillä voi tehdä.</p>
   <div class="grid">
     <section class="card c6 teksti">
@@ -287,7 +324,7 @@ const Y=DATA.years, K=DATA.kunnat, TOIM=new Map(DATA.toimittajat.map(r=>[r[0],r]
 const KIELET=['fi','sv','en'], LOKAALI={fi:'fi-FI',sv:'sv-FI',en:'en-GB'};
 const KUNTA={sv:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins','Ei tiedossa':'Okänd',Ulkomaat:'Utlandet',Turku:'Åbo',Helsinki:'Helsingfors',Espoo:'Esbo',Vantaa:'Vanda',Raisio:'Reso',Naantali:'Nådendal',Parainen:'Pargas',Tampere:'Tammerfors'},en:{'Ei tiedossa':'Unknown',Ulkomaat:'Abroad'}};
 const T={
-fi:{lKuntaCol:'Kunta', hTili:'Tili', title:'Kuntien ostolaskudata', titleT:'Kuntien ostolaskudata: toimittaja',
+fi:{lahde:k=>`${k}: ostolaskut`, lKuntaCol:'Kunta', hTili:'Tili', title:'Kuntien ostolaskudata', titleT:'Kuntien ostolaskudata: toimittaja',
   tTyhja:'Valitse toimittaja listasta.', tOsumat:(n,k)=>n>k?`${n} toimittajaa, näytetään ${k} suurinta. Tarkenna hakua.`:`${n} toimittajaa`, tSuurimmat:k=>`${k} suurinta toimittajaa kuntien ostojen mukaan. Hae nimellä tai Y-tunnuksella.`, tEiOsumia:'Ei toimittajia haulla.',
   tMitE:'Euroa', tMitA:'Euroa asukasta kohden', tMit:'Kaavion mittari', perAs:'Ostot asukasta kohden', tKunnH:'Kunnittain koko ajalta', tOstot:'Ostot €', tSija:'Sijoitus', tSijaV:(a,b)=>`${a}. / ${b}`, tRivit:'Laskurivejä', tKesk:'Keskim. rivi €', tAsV:'€/asukas vuodessa',
   tKunnSub:'Sijoitus on toimittajan sija kunnan kaikkien toimittajien joukossa ostojen mukaan. Euroa asukasta kohden on laskettu vuoden lopun väkiluvulla (Tilastokeskus).', tMitaH:'Mitä toimittajalta on ostettu', tMitaSub:'Kolme suurinta tiliä kunnittain koko ajalta ja osuus kunnan ostoista tältä toimittajalta.', ytj:'Yrityksen tiedot YTJ:ssä', tAsKaavio:'euroa asukasta kohden',
@@ -329,7 +366,7 @@ sv:{lKuntaCol:'Kommun', hTili:'Konto', title:'Kommunernas inköpsfakturor', titl
   oTiet3:'Leverantörens hemkommun, bransch och bolagsform har hämtats ur företagsregistret (FODS) och beskriver nuläget. Hemkommunen är den registrerade adressen, inte den ort där arbetet utförs.',
   oTiet4:'Kommunernas material har avgränsats på olika sätt, så eurobeloppen är inte direkt jämförbara. Skillnaderna beskrivs i jämförelsens anmärkningar.', oTiet5:'Från och med 2023 hör social- och hälsovården samt räddningsväsendet till välfärdsområdet, så kommunernas inköp minskade tydligt.',
   oEhdH:'Fråga och föreslå', oEhd1:'Saknas något, är något oklart eller hittade du ett fel? Berätta: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> eller <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Varje förslag läses.',
-  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Sidans inställningar', brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
+  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Huvudmeny', menu:'Meny', mNakymat:'Vyer', mKunnat:'Kommunernas sidor', mLahteet:'Ursprungligt material', mMuut:'Övrigt', mLoki:'Ändringslogg', mPalaute:'Anmäl ett fel eller föreslå', mTekija:'Upphovsmannens sida summanen.org', vToimPitka:'En leverantör i alla kommuner', lahde:k=>`${k}: inköpsfakturor`, brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
   lead:'Inköpsfakturorna i Pemar, Lundo och S:t Karins i samma vy. På varje kommuns egen sida kan man granska inköpen närmare.', year:'År', compare:'Jämförelse',
   hYears:'Inköp per år', sYears:'Inköpen i kommunens material totalt, moms 0 %. Kommunernas material är inte helt jämförbara, se anmärkningarna.', sRyhma:'Inköp enligt bokföringens kontogrupp och andel av kommunens inköp.',
   fSup:'Leverantör eller FO-nummer', lMin:'Köpare', min2:'Minst två kommuner', min3:'Alla tre kommuner', noteH:'Anmärkningar om jämförelsen',
@@ -374,7 +411,7 @@ en:{lKuntaCol:'Municipality', hTili:'Account', title:'Municipal purchase invoice
   oTiet3:'A supplier’s home municipality, industry and company form come from the business register (YTJ) and describe the present situation. The home municipality is the registered address, not where the work is done.',
   oTiet4:'The municipalities’ data have different scopes, so euro amounts are not directly comparable. The differences are described in the notes of the comparison.', oTiet5:'From 2023 onwards social and health services and rescue services belong to the wellbeing services county, so the municipalities’ purchases dropped clearly.',
   oEhdH:'Ask and suggest', oEhd1:'Is something missing or unclear, or did you find an error? Tell us: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> or <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Every suggestion is read.',
-  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Page settings', brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
+  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Main menu', menu:'Menu', mNakymat:'Views', mKunnat:'Municipality pages', mLahteet:'Original data', mMuut:'Other', mLoki:'Changelog', mPalaute:'Report an error or suggest', mTekija:'Author’s site summanen.org', vToimPitka:'One supplier across all municipalities', lahde:k=>`${k}: purchase invoices`, brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
   lead:'The purchase invoices of Paimio, Lieto and Kaarina in one view. Each municipality’s own page lets you browse the purchases in more detail.', year:'Year', compare:'Comparison',
   hYears:'Purchases by year', sYears:'Total purchases in the municipality’s data, VAT 0%. The municipalities’ data are not fully comparable, see the notes.', sRyhma:'Purchases by bookkeeping account group and share of the municipality’s purchases.',
   fSup:'Supplier or Business ID', lMin:'Buyers', min2:'At least two municipalities', min3:'All three municipalities', noteH:'Notes on the comparison',
@@ -407,11 +444,11 @@ function tallenna(uusi){ history[uusi?'pushState':'replaceState'](null,'',osoite
 const kl=()=> KIELI!=='fi'? '&kieli='+KIELI : '';
 function naytaNakyma(){
   for(const n of NAKYMAT) $('p-'+n).hidden= n!==S.view;
-  document.querySelectorAll('#nakymat a').forEach(a=>{ if(a.dataset.nakyma===S.view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('#nakymat a, #valikko a[data-nakyma]').forEach(a=>{ if(a.dataset.nakyma===S.view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   document.title=t({vertailu:'titleV',opas:'titleO',toimittajahaku:'titleT'}[S.view]||'title');
   piirra();
 }
-function vaihda(n,kohdista){ S.view=n; tallenna(true); naytaNakyma(); scrollTo({top:0,behavior:'instant'}); if(kohdista){ const h=$('p-'+n).querySelector('h1'); h.tabIndex=-1; h.focus(); } }
+function vaihda(n,kohdista){ S.view=n; tallenna(true); naytaNakyma(); scrollTo({top:0,behavior:'instant'}); if(kohdista) $('p-'+n).querySelector('h1').focus(); }
 function kortit(){
   const yi=Y.length-1;
   $('kuntakortit').innerHTML=K.map(k=>{ const v=k.vuodet[yi]; return `<section class="card c4 kpi kuntakortti"><h2>${esc(kn(k.koti))}</h2><div class="v" data-rk="kortti${k.avain}" data-rv="${v.eur}" data-rf="short">${short(v.eur)}</div><div class="sub" style="margin:0">${t('korttiOstot',Y[yi])} · ${t('korttiSup',fmt.format(v.sup))}</div><a class="nappi" href="${k.polku}index.html${KIELI!=='fi'?'#kieli='+KIELI:''}">${t('avaa',t('gen')[k.koti])}</a></section>`; }).join('');
@@ -423,7 +460,9 @@ function kaanna(){
   document.querySelectorAll('[data-t]').forEach(e=>{ const k=e.dataset.t; if(T.fi[k]===undefined) T.fi[k]=e.innerHTML; e.innerHTML=t(k); });
   document.querySelectorAll('[data-ta]').forEach(e=>{ for(const pari of e.dataset.ta.split(';')){ const [a,k]=pari.split(':'); if(T.fi[k]===undefined) T.fi[k]=e.getAttribute(a); e.setAttribute(a,t(k)); } });
   document.documentElement.lang=KIELI;
-  document.querySelectorAll('#kielet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kieli===KIELI));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kieli===KIELI));
+  document.querySelectorAll('#valikko [data-kunta]').forEach(a=>{ a.textContent=kn(a.dataset.kunta); a.href=a.dataset.polku+'index.html'+(KIELI!=='fi'?'#kieli='+KIELI:''); });
+  document.querySelectorAll('#valikko [data-lahde]').forEach(a=>{ a.firstChild.textContent=t('lahde',kn(a.dataset.lahde)); });
   const [pv,kk,v]=DATA.built.split('.').map(Number); $('built').textContent= KIELI==='fi'? DATA.built : new Date(v,kk-1,pv).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
 }
 function viivat(el,selite,sarjat,otsikko,muoto=short){
@@ -507,11 +546,18 @@ $('q').value=S.q; $('minimi').value=S.min; $('tq').value=S.tq;
 let tAjastin; $('tq').oninput=e=>{ clearTimeout(tAjastin); tAjastin=setTimeout(()=>{ S.tq=e.target.value; tallenna(); piirraToimittaja(); },200); };
 let ajastin; $('q').oninput=e=>{ clearTimeout(ajastin); ajastin=setTimeout(()=>{ S.q=e.target.value; piirra(); },200); };
 $('minimi').onchange=e=>{ S.min=+e.target.value; piirra(); };
-document.querySelectorAll('#kielet button').forEach(b=>b.onclick=()=>{ KIELI=b.dataset.kieli; try{ localStorage.setItem('paimio-ostolaskut-kieli',KIELI); }catch(e){} kaanna(); tallenna(); naytaNakyma(); });
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{ KIELI=b.dataset.kieli; try{ localStorage.setItem('paimio-ostolaskut-kieli',KIELI); }catch(e){} kaanna(); tallenna(); naytaNakyma(); });
 const naytaTeema=()=>{ const on=tumma(); $('teema').setAttribute('aria-pressed',on); document.querySelector('meta[name="theme-color"]').content=on?'#0a2742':'#0f5ba1'; };
 $('teema').onclick=()=>{ const on=!tumma(); if(on) document.documentElement.dataset.teema='tumma'; else delete document.documentElement.dataset.teema; try{ on? localStorage.setItem('paimio-ostolaskut-teema','tumma') : localStorage.removeItem('paimio-ostolaskut-teema'); }catch(e){} naytaTeema(); if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') toimittajaKaavio(); };
 let leveys=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==leveys){ leveys=innerWidth; if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') toimittajaKaavio(); } });
-document.addEventListener('click',e=>{ const a=e.target.closest('a[data-nakyma]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); if(a.dataset.nakyma!==S.view) vaihda(a.dataset.nakyma,!a.closest('#nakymat')); });
+// Valikko: kaikki sivuston linkit yhdessä paikassa
+const menuBtn=$('menuBtn'), valikko=$('valikko');
+function suljeValikko(kohdista){ if(valikko.hidden) return; valikko.hidden=true; menuBtn.setAttribute('aria-expanded','false'); if(kohdista) menuBtn.focus(); }
+menuBtn.onclick=()=>{ if(!valikko.hidden){ suljeValikko(true); return; } valikko.hidden=false; menuBtn.setAttribute('aria-expanded','true'); valikko.querySelector('a').focus(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') suljeValikko(true); });
+document.addEventListener('click',e=>{ if(!valikko.hidden && !e.target.closest('#valikko') && !e.target.closest('#menuBtn')) suljeValikko(false); });
+valikko.addEventListener('click',e=>{ if(e.target.closest('a')) suljeValikko(false); });
+document.addEventListener('click',e=>{ const a=e.target.closest('a[data-nakyma]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); if(a.dataset.nakyma!==S.view) vaihda(a.dataset.nakyma,!a.closest('#nakymat')); else if(a.closest('#valikko')) $('p-'+S.view).querySelector('h1').focus(); });
 addEventListener('popstate',()=>{ S.q=''; S.tq=''; S.yt=null; S.tm='e'; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('tq').value=S.tq; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
 kaanna(); naytaTeema(); naytaNakyma(); kortitSisaan();
 </script>

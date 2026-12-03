@@ -2,6 +2,11 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.5.1
+
+- Etusivun näkymät (Esittely, Vertailu, Toimittaja, Ohje) ovat yläpalkissa sivuston nimen vieressä, ja nykyinen näkymä on korostettu.
+- Oikeassa yläkulmassa on valikko, jossa ovat kaikki linkit: näkymät, kuntien sivut, kuntien alkuperäiset aineistot, lähdekoodi, muutosloki, virheilmoitukset ja tekijän sivu. Kapealla näytöllä kielivalinta on valikossa.
+
 ## 3.5.0
 
 - Liikettä: sivun avautuessa kortit nousevat paikalleen porrastetusti ja pylväät kasvavat perusviivalta. Kun vuosi tai rajaus vaihtuu, tunnusluvut rullaavat uuteen arvoon ja pylväät, palkit ja viivat liukuvat uuteen muotoon.
