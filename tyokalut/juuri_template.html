@@ -119,7 +119,39 @@ td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transpar
 .c5{}.card.c5{grid-column:span 5}.card.c7{grid-column:span 7}
 @media (max-width:900px){.card.c5,.card.c7{grid-column:span 12}.osumat{max-height:360px}}
 .pino{grid-column:span 7;display:flex;flex-direction:column;gap:24px;min-width:0}
-@media (max-width:900px){.pino{grid-column:span 12}}
+.pino.p5{grid-column:span 5}
+@media (max-width:900px){.pino,.pino.p5{grid-column:span 12}}
+.rajat .lev2{grid-column:span 2}
+@media (max-width:560px){.rajat .lev2{grid-column:span 1}}
+.kaksois{position:relative;height:42px}
+.kaksois .ura{position:absolute;left:0;right:0;top:18px;height:6px;border-radius:3px;background:var(--tint)}
+.kaksois .ura i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--fill)}
+.rajat .kaksois input{position:absolute;left:0;top:0;width:100%;height:42px;margin:0;padding:0;border:0;min-height:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rajat .kaksois input::-webkit-slider-runnable-track{background:none;height:42px}
+.rajat .kaksois input::-moz-range-track{background:none;height:42px}
+.rajat .kaksois input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:9px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rajat .kaksois input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rajat .kaksois input:focus-visible{outline:none}
+.rajat .kaksois input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--focus);outline-offset:2px}
+.rajat .kaksois input:focus-visible::-moz-range-thumb{outline:3px solid var(--focus);outline-offset:2px}
+.osumat li{display:flex;align-items:stretch}
+.osumat li>button:first-child{flex:1;min-width:0}
+.osumat .vertaa{flex:none;width:44px;justify-content:center;border-left:1px solid var(--line);color:var(--accent);font-weight:600;font-size:18px;padding:0}
+.osumat .vertaa[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
+.tolpalkit{display:flex;flex-direction:column;gap:2px}
+.tolpalkit button{display:grid;grid-template-columns:minmax(0,1fr) 90px 64px;gap:10px;align-items:center;font:inherit;font-size:13px;color:var(--ink);background:none;border:0;border-radius:6px;padding:7px 8px;cursor:pointer;text-align:left}
+.tolpalkit button:hover{background:var(--tint-2)}
+.tolpalkit button[aria-pressed="true"]{background:var(--tint);font-weight:600}
+.tolpalkit .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tolpalkit .ura{height:10px;border-radius:5px;background:var(--tint);overflow:hidden}
+.tolpalkit .ura i{display:block;height:100%;background:var(--fill);border-radius:5px;min-width:2px}
+.tolpalkit b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vertlista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.vertlista li{display:flex;align-items:center;gap:8px}
+.vertlista i{width:12px;height:12px;border-radius:3px;flex:none}
+.vertlista span{flex:1;min-width:0}
+.vertlista b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#tVertKortti{scroll-margin-top:72px}
 .rajat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;align-items:end}
 .rajat .rk{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
 .rajat .lev{grid-column:span 1}
@@ -134,7 +166,7 @@ td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transpar
 .tyht p{margin:0;font-weight:600;color:var(--head)}
 .jako{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--tint);flex:1 1 160px;min-width:120px}
 .jako i{display:block;height:100%;transition:width .26s cubic-bezier(0.16, 1, 0.3, 1)}
-.osumat{max-height:min(1100px,150vh)}
+.osumat{max-height:min(760px,110vh)}
 .osumat .jako{height:5px;margin-top:6px;min-width:0;flex:none;width:100%}
 .osumat button>span{min-width:0;flex:1}
 .otsrivi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:0 0 6px}
@@ -233,7 +265,7 @@ footer a{color:var(--ink)}
     <p data-t="mNakymat">Näkymät</p>
     <a href="#nakyma=esittely" data-nakyma="esittely">__K:house__<span data-t="vEsittely">Esittely</span></a>
     <a href="#nakyma=vertailu" data-nakyma="vertailu">__K:balance-scale__<span data-t="vVertailu">Vertailu</span></a>
-    <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku">__K:magnifying-glass-tilted-left__<span data-t="vToimPitka">Toimittajat kaikissa kunnissa</span></a>
+    <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku">__K:magnifying-glass-tilted-left__<span data-t="vToimPitka">Toimittajat</span></a>
     <a href="#nakyma=opas" data-nakyma="opas">__K:open-book__<span data-t="vOpas">Ohje</span></a>
     <hr>
     <p data-t="mKunnat">Kuntien sivut</p>
@@ -320,7 +352,7 @@ footer a{color:var(--ink)}
   </div>
 
   <div id="p-toimittajahaku" hidden>
-  <h1 tabindex="-1" data-t="tH1">Toimittajat kaikissa kunnissa</h1>
+  <h1 tabindex="-1" data-t="tH1">Toimittajat</h1>
   <p class="lead" data-t="tLead">Kaikki toimittajat, joilta Paimio, Lieto tai Kaarina on ostanut. Rajaa kunnan, vuosien, toimialan tai toimittajan kotikunnan mukaan ja valitse toimittaja nähdäksesi sen laskutuksen.</p>
   <div class="grid">
     <section class="card" aria-labelledby="tRajH">
@@ -332,15 +364,26 @@ footer a{color:var(--ink)}
         <div class="rk lev"><span id="tVuodetL" data-t="tVuodetL">Vuodet</span><div class="valit" id="tVuodet" role="group" aria-labelledby="tVuodetL"></div></div>
         <label class="rk"><span data-t="tTolL">Toimiala</span><select id="tTol"></select></label>
         <label class="rk"><span data-t="tKotiL">Toimittajan kotikunta</span><select id="tKoti"></select></label>
+        <div class="rk lev2"><span id="tSummaL"></span>
+          <div class="kaksois"><span class="ura" aria-hidden="true"><i id="tSummaVali"></i></span>
+            <input type="range" id="tSummaMin" min="0" max="15" step="1" value="0" aria-label="Ostot vähintään" data-ta="aria-label:tSummaMinL">
+            <input type="range" id="tSummaMax" min="0" max="15" step="1" value="15" aria-label="Ostot enintään" data-ta="aria-label:tSummaMaxL"></div></div>
       </div>
-      <div class="tyht"><p id="tYhteenveto" role="status"></p><div class="jako" id="tJako" aria-hidden="true"></div><button type="button" class="linkki" id="tNollaa" data-t="tNollaa">Tyhjennä rajaukset</button></div>
+      <div class="tyht"><p id="tYhteenveto" role="status"></p><div class="jako" id="tJako" aria-hidden="true"></div><button type="button" class="linkki" id="tCsv" data-t="tCsv">Lataa lista (CSV)</button><button type="button" class="linkki" id="tNollaa" data-t="tNollaa">Tyhjennä rajaukset</button></div>
     </section>
-    <section class="card c5">
+    <div class="pino p5">
+    <section class="card">
       <h2 id="tHakuH" data-t="tHakuH">Toimittajat</h2>
       <p class="sub" id="tOsumaSub"></p>
       <ul class="osumat" id="tOsumat" aria-labelledby="tHakuH"></ul>
       <button type="button" class="nappi toinen" id="tLisaa" style="cursor:pointer;font:inherit;font-weight:600" hidden></button>
     </section>
+    <section class="card">
+      <h2 id="tTolH" data-t="tTolH">Toimialat</h2>
+      <p class="sub" data-t="tTolSub">Rajausten mukaiset ostot toimittajan päätoimialan mukaan. Napsauta toimialaa rajataksesi.</p>
+      <div class="tolpalkit" id="tTolPalkit"></div>
+    </section>
+    </div>
     <div class="pino">
       <section class="card">
         <div class="otsrivi"><h2 id="tKarttaH" data-t="tKarttaH">Toimittajien kotikunnat</h2>
@@ -349,6 +392,12 @@ footer a{color:var(--ink)}
         <div class="map" id="tKartta"></div>
         <div class="legend" id="tSelitys"></div>
         <p class="more" id="tKarttaHuom"></p>
+      </section>
+      <section class="card" id="tVertKortti" hidden>
+        <div class="otsrivi"><h2 id="tVertH" data-t="tVertH">Toimittajien vertailu</h2><button type="button" class="linkki" id="tVertTyhj" data-t="tVertTyhj">Tyhjennä vertailu</button></div>
+        <p class="sub" id="tVertSub"></p>
+        <div class="chart" id="tVertKaavio"></div><ul class="sarjat" id="tVertSelite" hidden></ul>
+        <ul class="vertlista" id="tVertLista"></ul>
       </section>
       <section class="card" id="tKortti">
         <h2 id="tNimi" tabindex="-1"></h2>
@@ -379,15 +428,15 @@ footer a{color:var(--ink)}
       <h2 data-t="oVertH">Vertailu</h2>
       <p data-t="oVert1">Vertailussa valitaan vuosi. Näet kuntien ostot, toimittajamäärät, oman kunnan ja Varsinais-Suomen toimittajien osuuden sekä ostot tiliryhmittäin.</p>
       <p data-t="oVert2">Yhteiset toimittajat -taulukossa ovat toimittajat, joilta osti samana vuonna vähintään kaksi kuntaa. Toimittajan nimen alla olevista linkeistä pääset sen historiaan kunkin kunnan sivulla.</p>
-      <p data-t="oVert3">Toimittajat kaikissa kunnissa -näkymässä ovat kaikki toimittajat. Listaa voi rajata ostajakunnan, vuosien, toimialan ja toimittajan kotikunnan mukaan, ja kartta näyttää, mistä toimittajat ovat. Valitse toimittaja, niin näet sen laskutuksen vuosittain ja kunnittain.</p>
+      <p data-t="oVert3">Toimittajat-näkymässä ovat kaikki toimittajat. Listaa voi rajata ostajakunnan, vuosien, toimialan ja toimittajan kotikunnan mukaan, ja kartta näyttää, mistä toimittajat ovat. Valitse toimittaja, niin näet sen laskutuksen vuosittain ja kunnittain.</p>
       <h3 data-t="oKysH">Mihin kysymyksiin löydät vastauksen</h3>
       <ul>
         <li data-t="oKys1">Keneltä kunta ostaa eniten? Kunnan sivu, Yhteenveto.</li>
         <li data-t="oKys2">Miten ostot ovat muuttuneet vuosien aikana? Kunnan sivu, Kehitys.</li>
         <li data-t="oKys3">Kuinka paljon tietyltä yritykseltä on ostettu? Kunnan sivu, Toimittaja.</li>
         <li data-t="oKys4">Myykö sama yritys useammalle kunnalle? Vertailu, Yhteiset toimittajat.</li>
-        <li data-t="oKys5">Kuinka paljon kunnat ovat ostaneet yritykseltä yhteensä? Toimittajat kaikissa kunnissa.</li>
-        <li data-t="oKys6">Mistä päin toimittajat ovat ja ketkä myyvät usealle kunnalle? Toimittajat kaikissa kunnissa: kartta ja rajaukset.</li>
+        <li data-t="oKys5">Kuinka paljon kunnat ovat ostaneet yritykseltä yhteensä? Toimittajat.</li>
+        <li data-t="oKys6">Mistä päin toimittajat ovat ja ketkä myyvät usealle kunnalle? Toimittajat: kartta ja rajaukset.</li>
       </ul>
     </section>
     <section class="card c6 teksti">
@@ -424,22 +473,25 @@ const KIELET=['fi','sv','en'], LOKAALI={fi:'fi-FI',sv:'sv-FI',en:'en-GB'};
 const KUNTA={sv:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins','Ei tiedossa':'Okänd',Ulkomaat:'Utlandet',Turku:'Åbo',Helsinki:'Helsingfors',Espoo:'Esbo',Vantaa:'Vanda',Raisio:'Reso',Naantali:'Nådendal',Parainen:'Pargas',Tampere:'Tammerfors'},en:{'Ei tiedossa':'Unknown',Ulkomaat:'Abroad'}};
 const T={
 fi:{chg:(p,y)=>`${p} vuodesta ${y}`, tyhjHaku:'Tyhjennä haku', lahde:k=>`${k}: ostolaskut`, lKuntaCol:'Kunta', hTili:'Tili', title:'Kuntien ostolaskudata', titleT:'Kuntien ostolaskudata: toimittaja',
+  tSummaMinL:'Ostot vähintään', tSummaMaxL:'Ostot enintään', tSumma:(a,b)=>a===null&&b===null? 'Ostot yhteensä: kaikki summat' : a===null? `Ostot yhteensä: enintään ${b}` : b===null? `Ostot yhteensä: vähintään ${a}` : `Ostot yhteensä: ${a} – ${b}`, eiRajaa:'ei rajaa', tVertaa:n=>`Lisää vertailuun: ${n}`, tVertPois:n=>`Poista vertailusta: ${n}`, tVertSub:(v,k)=>`Ostot vuosittain, ${k}. Valitse enintään neljä toimittajaa listan +-painikkeesta.`, tVertNappi:'Lisää vertailuun', tVertNappiPois:'Poista vertailusta', tVertKaavio:'Toimittajien ostot vuosittain', tTolMuut:n=>`Muut ${n} toimialaa`, tKunnHv:v=>`Kunnittain ${v}`, csvNimi:'toimittajat', csvOts:['Y-tunnus','Toimittaja','Kotikunta','Toimiala','Yhtiömuoto','Yhteensä €'],
   tTyhja:'Valitse toimittaja listasta.', tOsumat:(n,k)=>n>k?`Näytetään ${k} suurinta ${n} toimittajasta.`:`${n} toimittajaa suurimmasta pienimpään.`, tEiOsumia:'Rajauksilla ei löytynyt toimittajia.', tLisaa:n=>`Näytä ${n} lisää`, tYhtR:(n,e)=>`${n} toimittajaa · ostot ${e}`, tKaikkiV:'Kaikki vuodet', tKaikkiTol:'Kaikki toimialat', tKaikkiKoti:'Kaikki kotikunnat', tKarttaNimi:'Kuntakartta: ostot toimittajien kotikunnan mukaan', tKarttaL:(sel,top)=>`Kuntakartta: ostot toimittajien kotikunnan mukaan${sel?', valittu '+sel:''}. Suurimmat: ${top}. Kotikunnan voi valita myös Toimittajan kotikunta -valikosta.`, tEiOstoja2:'ei ostoja', alle:'alle', yli:'yli', tLog:'Väriasteikko on logaritminen.', tUlkop:s=>` Kartan ulkopuolella: ${s}.`, tToimN:n=>`${n} toimittajaa`, tValitut:(v,k)=>`Ostot ${v}: ${k}`, tKokoAika:e=>`Koko ajalta kaikissa kunnissa ${e}`,
   tMitE:'Euroa', tMitA:'Euroa asukasta kohden', tMit:'Kaavion mittari', perAs:'Ostot asukasta kohden', tKunnH:'Kunnittain koko ajalta', tOstot:'Ostot €', tSija:'Sijoitus', tSijaV:(a,b)=>`${a}. / ${b}`, tRivit:'Laskurivejä', tKesk:'Keskim. rivi €', tAsV:'€/asukas vuodessa',
-  tKunnSub:'Sijoitus on toimittajan sija kunnan kaikkien toimittajien joukossa ostojen mukaan. Euroa asukasta kohden on laskettu vuoden lopun väkiluvulla (Tilastokeskus).', tMitaH:'Mitä toimittajalta on ostettu', tMitaSub:'Kolme suurinta tiliä kunnittain koko ajalta ja osuus kunnan ostoista tältä toimittajalta.', ytj:'Yrityksen tiedot YTJ:ssä', tAsKaavio:'euroa asukasta kohden',
+  tKunnSub:'Sijoitus on toimittajan sija kunnan kaikkien toimittajien joukossa ostojen mukaan. Euroa asukasta kohden on laskettu vuoden lopun väkiluvulla (Tilastokeskus).', tMitaH:'Mitä toimittajalta on ostettu', tMitaSub:'Kolme suurinta tiliä kunnittain valituilta vuosilta ja osuus kunnan ostoista tältä toimittajalta.', ytj:'Yrityksen tiedot YTJ:ssä', tAsKaavio:'euroa asukasta kohden',
   tKoti:k=>`Kotikunta ${k}`, tYht:'Yhteensä', tKaikki:y=>`Ostot yhteensä ${y}`, tKunnat:n=>n===1?'Ostaja: yksi kunta':`Ostajia: ${n} kuntaa`, tKaavio:n=>`Ostot toimittajalta ${n} vuosittain`, tEiOstoja:'ei ostoja', tHistoria:'Avaa toimittajan laskut kunnan sivulla:', tOsuus:'Osuus kunnan ostoista', tAnon:'Liedon anonymisoimat toiminimet ja toimittajat ilman Y-tunnusta eivät ole mukana.', titleV:'Kuntien ostolaskudata: vertailu', titleO:'Kuntien ostolaskudata: ohje', korttiOstot:y=>`Ostot ${y}`, korttiSup:n=>`${n} toimittajaa`, milj:'M€', tuh:'t€', total:'Ostot yhteensä', sup:'Toimittajia', rows:'Laskurivejä', oma:'Omasta kunnasta', vs:'Varsinais-Suomesta', avaa:k=>`Avaa ${k} sivu`,
   gen:{Paimio:'Paimion',Lieto:'Liedon',Kaarina:'Kaarinan'}, hYearCol:'Vuosi', ryhmaH:y=>`Tiliryhmät ${y}`, hRyhma:'Tiliryhmä', share:'osuus',
   ryhmat:['Palvelujen ostot','Aineet, tarvikkeet ja tavarat','Vuokrat','Muut toimintakulut','Muut tilit','Avustukset'],
   yhtH:y=>`Yhteiset toimittajat ${y}`, yhtSub:(n,s)=>`${n} toimittajaa, joilta osti vuoden aikana useampi kunta. Ostot heiltä yhteensä ${s}.`, hSup:'Toimittaja', hKoti:'Kotikunta', hSum:'Yhteensä €', noYt:'',
   more:(a,b)=>`Näytetään ${a} suurinta / ${b}. Tarkenna hakua nähdäksesi muut.`, none:'Ei toimittajia valinnalla.', live:(y,n)=>`Vuosi ${y}: ${n} yhteistä toimittajaa.`, sivu:k=>`${k}: toimittajan historia`, chart:'Ostot vuosittain kunnittain', nt:' (avautuu uuteen välilehteen)'},
 sv:{chg:(p,y)=>`${p} från ${y}`, tyhjHaku:'Töm sökningen', lKuntaCol:'Kommun', hTili:'Konto', title:'Kommunernas inköpsfakturor', titleT:'Kommunernas inköpsfakturor: leverantör', vToim:'Leverantörer',
-  tH1:'Leverantörer i alla kommuner', tLead:'Alla leverantörer som Pemar, Lundo eller S:t Karins har köpt av. Avgränsa enligt kommun, år, bransch eller leverantörens hemkommun och välj en leverantör för att se dess fakturering.', tHakuH:'Leverantörer',
+  tH1:'Leverantörer', tLead:'Alla leverantörer som Pemar, Lundo eller S:t Karins har köpt av. Avgränsa enligt kommun, år, bransch eller leverantörens hemkommun och välj en leverantör för att se dess fakturering.', tHakuH:'Leverantörer',
+  tSummaMinL:'Inköp minst', tSummaMaxL:'Inköp högst', tSumma:(a,b)=>a===null&&b===null? 'Inköp totalt: alla belopp' : a===null? `Inköp totalt: högst ${b}` : b===null? `Inköp totalt: minst ${a}` : `Inköp totalt: ${a} – ${b}`, eiRajaa:'ingen gräns', tVertaa:n=>`Lägg till i jämförelsen: ${n}`, tVertPois:n=>`Ta bort ur jämförelsen: ${n}`, tVertSub:(v,k)=>`Inköp per år, ${k}. Välj högst fyra leverantörer med listans +-knapp.`, tVertNappi:'Lägg till i jämförelsen', tVertNappiPois:'Ta bort ur jämförelsen', tVertKaavio:'Leverantörernas inköp per år', tTolMuut:n=>`Övriga ${n} branscher`, tKunnHv:v=>`Per kommun ${v}`, csvNimi:'leverantorer', csvOts:['FO-nummer','Leverantör','Hemkommun','Bransch','Bolagsform','Totalt €'],
+  tCsv:'Ladda ner listan (CSV)', tTolH:'Branscher', tTolSub:'Inköp enligt avgränsningarna per leverantörens huvudbransch. Klicka på en bransch för att avgränsa.', tVertH:'Jämförelse av leverantörer', tVertTyhj:'Töm jämförelsen',
   tTyhja:'Välj en leverantör i listan.', tOsumat:(n,k)=>n>k?`Visar de ${k} största av ${n} leverantörer.`:`${n} leverantörer från störst till minst.`, tEiOsumia:'Inga leverantörer hittades med avgränsningarna.', tLisaa:n=>`Visa ${n} till`, tYhtR:(n,e)=>`${n} leverantörer · inköp ${e}`, tKaikkiV:'Alla år', tKaikkiTol:'Alla branscher', tKaikkiKoti:'Alla hemkommuner', tKarttaNimi:'Kommunkarta: inköp enligt leverantörernas hemkommun', tKarttaL:(sel,top)=>`Kommunkarta: inköp enligt leverantörernas hemkommun${sel?', vald '+sel:''}. Störst: ${top}. Hemkommunen kan också väljas i menyn Leverantörens hemkommun.`, tEiOstoja2:'inga inköp', alle:'under', yli:'över', tLog:'Färgskalan är logaritmisk.', tUlkop:s=>` Utanför kartan: ${s}.`, tToimN:n=>`${n} leverantörer`, tValitut:(v,k)=>`Inköp ${v}: ${k}`, tKokoAika:e=>`Hela perioden i alla kommuner ${e}`,
   tRajH:'Avgränsningar', tKunnatL:'Köpande kommuner', tEhtoL:'Leverantören har sålt', tEhtoJ:'till någon av de valda kommunerna', tEhtoK:'till alla valda kommuner', tVuodetL:'År', tTolL:'Bransch', tKotiL:'Leverantörens hemkommun', tNollaa:'Töm avgränsningarna', tKarttaH:'Leverantörernas hemkommuner', tAlue:'Kartans område', tAlueVs:'Egentliga Finland', tAlueFi:'Hela Finland', tKarttaSub:'Färgen visar hur mycket kommunerna har köpt av leverantörer med den hemkommunen. Klicka på en kommun för att avgränsa listan till dess leverantörer.',
   tMitE:'Euro', tMitA:'Euro per invånare', tMit:'Diagrammets mått', perAs:'Inköp per invånare', tKunnH:'Per kommun under hela perioden', tOstot:'Inköp €', tSija:'Placering', tSijaV:(a,b)=>`nr ${a} / ${b}`, tRivit:'Fakturarader', tKesk:'Rad i medeltal €', tAsV:'€/invånare per år',
-  tKunnSub:'Placeringen är leverantörens rang bland kommunens alla leverantörer enligt inköpen. Euro per invånare har räknats med folkmängden vid årets slut (Statistikcentralen).', tMitaH:'Vad har man köpt av leverantören', tMitaSub:'De tre största kontona per kommun under hela perioden och andelen av kommunens inköp av den här leverantören.', ytj:'Företagets uppgifter i FODS', tAsKaavio:'euro per invånare',
+  tKunnSub:'Placeringen är leverantörens rang bland kommunens alla leverantörer enligt inköpen. Euro per invånare har räknats med folkmängden vid årets slut (Statistikcentralen).', tMitaH:'Vad har man köpt av leverantören', tMitaSub:'De tre största kontona per kommun under de valda åren och andelen av kommunens inköp av den här leverantören.', ytj:'Företagets uppgifter i FODS', tAsKaavio:'euro per invånare',
   tKoti:k=>`Hemkommun ${k}`, tYht:'Totalt', tKaikki:y=>`Inköp totalt ${y}`, tKunnat:n=>n===1?'Köpare: en kommun':`Köpare: ${n} kommuner`, tKaavio:n=>`Inköp av ${n} per år`, tEiOstoja:'inga inköp', tHistoria:'Öppna leverantörens fakturor på kommunens sida:', tOsuus:'Andel av kommunens inköp', tAnon:'De firmor som Lundo har anonymiserat och leverantörer utan FO-nummer ingår inte.',
-  oVert3:'Vyn Leverantörer i alla kommuner innehåller alla leverantörer. Listan kan avgränsas enligt köpande kommun, år, bransch och leverantörens hemkommun, och kartan visar var leverantörerna finns. Välj en leverantör för att se dess fakturering per år och kommun.', oKys5:'Hur mycket har kommunerna sammanlagt köpt av ett företag? Leverantörer i alla kommuner.', oKys6:'Var finns leverantörerna och vilka säljer till flera kommuner? Leverantörer i alla kommuner: karta och avgränsningar.', titleV:'Kommunernas inköpsfakturor: jämförelse', titleO:'Kommunernas inköpsfakturor: guide', milj:'mn €', tuh:'t€', total:'Inköp totalt', sup:'Leverantörer', rows:'Fakturarader', oma:'Från den egna kommunen', vs:'Från Egentliga Finland', avaa:k=>`Öppna sidan för ${k}`,
+  oVert3:'Vyn Leverantörer innehåller alla leverantörer. Listan kan avgränsas enligt köpande kommun, år, bransch och leverantörens hemkommun, och kartan visar var leverantörerna finns. Välj en leverantör för att se dess fakturering per år och kommun.', oKys5:'Hur mycket har kommunerna sammanlagt köpt av ett företag? Leverantörer.', oKys6:'Var finns leverantörerna och vilka säljer till flera kommuner? Leverantörer: karta och avgränsningar.', titleV:'Kommunernas inköpsfakturor: jämförelse', titleO:'Kommunernas inköpsfakturor: guide', milj:'mn €', tuh:'t€', total:'Inköp totalt', sup:'Leverantörer', rows:'Fakturarader', oma:'Från den egna kommunen', vs:'Från Egentliga Finland', avaa:k=>`Öppna sidan för ${k}`,
   gen:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins'}, hYearCol:'År', ryhmaH:y=>`Kontogrupper ${y}`, hRyhma:'Kontogrupp', share:'andel',
   ryhmat:['Köp av tjänster','Material, förnödenheter och varor','Hyror','Övriga verksamhetskostnader','Övriga konton','Understöd'],
   yhtH:y=>`Gemensamma leverantörer ${y}`, yhtSub:(n,s)=>`${n} leverantörer som flera kommuner köpte av under året. Inköpen av dem var totalt ${s}.`, hSup:'Leverantör', hKoti:'Hemkommun', hSum:'Totalt €',
@@ -466,7 +518,7 @@ sv:{chg:(p,y)=>`${p} från ${y}`, tyhjHaku:'Töm sökningen', lKuntaCol:'Kommun'
   oTiet3:'Leverantörens hemkommun, bransch och bolagsform har hämtats ur företagsregistret (FODS) och beskriver nuläget. Hemkommunen är den registrerade adressen, inte den ort där arbetet utförs.',
   oTiet4:'Kommunernas material har avgränsats på olika sätt, så eurobeloppen är inte direkt jämförbara. Skillnaderna beskrivs i jämförelsens anmärkningar.', oTiet5:'Från och med 2023 hör social- och hälsovården samt räddningsväsendet till välfärdsområdet, så kommunernas inköp minskade tydligt.',
   oEhdH:'Fråga och föreslå', oEhd1:'Saknas något, är något oklart eller hittade du ett fel? Berätta: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> eller <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Varje förslag läses.',
-  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Huvudmeny', menu:'Meny', home:'Startsida', navGuide:'Webbplatsens guide', navKunnat:'Kommuner', navSite:'Webbplats', tabO:'Guide', tabY:'Översikt', tabK:'Utveckling', tabT:'Leverantör', mNakymat:'Vyer', mKunnat:'Kommunernas sidor', mLahteet:'Ursprungligt material', mMuut:'Övrigt', mLoki:'Ändringslogg', mPalaute:'Anmäl ett fel eller föreslå', mTekija:'Upphovsmannens sida summanen.org', vToimPitka:'Leverantörer i alla kommuner', lahde:k=>`${k}: inköpsfakturor`, brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
+  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Huvudmeny', menu:'Meny', home:'Startsida', navGuide:'Webbplatsens guide', navKunnat:'Kommuner', navSite:'Webbplats', tabO:'Guide', tabY:'Översikt', tabK:'Utveckling', tabT:'Leverantör', mNakymat:'Vyer', mKunnat:'Kommunernas sidor', mLahteet:'Ursprungligt material', mMuut:'Övrigt', mLoki:'Ändringslogg', mPalaute:'Anmäl ett fel eller föreslå', mTekija:'Upphovsmannens sida summanen.org', vToimPitka:'Leverantörer', lahde:k=>`${k}: inköpsfakturor`, brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
   lead:'Inköpsfakturorna i Pemar, Lundo och S:t Karins i samma vy. På varje kommuns egen sida kan man granska inköpen närmare.', year:'År', compare:'Jämförelse',
   hYears:'Inköp per år', sYears:'Inköpen i kommunens material totalt, moms 0 %. Kommunernas material är inte helt jämförbara, se anmärkningarna.', sRyhma:'Inköp enligt bokföringens kontogrupp och andel av kommunens inköp.',
   fSup:'Leverantör eller FO-nummer', lMin:'Köpare', min2:'Minst två kommuner', min3:'Alla tre kommuner', noteH:'Anmärkningar om jämförelsen',
@@ -479,13 +531,15 @@ sv:{chg:(p,y)=>`${p} från ${y}`, tyhjHaku:'Töm sökningen', lKuntaCol:'Kommun'
   foot1:'Källor: <a href="https://www.paimio.fi/kaupunki-ja-hallinto/talous/">Pemar stad</a>, <a href="https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/">Lundo stad</a> (CC BY 4.0) och <a href="https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut">S:t Karins stad</a>, inköpsfakturadata. Leverantörsuppgifter: PRS / FODS öppna data. Folkmängd: Statistikcentralen.',
   foot2:'Inofficiell sida för att granska öppna data som kommunerna har publicerat, inte kommunernas publikation.', updated:'Uppdaterad', foot3:'Sammanställd av Oskari Summanen', footCode:'Källkod på GitHub'},
 en:{chg:(p,y)=>`${p} from ${y}`, tyhjHaku:'Clear the search', lKuntaCol:'Municipality', hTili:'Account', title:'Municipal purchase invoices', titleT:'Municipal purchase invoices: supplier', vToim:'Suppliers',
-  tH1:'Suppliers across all municipalities', tLead:'All suppliers that Paimio, Lieto or Kaarina have bought from. Filter by municipality, years, industry or the supplier’s home municipality and select a supplier to see its invoicing.', tHakuH:'Suppliers',
+  tH1:'Suppliers', tLead:'All suppliers that Paimio, Lieto or Kaarina have bought from. Filter by municipality, years, industry or the supplier’s home municipality and select a supplier to see its invoicing.', tHakuH:'Suppliers',
+  tSummaMinL:'Purchases at least', tSummaMaxL:'Purchases at most', tSumma:(a,b)=>a===null&&b===null? 'Total purchases: all amounts' : a===null? `Total purchases: at most ${b}` : b===null? `Total purchases: at least ${a}` : `Total purchases: ${a} – ${b}`, eiRajaa:'no limit', tVertaa:n=>`Add to comparison: ${n}`, tVertPois:n=>`Remove from comparison: ${n}`, tVertSub:(v,k)=>`Purchases by year, ${k}. Choose up to four suppliers with the + button in the list.`, tVertNappi:'Add to comparison', tVertNappiPois:'Remove from comparison', tVertKaavio:'Suppliers’ purchases by year', tTolMuut:n=>`Other ${n} industries`, tKunnHv:v=>`By municipality ${v}`, csvNimi:'suppliers', csvOts:['Business ID','Supplier','Home municipality','Industry','Company form','Total €'],
+  tCsv:'Download the list (CSV)', tTolH:'Industries', tTolSub:'Purchases under the current filters by the supplier’s main industry. Click an industry to filter.', tVertH:'Supplier comparison', tVertTyhj:'Clear comparison',
   tTyhja:'Select a supplier from the list.', tOsumat:(n,k)=>n>k?`Showing the ${k} largest of ${n} suppliers.`:`${n} suppliers from largest to smallest.`, tEiOsumia:'No suppliers match the filters.', tLisaa:n=>`Show ${n} more`, tYhtR:(n,e)=>`${n} suppliers · purchases ${e}`, tKaikkiV:'All years', tKaikkiTol:'All industries', tKaikkiKoti:'All home municipalities', tKarttaNimi:'Municipality map: purchases by suppliers’ home municipality', tKarttaL:(sel,top)=>`Municipality map: purchases by suppliers’ home municipality${sel?', selected '+sel:''}. Largest: ${top}. The home municipality can also be chosen from the Supplier’s home municipality menu.`, tEiOstoja2:'no purchases', alle:'under', yli:'over', tLog:'The colour scale is logarithmic.', tUlkop:s=>` Outside the map: ${s}.`, tToimN:n=>`${n} suppliers`, tValitut:(v,k)=>`Purchases ${v}: ${k}`, tKokoAika:e=>`Whole period in all municipalities ${e}`,
   tRajH:'Filters', tKunnatL:'Buying municipalities', tEhtoL:'The supplier has sold', tEhtoJ:'to any of the selected municipalities', tEhtoK:'to all selected municipalities', tVuodetL:'Years', tTolL:'Industry', tKotiL:'Supplier’s home municipality', tNollaa:'Clear filters', tKarttaH:'Suppliers’ home municipalities', tAlue:'Map area', tAlueVs:'Southwest Finland', tAlueFi:'All of Finland', tKarttaSub:'The colour shows how much the municipalities have bought from suppliers based there. Click a municipality to filter the list to its suppliers.',
   tMitE:'Euros', tMitA:'Euros per resident', tMit:'Chart measure', perAs:'Purchases per resident', tKunnH:'By municipality over the whole period', tOstot:'Purchases €', tSija:'Rank', tSijaV:(a,b)=>`#${a} / ${b}`, tRivit:'Invoice rows', tKesk:'Average row €', tAsV:'€/resident per year',
-  tKunnSub:'Rank is the supplier’s position among all of the municipality’s suppliers by purchases. Euros per resident use the year-end population (Statistics Finland).', tMitaH:'What has been bought from the supplier', tMitaSub:'The three largest accounts by municipality over the whole period and their share of the municipality’s purchases from this supplier.', ytj:'Company details in the YTJ register', tAsKaavio:'euros per resident',
+  tKunnSub:'Rank is the supplier’s position among all of the municipality’s suppliers by purchases. Euros per resident use the year-end population (Statistics Finland).', tMitaH:'What has been bought from the supplier', tMitaSub:'The three largest accounts by municipality in the selected years and their share of the municipality’s purchases from this supplier.', ytj:'Company details in the YTJ register', tAsKaavio:'euros per resident',
   tKoti:k=>`Home municipality ${k}`, tYht:'Total', tKaikki:y=>`Total purchases ${y}`, tKunnat:n=>n===1?'Buyer: one municipality':`Buyers: ${n} municipalities`, tKaavio:n=>`Purchases from ${n} by year`, tEiOstoja:'no purchases', tHistoria:'Open the supplier’s invoices on the municipality’s page:', tOsuus:'Share of the municipality’s purchases', tAnon:'The sole traders anonymised by Lieto and suppliers without a Business ID are not included.',
-  oVert3:'The Suppliers across all municipalities view lists every supplier. The list can be filtered by buying municipality, years, industry and the supplier’s home municipality, and the map shows where the suppliers are based. Select a supplier to see its invoicing by year and municipality.', oKys5:'How much have the municipalities bought from a company in total? Suppliers across all municipalities.', oKys6:'Where are the suppliers based and which ones sell to several municipalities? Suppliers across all municipalities: map and filters.', titleV:'Municipal purchase invoices: comparison', titleO:'Municipal purchase invoices: guide', milj:'M€', tuh:'k€', total:'Total purchases', sup:'Suppliers', rows:'Invoice rows', oma:'From the own municipality', vs:'From Southwest Finland', avaa:k=>`Open the ${k} page`,
+  oVert3:'The Suppliers view lists every supplier. The list can be filtered by buying municipality, years, industry and the supplier’s home municipality, and the map shows where the suppliers are based. Select a supplier to see its invoicing by year and municipality.', oKys5:'How much have the municipalities bought from a company in total? Suppliers.', oKys6:'Where are the suppliers based and which ones sell to several municipalities? Suppliers: map and filters.', titleV:'Municipal purchase invoices: comparison', titleO:'Municipal purchase invoices: guide', milj:'M€', tuh:'k€', total:'Total purchases', sup:'Suppliers', rows:'Invoice rows', oma:'From the own municipality', vs:'From Southwest Finland', avaa:k=>`Open the ${k} page`,
   gen:{Paimio:'Paimio',Lieto:'Lieto',Kaarina:'Kaarina'}, hYearCol:'Year', ryhmaH:y=>`Account groups ${y}`, hRyhma:'Account group', share:'share',
   ryhmat:['Purchases of services','Materials, supplies and goods','Rents','Other operating expenses','Other accounts','Grants'],
   yhtH:y=>`Shared suppliers ${y}`, yhtSub:(n,s)=>`${n} suppliers that more than one municipality bought from during the year. Purchases from them totalled ${s}.`, hSup:'Supplier', hKoti:'Home municipality', hSum:'Total €',
@@ -512,7 +566,7 @@ en:{chg:(p,y)=>`${p} from ${y}`, tyhjHaku:'Clear the search', lKuntaCol:'Municip
   oTiet3:'A supplier’s home municipality, industry and company form come from the business register (YTJ) and describe the present situation. The home municipality is the registered address, not where the work is done.',
   oTiet4:'The municipalities’ data have different scopes, so euro amounts are not directly comparable. The differences are described in the notes of the comparison.', oTiet5:'From 2023 onwards social and health services and rescue services belong to the wellbeing services county, so the municipalities’ purchases dropped clearly.',
   oEhdH:'Ask and suggest', oEhd1:'Is something missing or unclear, or did you find an error? Tell us: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> or <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Every suggestion is read.',
-  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Main menu', menu:'Menu', home:'Front page', navGuide:'Site guide', navKunnat:'Municipalities', navSite:'Site', tabO:'Guide', tabY:'Summary', tabK:'Trends', tabT:'Supplier', mNakymat:'Views', mKunnat:'Municipality pages', mLahteet:'Original data', mMuut:'Other', mLoki:'Changelog', mPalaute:'Report an error or suggest', mTekija:'Author’s site summanen.org', vToimPitka:'Suppliers across all municipalities', lahde:k=>`${k}: purchase invoices`, brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
+  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Main menu', menu:'Menu', home:'Front page', navGuide:'Site guide', navKunnat:'Municipalities', navSite:'Site', tabO:'Guide', tabY:'Summary', tabK:'Trends', tabT:'Supplier', mNakymat:'Views', mKunnat:'Municipality pages', mLahteet:'Original data', mMuut:'Other', mLoki:'Changelog', mPalaute:'Report an error or suggest', mTekija:'Author’s site summanen.org', vToimPitka:'Suppliers', lahde:k=>`${k}: purchase invoices`, brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
   lead:'The purchase invoices of Paimio, Lieto and Kaarina in one view. Each municipality’s own page lets you browse the purchases in more detail.', year:'Year', compare:'Comparison',
   hYears:'Purchases by year', sYears:'Total purchases in the municipality’s data, VAT 0%. The municipalities’ data are not fully comparable, see the notes.', sRyhma:'Purchases by bookkeeping account group and share of the municipality’s purchases.',
   fSup:'Supplier or Business ID', lMin:'Buyers', min2:'At least two municipalities', min3:'All three municipalities', noteH:'Notes on the comparison',
@@ -526,8 +580,9 @@ en:{chg:(p,y)=>`${p} from ${y}`, tyhjHaku:'Clear the search', lKuntaCol:'Municip
   foot2:'An unofficial page for viewing open data published by the municipalities, not a publication of the municipalities.', updated:'Updated', foot3:'Compiled by Oskari Summanen', footCode:'Source code on GitHub'}};
 let KIELI='fi', LOC='fi-FI', fmt=new Intl.NumberFormat('fi-FI',{maximumFractionDigits:0});
 const NAKYMAT=['esittely','vertailu','toimittajahaku','opas'];
-const T_OLETUS=()=>({tq:'',tk:new Set(K.map((_,j)=>j)),tkm:'jokin',tv:new Set(Y.map((_,i)=>i)),tkoti:null,ttol:null,tzoom:'vs',tn:100});
-const S={view:'esittely',year:Y.length-1,q:'',min:2,yt:null,tm:'e',...T_OLETUS()}, tila={sort:'sum',dir:'desc'};
+const T_OLETUS=()=>({tq:'',tk:new Set(K.map((_,j)=>j)),tkm:'jokin',tv:new Set(Y.map((_,i)=>i)),tkoti:null,ttol:null,tzoom:'vs',tn:100,tsum:[0,15]});
+const PORTAAT=[null,1e3,5e3,1e4,2.5e4,5e4,1e5,2e5,3e5,5e5,1e6,2e6,5e6,1e7,5e7,null];   // summaliukurin portaat, päissä ei rajaa
+const S={view:'esittely',year:Y.length-1,q:'',min:2,yt:null,tm:'e',tvert:[],...T_OLETUS()}, tila={sort:'sum',dir:'desc'};
 const t=(k,...a)=>{ let v=T[KIELI][k]; if(v===undefined) v=T.fi[k]; return typeof v==='function'? v(...a) : v; };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kn=n=>(KIELI!=='fi'&&KUNTA[KIELI][n])||n;
@@ -549,12 +604,15 @@ function lueOsoite(){ const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('vuodet')){ const v=h.get('vuodet').split(',').map(a=>Y.indexOf(+a)).filter(i=>i>=0); if(v.length) S.tv=new Set(v); }
   if(h.get('ostaa')==='kaikki') S.tkm='kaikki'; if(h.get('alue')==='fi') S.tzoom='fi';
   if(h.get('kotikunta') && DATA.toimittajat.some(r=>r[2]===h.get('kotikunta'))) S.tkoti=h.get('kotikunta');
-  if(h.get('toimiala')){ const i=DATA.toimialat.indexOf(h.get('toimiala')); if(i>=0) S.ttol=i; } if(h.get('ostajia')==='3') S.min=3; }
+  if(h.get('toimiala')){ const i=DATA.toimialat.indexOf(h.get('toimiala')); if(i>=0) S.ttol=i; }
+  if(h.get('summa')){ const [a,b]=h.get('summa').split('-'), i=a===''?0:PORTAAT.indexOf(+a), j=b===''||b===undefined?15:PORTAAT.indexOf(+b); if(i>=0&&j>=0&&i<=j) S.tsum=[i,j]; }
+  if(h.get('vertaa')) S.tvert=h.get('vertaa').split(',').filter(y=>TOIM.has(y)).slice(0,4); if(h.get('ostajia')==='3') S.min=3; }
 function osoite(){ const p=new URLSearchParams(); if(S.view!=='esittely') p.set('nakyma',S.view);
   if(S.view==='vertailu'){ p.set('vuosi',Y[S.year]); if(S.q) p.set('haku',S.q); if(S.min===3) p.set('ostajia','3'); }
   if(S.view==='toimittajahaku'){ if(S.yt) p.set('yt',S.yt); if(S.tq) p.set('haku',S.tq); if(S.tm==='a') p.set('mittari','asukas');
     if(S.tk.size<K.length) p.set('kunnat',[...S.tk].sort().map(j=>K[j].avain).join(',')); if(S.tkm==='kaikki') p.set('ostaa','kaikki');
-    if(S.tv.size<Y.length) p.set('vuodet',[...S.tv].sort().map(i=>Y[i]).join(',')); if(S.tkoti!==null) p.set('kotikunta',S.tkoti); if(S.ttol!==null) p.set('toimiala',DATA.toimialat[S.ttol]); if(S.tzoom==='fi') p.set('alue','fi'); }
+    if(S.tv.size<Y.length) p.set('vuodet',[...S.tv].sort().map(i=>Y[i]).join(',')); if(S.tkoti!==null) p.set('kotikunta',S.tkoti); if(S.ttol!==null) p.set('toimiala',DATA.toimialat[S.ttol]); if(S.tzoom==='fi') p.set('alue','fi');
+    if(S.tsum[0]>0||S.tsum[1]<15) p.set('summa',(S.tsum[0]>0?PORTAAT[S.tsum[0]]:'')+'-'+(S.tsum[1]<15?PORTAAT[S.tsum[1]]:'')); if(S.tvert.length) p.set('vertaa',S.tvert.join(',')); }
   if(KIELI!=='fi') p.set('kieli',KIELI); const h=p.toString(); return h? '#'+h : location.pathname+location.search; }
 function tallenna(uusi){ history[uusi?'pushState':'replaceState'](null,'',osoite()); }
 const kl=()=> KIELI!=='fi'? '&kieli='+KIELI : '';
@@ -605,19 +663,23 @@ function toimittajaKaavio(){ const r=TOIM.get(S.yt); if(!r||!$('tKaavio')) retur
   viivat($('tKaavio'),$('tSelite'),sarjat,t('tKaavio',r[1])+(as?', '+t('tAsKaavio'):''),as?eur2:short); }
 // Rajausten mukainen lista: summat valituilta kunnilta ja vuosilta. Kartan luvut lasketaan ennen kotikuntarajausta, jotta kartasta voi vaihtaa kuntaa.
 function tLaske(){
-  const ks=[...S.tk], vs=[...S.tv], q=S.tq.trim().toLowerCase(), lista=[], koti=new Map(), perK=K.map(()=>0); let tot=0;
+  const ks=[...S.tk], vs=[...S.tv], q=S.tq.trim().toLowerCase(), lista=[], koti=new Map(), tol=new Map(), perK=K.map(()=>0); let tot=0;
+  const ala=S.tsum[0]>0? PORTAAT[S.tsum[0]] : -Infinity, yla=S.tsum[1]<15? PORTAAT[S.tsum[1]] : Infinity;
   for(const r of DATA.toimittajat){
     const per=K.map(()=>0); let osumat=0;
     for(const j of ks){ const o=r[3][j]; if(!o) continue; let e=0, on=false; for(const i of vs){ e+=o[i]; if(o[i]) on=true; } per[j]=e; if(on) osumat++; }
     if(S.tkm==='kaikki'? osumat<ks.length : osumat===0) continue;
     if(q && !(r[1]+' '+r[0]).toLowerCase().includes(q)) continue;
-    if(S.ttol!==null && r[4]!==S.ttol) continue;
     const e=per.reduce((a,b)=>a+b,0);
-    let o=koti.get(r[2]); if(!o){ o={eur:0,n:0}; koti.set(r[2],o); } o.eur+=e; o.n++;
+    if(e<ala || e>yla) continue;
+    // kartan ja toimialakaavion luvut lasketaan ilman omaa rajaustaan, jotta niistä voi vaihtaa valintaa
+    if(S.ttol===null || r[4]===S.ttol){ let o=koti.get(r[2]); if(!o){ o={eur:0,n:0}; koti.set(r[2],o); } o.eur+=e; o.n++; }
+    if(S.tkoti===null || r[2]===S.tkoti){ let o=tol.get(r[4]); if(!o){ o={eur:0,n:0}; tol.set(r[4],o); } o.eur+=e; o.n++; }
+    if(S.ttol!==null && r[4]!==S.ttol) continue;
     if(S.tkoti!==null && r[2]!==S.tkoti) continue;
     lista.push({r,e,per}); tot+=e; per.forEach((v,j)=>perK[j]+=v);
   }
-  lista.sort((a,b)=>b.e-a.e); return {lista,koti,tot,perK};
+  lista.sort((a,b)=>b.e-a.e); return {lista,koti,tol,tot,perK};
 }
 const jako=per=>{ const pos=per.map(v=>Math.max(0,v)), sum=pos.reduce((a,b)=>a+b,0); return `<span class="jako" aria-hidden="true">${sum>0? pos.map((v,j)=>v>0?`<i style="width:${(v/sum*100).toFixed(1)}%;background:${varit()[j]}"></i>`:'').join('') : ''}</span>`; };
 const vuosiTeksti=()=> S.tv.size===Y.length? `${Y[0]}–${Y[Y.length-1]}` : [...S.tv].sort().map(i=>Y[i]).join(', ');
@@ -653,39 +715,80 @@ function tRajaimet(L){
   if(S.tkoti!==null && !L.koti.has(S.tkoti)) kotiE.push([S.tkoti,{eur:0,n:0}]);
   $('tKoti').innerHTML=`<option value="">${t('tKaikkiKoti')}</option>`+kotiE.map(([k,o])=>`<option value="${esc(k)}">${esc(kn(k))} (${fmt.format(o.n)})</option>`).join(''); $('tKoti').value= S.tkoti===null? '' : S.tkoti;
   $('tYhteenveto').textContent=t('tYhtR',fmt.format(L.lista.length),short(L.tot)); $('tJako').innerHTML=jako(L.perK).replace(/^<span class="jako" aria-hidden="true">|<\/span>$/g,'');
-  const oletus=T_OLETUS(); $('tNollaa').hidden= !S.tq && S.tk.size===K.length && S.tv.size===Y.length && S.tkm==='jokin' && S.tkoti===null && S.ttol===null;
+  // summaliukuri
+  const [a,b]=S.tsum, raha=v=>fmt.format(v)+' €'; $('tSummaMin').value=a; $('tSummaMax').value=b;
+  $('tSummaL').textContent=t('tSumma',a>0?raha(PORTAAT[a]):null,b<15?raha(PORTAAT[b]):null);
+  $('tSummaMin').setAttribute('aria-valuetext',a>0?raha(PORTAAT[a]):t('eiRajaa')); $('tSummaMax').setAttribute('aria-valuetext',b<15?raha(PORTAAT[b]):t('eiRajaa'));
+  $('tSummaMin').style.zIndex= a===b&&a>7? 3 : 1; $('tSummaMax').style.zIndex=2;
+  $('tSummaVali').style.left=(a/15*100)+'%'; $('tSummaVali').style.right=(100-b/15*100)+'%';
+  // toimialat palkkeina: 12 suurinta, loput yhdessä
+  const tolJ=[...L.tol.entries()].filter(([k,o])=>o.eur>0).sort((x,y)=>y[1].eur-x[1].eur), karki=tolJ.slice(0,12), muutT=tolJ.slice(12), suurin=Math.max(1,...karki.map(([k,o])=>o.eur)), ennenT=palkitEnnen($('tTolPalkit'),'.ura i','width','data-k');
+  if(S.ttol!==null && !karki.some(([k])=>k===S.ttol)) karki.push([S.ttol,L.tol.get(S.ttol)||{eur:0,n:0}]);
+  $('tTolPalkit').innerHTML= karki.length? karki.map(([k,o])=>`<button type="button" data-k="${k}" aria-pressed="${S.ttol===k}"><span class="n" lang="fi" title="${esc(DATA.toimialat[k])}">${esc(DATA.toimialat[k])}</span><span class="ura"><i style="width:${Math.max(0,o.eur)/suurin*100}%"></i></span><b>${short(o.eur)}</b></button>`).join('')+(muutT.length? `<p class="more">${t('tTolMuut',fmt.format(muutT.length))}: ${short(muutT.reduce((x,[k,o])=>x+o.eur,0))}</p>` : '') : `<p class="sub">${t('tEiOsumia')}</p>`;
+  $('tTolPalkit').querySelectorAll('button').forEach(n=>n.onclick=()=>{ const k=+n.dataset.k; S.ttol= S.ttol===k? null : k; S.tn=100; tallenna(); piirraToimittaja(); const u=$('tTolPalkit').querySelector(`[data-k="${k}"]`); if(u) u.focus(); });
+  palkitLiikkeelle($('tTolPalkit'),'.ura i','width','data-k',ennenT);
+  $('tNollaa').hidden= !S.tq && S.tk.size===K.length && S.tv.size===Y.length && S.tkm==='jokin' && S.tkoti===null && S.ttol===null && a===0 && b===15;
 }
 function piirraToimittaja(){
   const L=tLaske(); tRajaimet(L); tKartta(L);
   const lista=L.lista, nayta=Math.min(S.tn,lista.length);
   $('tOsumaSub').innerHTML= !lista.length? `${t('tEiOsumia')} <button type="button" class="linkki" id="tTyhj">${t('tNollaa')}</button>` : t('tOsumat',fmt.format(lista.length),fmt.format(nayta));
   if($('tTyhj')) $('tTyhj').onclick=()=>$('tNollaa').click();
-  $('tOsumat').innerHTML=lista.slice(0,nayta).map(({r,e,per})=>`<li><button type="button" data-yt="${esc(r[0])}" ${r[0]===S.yt?'aria-current="true"':''}><span>${esc(r[1])}<small>${esc(r[0])} · ${esc(kn(r[2]))} · ${per.map((v,j)=>v?kn(K[j].koti):'').filter(Boolean).map(esc).join(', ')}</small>${jako(per)}</span><b>${short(e)}</b></button></li>`).join('');
-  $('tOsumat').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.yt=b.dataset.yt; tallenna(true); piirraToimittaja(); $('tNimi').focus({preventScroll:true}); $('tKortti').scrollIntoView({block:'start',behavior:LIIKE.on()?'smooth':'instant'}); });
+  $('tOsumat').innerHTML=lista.slice(0,nayta).map(({r,e,per})=>`<li><button type="button" data-yt="${esc(r[0])}" ${r[0]===S.yt?'aria-current="true"':''}><span>${esc(r[1])}<small>${esc(r[0])} · ${esc(kn(r[2]))} · ${per.map((v,j)=>v?kn(K[j].koti):'').filter(Boolean).map(esc).join(', ')}</small>${jako(per)}</span><b>${short(e)}</b></button><button type="button" class="vertaa" data-vert="${esc(r[0])}" aria-pressed="${S.tvert.includes(r[0])}" aria-label="${esc(t(S.tvert.includes(r[0])?'tVertPois':'tVertaa',r[1]))}" title="${esc(t(S.tvert.includes(r[0])?'tVertNappiPois':'tVertNappi'))}"><span aria-hidden="true">${S.tvert.includes(r[0])?'✓':'+'}</span></button></li>`).join('');
+  $('tOsumat').querySelectorAll('[data-vert]').forEach(b=>b.onclick=()=>{ vertaa(b.dataset.vert); const u=$('tOsumat').querySelector(`[data-vert="${b.dataset.vert}"]`); if(u) u.focus(); });
+  $('tOsumat').querySelectorAll('button[data-yt]').forEach(b=>b.onclick=()=>{ S.yt=b.dataset.yt; tallenna(true); piirraToimittaja(); $('tNimi').focus({preventScroll:true}); $('tKortti').scrollIntoView({block:'start',behavior:LIIKE.on()?'smooth':'instant'}); });
   $('tLisaa').hidden= nayta>=lista.length; $('tLisaa').textContent=t('tLisaa',fmt.format(Math.min(200,lista.length-nayta)));
+  tVertailu();
   const r=TOIM.get(S.yt);
   if(!r){ $('tNimi').textContent=t('tTyhja'); $('tTiedot').textContent=t('tAnon'); $('tSisalto').innerHTML=''; return; }
+  const vs=[...S.tv].sort(), valS=o=>o? vs.reduce((a,i)=>a+o[i],0) : 0;
   const per=r[3].map(o=>o?o.reduce((a,b)=>a+b,0):0), kaikki=per.reduce((a,b)=>a+b,0), ostajat=r[3].filter(o=>o&&o.some(v=>v)).length, vuosi=i=>r[3].reduce((a,o)=>a+(o?o[i]:0),0);
+  const perV=r[3].map(valS), kaikkiV=perV.reduce((a,b)=>a+b,0);   // valituilta vuosilta
   $('tNimi').textContent=r[1]; const ei=v=>v&&v!=='Ei tiedossa';
   $('tTiedot').innerHTML=[esc(r[0]),esc(t('tKoti',kn(r[2]))),ei(DATA.toimialat[r[4]])?`<span lang="fi">${esc(DATA.toimialat[r[4]])}</span>`:'',ei(DATA.muodot[r[5]])?`<span lang="fi">${esc(DATA.muodot[r[5]])}</span>`:'',esc(t('tKunnat',ostajat)),`<a href="https://tietopalvelu.ytj.fi/yritys/${encodeURIComponent(r[0])}" target="_blank" rel="noopener">${t('ytj')}<span class="sr">${t('nt')}</span></a>`].filter(Boolean).join(' · ');
-  const vakiV=j=>K[j].vaki.reduce((a,b)=>a+b,0), kuntaE=j=>K[j].vuodet.reduce((a,v)=>a+v.eur,0), rivitY=r[6].reduce((a,x)=>a+(x?x[0]:0),0);
-  const valittu=[...S.tk].reduce((a,j)=>a+(r[3][j]? [...S.tv].reduce((x,i)=>x+r[3][j][i],0) : 0),0), rajattu= S.tk.size<K.length||S.tv.size<Y.length;
+  const vakiV=j=>vs.reduce((a,i)=>a+K[j].vaki[i],0), kuntaE=j=>vs.reduce((a,i)=>a+K[j].vuodet[i].eur,0), rivit=j=>r[6][j]? vs.reduce((a,i)=>a+r[6][j][0][i],0) : 0, rivitY=K.reduce((a,k,j)=>a+rivit(j),0);
+  // sijoitus ja toimittajamäärä kunnassa valituilta vuosilta: mukana myös Y-tunnuksettomat toimittajat
+  const sija=j=>{ let edella=0, n=0; for(const o of KAIKKI[j]){ if(o.some((v,i)=>v&&S.tv.has(i))) n++; if(valS(o)>perV[j]) edella++; } return [edella+1,n]; };
+  const tilitV=j=>r[6][j]? r[6][j][1].map(([k,o])=>[k,valS(o)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,3) : [];
+  const valittu=[...S.tk].reduce((a,j)=>a+perV[j],0), rajattu= S.tk.size<K.length||S.tv.size<Y.length, vert=S.tvert.includes(r[0]);
   $('tSisalto').innerHTML=`<div class="kpi" style="margin:0 0 16px"><div class="v" data-rk="toim" data-rv="${valittu}" data-rf="short">${short(valittu)}</div><div class="sub" style="margin:0">${esc(t('tValitut',vuosiTeksti(),kuntaTeksti()))}${rajattu? '<br>'+esc(t('tKokoAika',short(kaikki))) : ''}</div></div>
-    <div class="years" style="margin:0 0 12px" role="group" aria-label="${t('tMit')}"><button type="button" data-tm="e" aria-pressed="${S.tm==='e'}">${t('tMitE')}</button><button type="button" data-tm="a" aria-pressed="${S.tm==='a'}">${t('tMitA')}</button></div>
+    <div class="otsrivi"><div class="years" style="margin:0" role="group" aria-label="${t('tMit')}"><button type="button" data-tm="e" aria-pressed="${S.tm==='e'}">${t('tMitE')}</button><button type="button" data-tm="a" aria-pressed="${S.tm==='a'}">${t('tMitA')}</button></div>
+      <button type="button" class="linkki" id="tVertNappi" aria-pressed="${vert}">${t(vert?'tVertNappiPois':'tVertNappi')}</button></div>
     <div class="chart" id="tKaavio"></div><ul class="sarjat" id="tSelite"></ul>
     <div class="tblwrap" tabindex="0" role="region" aria-labelledby="tNimi"><table><thead><tr><th scope="col">${t('hYearCol')}</th>${K.map(k=>`<th scope="col" class="num">${esc(kn(k.koti))} €</th>`).join('')}<th scope="col" class="num">${t('hSum')}</th></tr></thead>
     <tbody>${Y.map((v,i)=>`<tr${S.tv.has(i)?'':' class="himmea"'}><th scope="row" style="position:static;background:none">${v}</th>${r[3].map(o=>{ const e=o?o[i]:0; return `<td class="num${e<0?' neg':''}">${e?fmt.format(e):'–'}</td>`; }).join('')}<td class="num"><b>${fmt.format(vuosi(i))}</b></td></tr>`).join('')}
     <tr><th scope="row" style="position:static;background:none">${t('tYht')}</th>${per.map(e=>`<td class="num"><b>${e?fmt.format(e):'–'}</b></td>`).join('')}<td class="num"><b>${fmt.format(kaikki)}</b></td></tr></tbody></table></div>
-    <h3 id="tKunnH" style="font-size:15px;margin:24px 0 4px;color:var(--head)">${t('tKunnH')}</h3><p class="sub">${t('tKunnSub')}</p>
+    <h3 id="tKunnH" style="font-size:15px;margin:24px 0 4px;color:var(--head)">${esc(t('tKunnHv',vuosiTeksti()))}</h3><p class="sub">${t('tKunnSub')}</p>
     <div class="tblwrap" tabindex="0" role="region" aria-labelledby="tKunnH"><table><thead><tr><th scope="col">${t('lKuntaCol')}</th><th scope="col" class="num">${t('tOstot')}</th><th scope="col" class="num">${t('tOsuus')}</th><th scope="col" class="num">${t('tSija')}</th><th scope="col" class="num">${t('tRivit')}</th><th scope="col" class="num">${t('tKesk')}</th><th scope="col" class="num">${t('tAsV')}</th></tr></thead>
-    <tbody>${K.map((k,j)=>{ const x=r[6][j]; return `<tr><th scope="row" style="position:static;background:none">${esc(kn(k.koti))}</th>`+(x? `<td class="num${per[j]<0?' neg':''}">${fmt.format(per[j])}</td>${osuusTd(per[j],kuntaE(j))}<td class="num">${t('tSijaV',fmt.format(x[1]),fmt.format(k.toimittajia))}</td><td class="num">${fmt.format(x[0])}</td><td class="num">${fmt.format(Math.round(per[j]/x[0]))}</td><td class="num">${eur2(per[j]/vakiV(j))}</td>` : `<td class="num" colspan="6">${t('tEiOstoja')}</td>`)+'</tr>'; }).join('')}
-    <tr><th scope="row" style="position:static;background:none">${t('tYht')}</th><td class="num"><b>${fmt.format(kaikki)}</b></td><td class="num">${pros(kaikki,K.reduce((a,k,j)=>a+kuntaE(j),0))}</td><td class="num">–</td><td class="num">${fmt.format(rivitY)}</td><td class="num">${fmt.format(Math.round(kaikki/Math.max(1,rivitY)))}</td><td class="num">${eur2(kaikki/K.reduce((a,k,j)=>a+vakiV(j),0))}</td></tr></tbody></table></div>
+    <tbody>${K.map((k,j)=>{ const n=rivit(j), sj=n? sija(j) : null; return `<tr><th scope="row" style="position:static;background:none">${esc(kn(k.koti))}</th>`+(n? `<td class="num${perV[j]<0?' neg':''}">${fmt.format(perV[j])}</td>${osuusTd(perV[j],kuntaE(j))}<td class="num">${t('tSijaV',fmt.format(sj[0]),fmt.format(sj[1]))}</td><td class="num">${fmt.format(n)}</td><td class="num">${fmt.format(Math.round(perV[j]/n))}</td><td class="num">${eur2(perV[j]/vakiV(j))}</td>` : `<td class="num" colspan="6">${t('tEiOstoja')}</td>`)+'</tr>'; }).join('')}
+    <tr><th scope="row" style="position:static;background:none">${t('tYht')}</th><td class="num"><b>${fmt.format(kaikkiV)}</b></td><td class="num">${pros(kaikkiV,K.reduce((a,k,j)=>a+kuntaE(j),0))}</td><td class="num">–</td><td class="num">${fmt.format(rivitY)}</td><td class="num">${fmt.format(Math.round(kaikkiV/Math.max(1,rivitY)))}</td><td class="num">${eur2(kaikkiV/K.reduce((a,k,j)=>a+vakiV(j),0))}</td></tr></tbody></table></div>
     <h3 id="tMitaH" style="font-size:15px;margin:24px 0 4px;color:var(--head)">${t('tMitaH')}</h3><p class="sub">${t('tMitaSub')}</p>
     <div class="tblwrap" tabindex="0" role="region" aria-labelledby="tMitaH"><table><thead><tr><th scope="col">${t('lKuntaCol')}</th><th scope="col">${t('hTili')}</th><th scope="col" class="num">€</th><th scope="col" class="num">${t('share')}</th></tr></thead>
-    <tbody>${K.map((k,j)=>{ const x=r[6][j]; return x&&x[2].length? x[2].map((tl,i)=>`<tr>${i?'':`<th scope="row" rowspan="${x[2].length}" style="position:static;background:none;vertical-align:top">${esc(kn(k.koti))}</th>`}<td class="name" lang="fi">${esc(DATA.tilit[tl[0]])}</td><td class="num">${fmt.format(tl[1])}</td>${osuusTd(tl[1],per[j])}</tr>`).join('') : ''; }).join('')}</tbody></table></div>
+    <tbody>${K.map((k,j)=>{ const x=tilitV(j); return x.length? x.map((tl,i)=>`<tr>${i?'':`<th scope="row" rowspan="${x.length}" style="position:static;background:none;vertical-align:top">${esc(kn(k.koti))}</th>`}<td class="name" lang="fi">${esc(DATA.tilit[tl[0]])}</td><td class="num">${fmt.format(tl[1])}</td>${osuusTd(tl[1],perV[j])}</tr>`).join('') : ''; }).join('')}</tbody></table></div>
     <p class="sub" style="margin:16px 0 8px">${t('tHistoria')}</p><div class="napit">${K.map((k,j)=>per[j]||(r[3][j]&&r[3][j].some(v=>v))? `<a class="nappi toinen" style="margin-top:0" href="${k.polku}index.html#nakyma=toimittaja&toimittaja=${encodeURIComponent(r[0])}${kl()}">${esc(kn(k.koti))}</a>` : '').join('')}</div>`;
   $('tSisalto').querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{ S.tm=b.dataset.tm; tallenna(); piirraToimittaja(); $('tSisalto').querySelector(`[data-tm="${S.tm}"]`).focus(); });
+  $('tVertNappi').onclick=()=>{ vertaa(r[0]); $('tVertNappi').focus(); };
   rullaa($('tSisalto'),MUODOT); toimittajaKaavio();
+}
+// ---------- usean toimittajan vertailu ----------
+const KAIKKI=K.map((k,j)=>[...DATA.toimittajat.filter(r=>r[3][j]).map(r=>r[3][j]),...k.muut]);
+const VERTVARIT={vaalea:['#0f5ba1','#c2410c','#1b6e3c','#7b3fa0'],tumma:['#6fb1ee','#ffa366','#7fd6a0','#c9a0e8']};
+function vertaa(yt){ const i=S.tvert.indexOf(yt); if(i>=0) S.tvert.splice(i,1); else { if(S.tvert.length>=4) S.tvert.shift(); S.tvert.push(yt); } tallenna(); piirraToimittaja(); }
+function tVertailu(){
+  const on=S.tvert.length>0; $('tVertKortti').hidden=!on; if(!on) return;
+  const vr=VERTVARIT[tumma()?'tumma':'vaalea'], ks=[...S.tk];
+  const sarjat=S.tvert.map((yt,n)=>{ const r=TOIM.get(yt); return {yt,nimi:r[1],vari:vr[n],vals:Y.map((_,i)=>ks.reduce((a,j)=>a+(r[3][j]?r[3][j][i]:0),0))}; });
+  $('tVertSub').textContent=t('tVertSub',vuosiTeksti(),kuntaTeksti());
+  viivat($('tVertKaavio'),$('tVertSelite'),sarjat,t('tVertKaavio'));
+  $('tVertLista').innerHTML=sarjat.map(s=>`<li><i style="background:${s.vari}"></i><span><button type="button" class="linkki" data-avaa="${esc(s.yt)}">${esc(s.nimi)}</button></span><b>${short([...S.tv].reduce((a,i)=>a+s.vals[i],0))}</b><button type="button" class="linkki" data-pois="${esc(s.yt)}" aria-label="${esc(t('tVertPois',s.nimi))}">✕</button></li>`).join('');
+  $('tVertLista').querySelectorAll('[data-pois]').forEach(b=>b.onclick=()=>{ vertaa(b.dataset.pois); ($('tVertLista').querySelector('button')||$('tq')).focus(); });
+  $('tVertLista').querySelectorAll('[data-avaa]').forEach(b=>b.onclick=()=>{ S.yt=b.dataset.avaa; tallenna(true); piirraToimittaja(); $('tNimi').focus({preventScroll:true}); $('tKortti').scrollIntoView({block:'start',behavior:LIIKE.on()?'smooth':'instant'}); });
+}
+function lataaCsv(){
+  const L=tLaske(), solu=v=>{ let x=String(v??''); if(/^[=+\-@\t\r]/.test(x)&&isNaN(+x)) x="'"+x; return /[";\n]/.test(x)? '"'+x.replace(/"/g,'""')+'"' : x; }, ots=t('csvOts');
+  const rivit=[[...ots.slice(0,5),...K.map(k=>kn(k.koti)+' €'),ots[5]],...L.lista.map(({r,e,per})=>[r[0],r[1],kn(r[2]),DATA.toimialat[r[4]],DATA.muodot[r[5]],...per,e])];
+  const blob=new Blob(['﻿'+rivit.map(r=>r.map(solu).join(';')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=`${t('csvNimi')}_${vuosiTeksti().replace(/[^0-9]+/g,'-')}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function piirra(){
   kortit(); if(S.view==='toimittajahaku') piirraToimittaja(); if(S.view!=='vertailu') return;
@@ -722,7 +825,11 @@ $('tEhto').onchange=e=>{ S.tkm=e.target.value; S.tn=100; tallenna(); piirraToimi
 $('tTol').onchange=e=>{ S.ttol= e.target.value===''? null : +e.target.value; S.tn=100; tallenna(); piirraToimittaja(); };
 $('tKoti').onchange=e=>{ S.tkoti= e.target.value===''? null : e.target.value; S.tn=100; tallenna(); piirraToimittaja(); };
 $('tNollaa').onclick=()=>{ const yt=S.yt; Object.assign(S,T_OLETUS()); $('tq').value=''; tallenna(); piirraToimittaja(); $('tq').focus(); };
-$('tLisaa').onclick=()=>{ const ennen=S.tn; S.tn+=200; piirraToimittaja(); const b=$('tOsumat').querySelectorAll('button')[ennen]; if(b) b.focus(); };
+const liuku=(kumpi)=>e=>{ let a=+$('tSummaMin').value, b=+$('tSummaMax').value; if(a>b){ if(kumpi==='min') a=b; else b=a; } S.tsum=[a,b]; S.tn=100; tallenna(); piirraToimittaja(); };
+$('tSummaMin').oninput=liuku('min'); $('tSummaMax').oninput=liuku('max');
+$('tCsv').onclick=lataaCsv;
+$('tVertTyhj').onclick=()=>{ S.tvert=[]; tallenna(); piirraToimittaja(); $('tq').focus(); };
+$('tLisaa').onclick=()=>{ const ennen=S.tn; S.tn+=200; piirraToimittaja(); const b=$('tOsumat').querySelectorAll('button[data-yt]')[ennen]; if(b) b.focus(); };
 document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{ S.tzoom=b.dataset.zoom; tallenna(); piirraToimittaja(); });
 let ajastin; $('q').oninput=e=>{ clearTimeout(ajastin); ajastin=setTimeout(()=>{ S.q=e.target.value; piirra(); },200); };
 $('minimi').onchange=e=>{ S.min=+e.target.value; piirra(); };
@@ -738,7 +845,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') suljeValikko(true)
 document.addEventListener('click',e=>{ if(!valikko.hidden && !e.target.closest('#valikko') && !e.target.closest('#menuBtn')) suljeValikko(false); });
 valikko.addEventListener('click',e=>{ if(e.target.closest('a')) suljeValikko(false); });
 document.addEventListener('click',e=>{ const a=e.target.closest('a[data-nakyma]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); if(a.dataset.nakyma!==S.view) vaihda(a.dataset.nakyma,!a.closest('#nakymat, #sivupuu')); else if(a.closest('#valikko')) $('p-'+S.view).querySelector('h1').focus(); });
-addEventListener('popstate',()=>{ S.q=''; Object.assign(S,T_OLETUS()); S.yt=null; S.tm='e'; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('tq').value=S.tq; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
+addEventListener('popstate',()=>{ S.q=''; Object.assign(S,T_OLETUS()); S.yt=null; S.tvert=[]; S.tm='e'; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('tq').value=S.tq; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
 kaanna(); naytaTeema(); naytaNakyma(); kortitSisaan();
 </script>
 </body>

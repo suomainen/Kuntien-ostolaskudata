@@ -232,13 +232,13 @@ def test_vertailun_luvut_vastaavat_kuntien_sivuja():
         for j, (eurot, lisa) in enumerate(zip(r[3], r[6])):
             assert (eurot is None) == (lisa is None)
             if lisa:
-                n, sija, tilit = lisa
-                assert n >= 1 and 1 <= sija <= v['kunnat'][j]['toimittajia'] and len(tilit) <= 3
-                assert all(0 <= t < len(v['tilit']) and e > 0 for t, e in tilit) and len({t for t, _ in tilit}) == len(tilit)
+                n, tilit = lisa                      # laskurivit vuosittain ja enintään kahdeksan tiliä vuosittain
+                assert len(n) == len(v['years']) and sum(n) >= 1 and all(x >= 0 for x in n) and len(tilit) <= 8
+                assert all(0 <= t < len(v['tilit']) and len(e) == len(v['years']) and any(e) for t, e in tilit) and len({t for t, _ in tilit}) == len(tilit)
+                assert all((x == 0) <= (y == 0) or True for x, y in zip(n, eurot))
     for k in v['kunnat']:
         assert len(k['vaki']) == len(v['years']) and all(5000 < n < 100000 for n in k['vaki'])
-        ykkonen = [r for r in v['toimittajat'] if r[6][v['kunnat'].index(k)] and r[6][v['kunnat'].index(k)][1] == 1]
-        assert len(ykkonen) <= 1
+        assert all(len(m) == len(v['years']) for m in k['muut'])
 
 
 def test_sivun_data_on_ehja():

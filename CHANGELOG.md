@@ -2,6 +2,16 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.9.0
+
+- Näkymän nimi on nyt Toimittajat (aiemmin Toimittajat kaikissa kunnissa).
+- Summaliukuri kahdella kahvalla: listan voi rajata toimittajiin, joiden ostot ovat esimerkiksi 100 000–300 000 euroa.
+- Toimialat palkkikaaviona listan alla: palkkia napsauttamalla lista rajautuu toimialaan.
+- Toimittajien vertailu: listan +-painikkeella voi valita enintään neljä toimittajaa samaan viivakaavioon.
+- Rajatun listan voi ladata CSV-tiedostona.
+- Valitun toimittajan kunnittaiset tiedot (ostot, osuus, sijoitus, laskurivit, euroa asukasta kohden) ja suurimmat tilit lasketaan nyt valituilta vuosilta.
+- Toimittajan valinta listasta vierittää sivun toimittajan tietoihin.
+
 ## 3.8.0
 
 - Toimittajat kaikissa kunnissa on uusittu. Vasemmalla on lista kaikista toimittajista (6 861, joilla on Y-tunnus), oikealla kartta toimittajien kotikunnista ja valitun toimittajan laskutus.

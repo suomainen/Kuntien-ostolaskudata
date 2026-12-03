@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.8.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.9.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -555,7 +555,7 @@ def navipuu(kunta):
     Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
     alku = (f'<a class="pl" href="../index.html">{kuvake("house")}<span data-t="home">Etusivu</span></a>'
             f'<a class="pl" href="../index.html#nakyma=vertailu">{kuvake("balance-scale")}<span data-t="compare">Vertailu</span></a>'
-            f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittajat kaikissa kunnissa</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittajat</span></a>'
             f'<a class="pl" href="../index.html#nakyma=opas">{kuvake("open-book")}<span data-t="navGuide">Sivuston ohje</span></a>'
             '<p class="sideh" data-t="navKunnat">Kunnat</p>')
     loppu, nyt_ohi = '', False
@@ -576,7 +576,7 @@ def navipuu_etusivu():
     """Etusivun sivuvalikko: sama rakenne kuin kuntien sivuilla."""
     alku = ''.join(f'<a class="pl" href="#nakyma={n}" data-nakyma="{n}">{kuvake(ik)}<span data-t="{avain}">{nimi}</span></a>' for n, avain, nimi, ik in (
         ('esittely', 'home', 'Etusivu', 'house'), ('vertailu', 'vVertailu', 'Vertailu', 'balance-scale'),
-        ('toimittajahaku', 'vToimPitka', 'Toimittajat kaikissa kunnissa', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book')))
+        ('toimittajahaku', 'vToimPitka', 'Toimittajat', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book')))
     return alku + '<p class="sideh" data-t="navKunnat">Kunnat</p>' + ''.join(
         f'<details class="pk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())
 
@@ -584,7 +584,7 @@ def navipuu_etusivu():
 def valikkolinkit(kunta):
     """Kapean näytön valikon lisälinkit kunnan sivulla: etusivu, sen työkalut ja muut kunnat."""
     osat = [('../index.html', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', '<span data-t="compare">Vertailu</span>'),
-            ('../index.html#nakyma=toimittajahaku', '<span data-t="navSup">Toimittajat kaikissa kunnissa</span>')]
+            ('../index.html#nakyma=toimittajahaku', '<span data-t="navSup">Toimittajat</span>')]
     osat += [(f'../{k["polku"]}index.html', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
     return '\n      '.join(f'<li class="vainvalikko"><a href="{osoite}">{teksti}</a></li>' for osoite, teksti in osat)
 
@@ -705,15 +705,19 @@ def vertailuluvut(d, toimittajat, vuodet, kunta):
                           ryhmat={str(int(g)): round(float(e)) for g, e in o.groupby('ryhma').summa.sum().items()}))
     yt = d[d.ytunnus.notna()]
     d = d[d.vuosi.isin(vuodet)]
-    sijat = d.groupby('avain').summa.sum().rank(ascending=False, method='min').astype(int)      # sijoitus kunnan kaikkien toimittajien joukossa
     tilinimet = d[d.tilinimi.notna()].sort_values('vuosi', kind='stable').groupby('tili').tilinimi.last()      # tilin uusin nimi
     tilil = d.tili.map(lambda t: f'{t} {tilinimet.get(t, "")}'.strip())
+    vuosittain = lambda sarja: [round(float(e)) for e in sarja.reindex(vuodet, fill_value=0)]
     toim = {}
     for avain, g in d[d.ytunnus.notna()].groupby('avain'):
-        tilit = g.summa.groupby(tilil[g.index]).sum().sort_values(ascending=False)
-        toim[avain] = dict(e=[round(float(e)) for e in g.groupby('vuosi').summa.sum().reindex(vuodet, fill_value=0)], n=int(len(g)), sija=int(sijat[avain]),
-                           tilit=[[nimi, round(float(e))] for nimi, e in tilit.head(3).items() if round(float(e)) > 0])
-    return dict(avain=kunta, vuodet=rivit, toimittajat=toim, toimittajia=int(d.avain.nunique()), nimet=toimittajat.nimi.to_dict(), kotikunnat=toimittajat.kunta.to_dict(),
+        # enintään kahdeksan suurinta tiliä vuosittain: etusivu laskee niistä suurimmat valituilta vuosilta
+        tilit = g.groupby([tilil[g.index], 'vuosi']).summa.sum().unstack(fill_value=0)
+        tilit = tilit.loc[tilit.abs().sum(axis=1).sort_values(ascending=False).index[:8]]
+        toim[avain] = dict(e=vuosittain(g.groupby('vuosi').summa.sum()), n=[int(v) for v in g.groupby('vuosi').size().reindex(vuodet, fill_value=0)],
+                           tilit=[[nimi, vuosittain(rivi)] for nimi, rivi in tilit.iterrows() if any(round(float(v)) for v in rivi)])
+    # Y-tunnuksettomien toimittajien vuosisummat nimettöminä: niitä tarvitaan sijoituksen ja toimittajamäärän laskentaan
+    muut = [vuosittain(g.droplevel(0)) for _, g in d[d.ytunnus.isna()].groupby(['avain', 'vuosi']).summa.sum().groupby(level=0)]
+    return dict(avain=kunta, vuodet=rivit, toimittajat=toim, muut=muut, toimittajia=int(d.avain.nunique()), nimet=toimittajat.nimi.to_dict(), kotikunnat=toimittajat.kunta.to_dict(),
                 toimialat=toimittajat.toimiala.to_dict(), muodot=toimittajat.yhtiomuoto.to_dict())
 
 
@@ -721,7 +725,7 @@ def kokoa_vertailu(luvut, vuodet):
     """Etusivu (esittely, vertailu ja ohje): kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
     vaki = vakiluvut(vuodet)
     kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet'],
-                   toimittajia=l['toimittajia'], vaki=vaki[l['avain']]) for l in luvut]
+                   toimittajia=l['toimittajia'], muut=l['muut'], vaki=vaki[l['avain']]) for l in luvut]
     kaikki = {}
     for i, l in enumerate(luvut):
         for yt, tiedot in l['toimittajat'].items():
@@ -731,7 +735,7 @@ def kokoa_vertailu(luvut, vuodet):
     ensimmainen = lambda kentta, yt: next(l[kentta][yt] for l in luvut if yt in l[kentta])
     toimittajat = [[yt, next(l['nimet'][yt] for l in reversed(luvut) if yt in l['nimet']), ensimmainen('kotikunnat', yt),
                     [o and o['e'] for o in osat], nro('toimialat', ensimmainen('toimialat', yt)), nro('muodot', ensimmainen('muodot', yt)),
-                    [o and [o['n'], o['sija'], [[nro('tilit', nimi), e] for nimi, e in o['tilit']]] for o in osat]]
+                    [o and [o['n'], [[nro('tilit', nimi), e] for nimi, e in o['tilit']]] for o in osat]]
                    for yt, osat in kaikki.items() if any(o is not None and any(o['e']) for o in osat)]
     tanaan = date.today()
     data = dict(years=vuodet, kunnat=kunnat, toimittajat=toimittajat, **{nimi: list(arvot) for nimi, arvot in indeksit.items()}, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
