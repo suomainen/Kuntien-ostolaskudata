@@ -103,7 +103,7 @@ Liedon vuoden 2021 tiedoston lopussa on yhteensä-rivi, joka jätetään pois. L
 
 ### Toimittajatietojen rikastus
 
-Toimittajien kunta, maakunta, päätoimiala ja yhtiömuoto haettiin Y-tunnuksella [PRH:n avoimesta YTJ-rajapinnasta](https://avoindata.prh.fi/). Kartan kunta- ja maakuntarajat ovat Tilastokeskuksen avoimesta aineistosta (kunnat ja maakunnat 2025, 1:4 500 000, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)). Kuntakoodit muutettiin kuntien ja maakuntien nimiksi [Tilastokeskuksen luokitusten](https://www.stat.fi/fi/luokitukset) avulla (kunnat ja maakunnat 2025).
+Toimittajien kunta, maakunta, päätoimiala ja yhtiömuoto haettiin Y-tunnuksella [PRH:n avoimesta YTJ-rajapinnasta](https://avoindata.prh.fi/). Kuntien väkiluvut (31.12. vuosittain, euroa asukasta kohden -lukuja varten) ovat [Tilastokeskuksen StatFin-tietokannasta](https://pxdata.stat.fi/PxWeb/pxweb/fi/StatFin/StatFin__vaerak/) (CC BY 4.0). Kartan kunta- ja maakuntarajat ovat Tilastokeskuksen avoimesta aineistosta (kunnat ja maakunnat 2025, 1:4 500 000, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)). Kuntakoodit muutettiin kuntien ja maakuntien nimiksi [Tilastokeskuksen luokitusten](https://www.stat.fi/fi/luokitukset) avulla (kunnat ja maakunnat 2025).
 
 ## Rajoitukset ja huomiot
 

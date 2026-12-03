@@ -87,10 +87,16 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     tarkista(await s.evaluate(() => document.activeElement.dataset.sort === 'name' && document.querySelector('#yhteiset th[aria-sort]').getAttribute('aria-sort') === 'ascending'), 'lajittelu säilyttää kohdistuksen ja kertoo suunnan');
     await s.click('#yhteiset [data-avaa]'); await s.waitForTimeout(400);
     const tm = await s.evaluate(() => { const r = TOIM.get(S.yt); return { nakyma: S.view, hash: location.hash, nimi: document.getElementById('tNimi').textContent === r[1], viivat: document.querySelectorAll('#tKaavio path').length,
-      selite: document.querySelectorAll('#tSelite li').length, rivit: document.querySelectorAll('#tSisalto tbody tr').length, fokus: document.activeElement.tagName,
+      selite: document.querySelectorAll('#tSelite li').length, rivit: document.querySelector('#tSisalto table').querySelectorAll('tbody tr').length, taulukot: document.querySelectorAll('#tSisalto table').length, ytj: !!document.querySelector('#tTiedot a[href^="https://tietopalvelu.ytj.fi/yritys/"]'), fokus: document.activeElement.tagName,
       summa: Math.abs(TSUMMA.get(S.yt) - r[3].reduce((a, o) => a + (o ? o.reduce((x, y) => x + y, 0) : 0), 0)) < 1, linkit: [...document.querySelectorAll('#tSisalto .napit a')].map(a => a.getAttribute('href')).join() }; });
     tarkista(tm.nakyma === 'toimittajahaku' && /nakyma=toimittajahaku&yt=\d{7}-\d/.test(tm.hash) && tm.nimi && tm.fokus === 'H1', 'yhteisen toimittajan nimi avaa toimittajanäkymän ja tallentuu osoitteeseen', JSON.stringify(tm));
-    tarkista(tm.viivat === 4 && tm.selite === 4 && tm.rivit === 8 && tm.summa, 'toimittajan kaaviossa on neljä viivaa (yhteensä ja kunnat) ja taulukossa vuodet, yhteensä ja osuus', JSON.stringify(tm));
+    tarkista(tm.viivat === 4 && tm.selite === 4 && tm.rivit === 7 && tm.summa, 'toimittajan kaaviossa on neljä viivaa (yhteensä ja kunnat) ja taulukossa vuodet ja yhteensä', JSON.stringify(tm));
+    tarkista(tm.taulukot === 3 && tm.ytj, 'toimittajalla on kuntakohtaiset tunnusluvut, suurimmat tilit ja YTJ-linkki', JSON.stringify(tm));
+    await s.click('#tSisalto [data-tm="a"]'); await s.waitForTimeout(300);
+    const as = await s.evaluate(() => { const r = TOIM.get(S.yt), j = r[3].findIndex(o => o && o.some(v => v > 0)), i = r[3][j].findIndex(v => v > 0), odotus = (r[3][j][i] / K[j].vaki[i]).toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return { hash: location.hash, osuu: [...document.querySelectorAll('#tKaavio title')].some(t => t.textContent.includes(K[j].koti + ' ' + Y[i] + ': ' + odotus)), fokus: document.activeElement.dataset.tm, odotus }; });
+    tarkista(as.hash.includes('mittari=asukas') && as.osuu && as.fokus === 'a', 'kaavion mittari euroa asukasta kohden laskee oikein ja tallentuu osoitteeseen', JSON.stringify(as));
+    await axe(s, 'toimittaja, euroa asukasta kohden'); await s.click('#tSisalto [data-tm="e"]');
     tarkista(/^((paimio|lieto|kaarina)\/index\.html#nakyma=toimittaja&toimittaja=\d{7}-\d,?)+$/.test(tm.linkit), 'toimittajan linkit vievät kuntien toimittajasivuille', tm.linkit);
     await axe(s, 'toimittaja valittuna');
     await s.fill('#tq', 'kuntaliitto'); await s.waitForTimeout(400);

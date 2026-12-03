@@ -2,6 +2,14 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.4.0
+
+- Toimittaja-näkymässä (etusivu) lisää tietoa: kunnittain toimittajan sijoitus kunnan toimittajien joukossa, laskurivien määrä, keskimääräinen rivi, osuus kunnan ostoista ja ostot asukasta kohden vuodessa.
+- Mitä toimittajalta on ostettu: kolme suurinta tiliä kunnittain.
+- Toimittajan toimiala ja yhtiömuoto sekä linkki YTJ:hin.
+- Kaavion voi vaihtaa näyttämään euroa asukasta kohden. Vertailun kuntakorteissa on ostot asukasta kohden.
+- Väkiluvut (31.12.) haetaan Tilastokeskuksen rajapinnasta ja tallennetaan tiedostoon `tyokalut/vakiluvut.json`.
+
 ## 3.3.0
 
 - Etusivulla uusi näkymä Toimittaja: hae toimittaja nimellä tai Y-tunnuksella ja näe sen ostot kaikissa kunnissa koko aineiston ajalta. Kaaviossa on neljä viivaa (yhteensä ja kunnat erikseen), taulukossa vuodet kunnittain, summat ja osuus kunnan ostoista, ja linkit toimittajan laskuihin kunkin kunnan sivulla.

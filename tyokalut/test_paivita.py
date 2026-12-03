@@ -226,6 +226,19 @@ def test_vertailun_luvut_vastaavat_kuntien_sivuja():
     assert all(any(o is not None and any(o) for o in r[3]) and len(r[3]) == len(v['kunnat']) for r in v['toimittajat'])
     assert len({r[0] for r in v['toimittajat']}) == len(v['toimittajat']), 'Y-tunnus vain kerran'
     assert sum(sum(o is not None for o in r[3]) >= 2 for r in v['toimittajat']) > 1000, 'yhteisiä toimittajia'
+    # toimittajan lisätiedot: rivimäärä, sijoitus ja suurimmat tilit kunnittain
+    for r in v['toimittajat']:
+        assert 0 <= r[4] < len(v['toimialat']) and 0 <= r[5] < len(v['muodot'])
+        for j, (eurot, lisa) in enumerate(zip(r[3], r[6])):
+            assert (eurot is None) == (lisa is None)
+            if lisa:
+                n, sija, tilit = lisa
+                assert n >= 1 and 1 <= sija <= v['kunnat'][j]['toimittajia'] and len(tilit) <= 3
+                assert all(0 <= t < len(v['tilit']) and e > 0 for t, e in tilit) and len({t for t, _ in tilit}) == len(tilit)
+    for k in v['kunnat']:
+        assert len(k['vaki']) == len(v['years']) and all(5000 < n < 100000 for n in k['vaki'])
+        ykkonen = [r for r in v['toimittajat'] if r[6][v['kunnat'].index(k)] and r[6][v['kunnat'].index(k)][1] == 1]
+        assert len(ykkonen) <= 1
 
 
 def test_sivun_data_on_ehja():

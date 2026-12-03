@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.3.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.4.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -45,6 +45,7 @@ PRH_API = 'https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId={}'
 LUOKITUS = '20250101'                   # Tilastokeskuksen kuntaluokituksen vuosi; päivitä kuntaliitosten jälkeen
 LUOKITUS_API = ('https://data.stat.fi/api/classifications/v2/correspondenceTables/'
                 'kunta_1_{v}%23maakunta_1_{v}/maps?content=data&meta=max&lang=fi&format=json')
+VAKILUKU_API = 'https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin/vaerak/11ra.px'     # Tilastokeskus: väestö 31.12. alueittain
 PALVELULUOKAT_API = ('https://koodistot.suomi.fi/codelist-api/api/v1/coderegistries/sbr-fi-code-lists/'
                      'codeschemes/PA-2024-2/codes/?format=json&pageSize=500')
 UA = {'User-Agent': 'kuntien-ostolaskudata-paivitys'}
@@ -606,6 +607,38 @@ def tiliryhma(tili):
     return {'43': 0, '44': 0, '45': 1, '46': 1, '48': 2, '49': 3, '47': 5}.get(a, 4)
 
 
+def vakiluvut(vuodet):
+    """Kuntien väkiluvut 31.12. vuosittain Tilastokeskuksen rajapinnasta: {kunta: {vuosi: väkiluku}}.
+    Tulos tallennetaan tiedostoon vakiluvut.json, jota käytetään, jos rajapinta ei vastaa tai vuosi puuttuu sieltä."""
+    polku = HERE / 'vakiluvut.json'
+    muisti = lue_json(polku, {})
+    try:
+        kuvaus = json.loads(hae(VAKILUKU_API))
+        muuttuja = {v['text']: v for v in kuvaus['variables']}
+        alue, vuosi, tieto = muuttuja['Alue'], muuttuja['Vuosi'], muuttuja['Tiedot']
+        koodit = {koodi: next(a for a, k in KUNNAT.items() if k['koti'] == nimi)
+                  for koodi, nimi in zip(alue['values'], alue['valueTexts']) if nimi in {k['koti'] for k in KUNNAT.values()}}
+        vaesto = next(k for k, n in zip(tieto['values'], tieto['valueTexts']) if n.startswith('Väestö 31.12'))
+        kysely = dict(query=[dict(code=alue['code'], selection=dict(filter='item', values=list(koodit))),
+                             dict(code=tieto['code'], selection=dict(filter='item', values=[vaesto])),
+                             dict(code=vuosi['code'], selection=dict(filter='item', values=[str(v) for v in vuodet if str(v) in vuosi['values']]))],
+                      response=dict(format='json'))
+        pyynto = urllib.request.Request(VAKILUKU_API, data=json.dumps(kysely).encode(), headers={**UA, 'Content-Type': 'application/json'})
+        with urllib.request.urlopen(pyynto, timeout=60) as r:
+            for rivi in json.load(r)['data']:
+                muisti.setdefault(koodit[rivi['key'][0]], {})[rivi['key'][1]] = int(rivi['values'][0])
+        kirjoita_json(polku, muisti, indent=1, sort_keys=True)
+    except Exception as e:                                   # verkko poikki tai rajapinta muuttunut: käytetään tallennettuja
+        print(f'Väkilukujen haku ei onnistunut ({e}); käytetään tiedostoa vakiluvut.json')
+    tulos = {}
+    for kunta in KUNNAT:
+        omat = {int(v): n for v, n in muisti.get(kunta, {}).items()}
+        if not omat:
+            sys.exit(f'Väkiluvut puuttuvat kunnalta {kunta} (vakiluvut.json)')
+        tulos[kunta] = [omat.get(v) or omat[max(omat)] for v in vuodet]      # puuttuvalle vuodelle uusin tiedossa oleva
+    return tulos
+
+
 def vertailuluvut(d, toimittajat, vuodet, kunta):
     """Kunnan yhteenlasketut luvut vertailusivulle: vuodet, tiliryhmät ja Y-tunnukselliset toimittajat vuosittain."""
     koti = KUNNAT[kunta]['koti']
@@ -617,23 +650,37 @@ def vertailuluvut(d, toimittajat, vuodet, kunta):
                           oma=round(float(o[o.kotikunta == koti].summa.sum())), vs=round(float(o[o.maakunta == 'Varsinais-Suomi'].summa.sum())),
                           ryhmat={str(int(g)): round(float(e)) for g, e in o.groupby('ryhma').summa.sum().items()}))
     yt = d[d.ytunnus.notna()]
-    toim = {avain: [round(float(e)) for e in sarja.reindex(vuodet, fill_value=0)]
-            for avain, sarja in ((a, g.groupby('vuosi').summa.sum()) for a, g in yt.groupby('avain'))}
-    return dict(avain=kunta, vuodet=rivit, toimittajat=toim, nimet=toimittajat.nimi.to_dict(), kotikunnat=toimittajat.kunta.to_dict())
+    d = d[d.vuosi.isin(vuodet)]
+    sijat = d.groupby('avain').summa.sum().rank(ascending=False, method='min').astype(int)      # sijoitus kunnan kaikkien toimittajien joukossa
+    tilinimet = d[d.tilinimi.notna()].sort_values('vuosi', kind='stable').groupby('tili').tilinimi.last()      # tilin uusin nimi
+    tilil = d.tili.map(lambda t: f'{t} {tilinimet.get(t, "")}'.strip())
+    toim = {}
+    for avain, g in d[d.ytunnus.notna()].groupby('avain'):
+        tilit = g.summa.groupby(tilil[g.index]).sum().sort_values(ascending=False)
+        toim[avain] = dict(e=[round(float(e)) for e in g.groupby('vuosi').summa.sum().reindex(vuodet, fill_value=0)], n=int(len(g)), sija=int(sijat[avain]),
+                           tilit=[[nimi, round(float(e))] for nimi, e in tilit.head(3).items() if round(float(e)) > 0])
+    return dict(avain=kunta, vuodet=rivit, toimittajat=toim, toimittajia=int(d.avain.nunique()), nimet=toimittajat.nimi.to_dict(), kotikunnat=toimittajat.kunta.to_dict(),
+                toimialat=toimittajat.toimiala.to_dict(), muodot=toimittajat.yhtiomuoto.to_dict())
 
 
 def kokoa_vertailu(luvut, vuodet):
     """Etusivu (esittely, vertailu ja ohje): kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
-    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet']) for l in luvut]
+    vaki = vakiluvut(vuodet)
+    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet'],
+                   toimittajia=l['toimittajia'], vaki=vaki[l['avain']]) for l in luvut]
     kaikki = {}
     for i, l in enumerate(luvut):
-        for yt, eurot in l['toimittajat'].items():
-            kaikki.setdefault(yt, [None] * len(luvut))[i] = eurot
-    toimittajat = [[yt, next(l['nimet'][yt] for l in reversed(luvut) if yt in l['nimet']),
-                 next(l['kotikunnat'][yt] for l in luvut if yt in l['kotikunnat']), osat]
-                for yt, osat in kaikki.items() if any(o is not None and any(o) for o in osat)]
+        for yt, tiedot in l['toimittajat'].items():
+            kaikki.setdefault(yt, [None] * len(luvut))[i] = tiedot
+    indeksit = {'tilit': {}, 'toimialat': {}, 'muodot': {}}
+    nro = lambda lista, arvo: indeksit[lista].setdefault(arvo, len(indeksit[lista]))
+    ensimmainen = lambda kentta, yt: next(l[kentta][yt] for l in luvut if yt in l[kentta])
+    toimittajat = [[yt, next(l['nimet'][yt] for l in reversed(luvut) if yt in l['nimet']), ensimmainen('kotikunnat', yt),
+                    [o and o['e'] for o in osat], nro('toimialat', ensimmainen('toimialat', yt)), nro('muodot', ensimmainen('muodot', yt)),
+                    [o and [o['n'], o['sija'], [[nro('tilit', nimi), e] for nimi, e in o['tilit']]] for o in osat]]
+                   for yt, osat in kaikki.items() if any(o is not None and any(o['e']) for o in osat)]
     tanaan = date.today()
-    data = dict(years=vuodet, kunnat=kunnat, toimittajat=toimittajat, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
+    data = dict(years=vuodet, kunnat=kunnat, toimittajat=toimittajat, **{nimi: list(arvot) for nimi, arvot in indeksit.items()}, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
     sivu = (HERE / 'juuri_template.html').read_text(encoding='utf-8')
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),

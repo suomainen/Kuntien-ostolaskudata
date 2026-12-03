@@ -35,6 +35,7 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
     ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
+    ├── vakiluvut.json        kuntien väkiluvut 31.12. vuosittain (Tilastokeskus; skripti päivittää)
     ├── palveluluokat.json    palveluluokkien nimet (Valtiokonttorin koodisto)
     ├── tunnistamattomat.csv  Paimion toimittajat, joiden kunta tai tyyppi jäi tunnistamatta (skripti kirjoittaa;
     │                         muiden kuntien tunnistamattomat_<kunta>.csv jäävät vain omalle koneelle)
