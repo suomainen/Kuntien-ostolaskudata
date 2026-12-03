@@ -9,7 +9,7 @@ Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivut toimi
 - Paimio: https://suomainen.github.io/Kuntien-ostolaskudata/paimio/
 - Lieto: https://suomainen.github.io/Kuntien-ostolaskudata/lieto/
 - Kaarina: https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/
-- Etusivu: https://suomainen.github.io/Kuntien-ostolaskudata/ (esittely, ohje ja vertailu: kunnat rinnakkain vuosittain ja toimittajat, joilta ostaa useampi kunta; vertailun osoite `#nakyma=vertailu`)
+- Etusivu: https://suomainen.github.io/Kuntien-ostolaskudata/ (esittely, ohje ja vertailu: kunnat rinnakkain vuosittain ja toimittajat, joilta ostaa useampi kunta; vertailun osoite `#nakyma=vertailu`; yhden toimittajan ostot kaikissa kunnissa `#nakyma=toimittajahaku&yt=<Y-tunnus>`)
 
 ## Mitä kunnan sivulla on
 

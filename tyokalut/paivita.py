@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.2.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.3.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -567,16 +567,6 @@ def kokoa_sivu(data, lahteet, vuodet, kunta='paimio'):
     return kohde, len(sivu.encode()) / 1e6
 
 
-def logo(kunta):
-    """Kunnan logo tai vaakuna data-osoitteena, jos kansiossa tyokalut/logot on tiedosto <kunta>.svg, .png, .jpg tai .webp. Muuten None."""
-    tyypit = {'.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp'}
-    for paate, tyyppi in tyypit.items():
-        f = HERE / 'logot' / (kunta + paate)
-        if f.exists():
-            return f'data:{tyyppi};base64,' + base64.b64encode(f.read_bytes()).decode()
-    return None
-
-
 def kirjoita_vertailuohjaus():
     """Vanha osoite /vertailu/ ohjaa etusivun vertailunäkymään."""
     kohde = ROOT / 'vertailu' / 'index.html'
@@ -634,16 +624,16 @@ def vertailuluvut(d, toimittajat, vuodet, kunta):
 
 def kokoa_vertailu(luvut, vuodet):
     """Etusivu (esittely, vertailu ja ohje): kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
-    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], logo=logo(l['avain']), vuodet=l['vuodet']) for l in luvut]
+    kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet']) for l in luvut]
     kaikki = {}
     for i, l in enumerate(luvut):
         for yt, eurot in l['toimittajat'].items():
             kaikki.setdefault(yt, [None] * len(luvut))[i] = eurot
-    yhteiset = [[yt, next(l['nimet'][yt] for l in reversed(luvut) if yt in l['nimet']),
+    toimittajat = [[yt, next(l['nimet'][yt] for l in reversed(luvut) if yt in l['nimet']),
                  next(l['kotikunnat'][yt] for l in luvut if yt in l['kotikunnat']), osat]
-                for yt, osat in kaikki.items() if sum(o is not None and any(o) for o in osat) >= 2]
+                for yt, osat in kaikki.items() if any(o is not None and any(o) for o in osat)]
     tanaan = date.today()
-    data = dict(years=vuodet, kunnat=kunnat, yhteiset=yhteiset, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
+    data = dict(years=vuodet, kunnat=kunnat, toimittajat=toimittajat, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
     sivu = (HERE / 'juuri_template.html').read_text(encoding='utf-8')
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
@@ -654,7 +644,7 @@ def kokoa_vertailu(luvut, vuodet):
     kohde = ROOT / 'index.html'
     kohde.write_text(sivu, encoding='utf-8', newline='\n')
     kirjoita_vertailuohjaus()
-    return kohde, len(sivu.encode()) / 1e6, len(yhteiset)
+    return kohde, len(sivu.encode()) / 1e6, sum(sum(o is not None and any(o) for o in r[3]) >= 2 for r in toimittajat)
 
 
 def kokoa_kunta(kunta, koodi_nimi, kunta_maakunta, pl_nimet):

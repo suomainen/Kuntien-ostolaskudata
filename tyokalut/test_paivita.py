@@ -223,8 +223,9 @@ def test_vertailun_luvut_vastaavat_kuntien_sivuja():
             assert k['vuodet'][j]['n'] == len(rivit)
             assert k['vuodet'][j]['sup'] == len({r[2] for r in rivit})
             assert sum(k['vuodet'][j]['ryhmat'].values()) == pytest.approx(k['vuodet'][j]['eur'], abs=3)
-    assert all(sum(o is not None for o in r[3]) >= 2 and len(r[3]) == len(v['kunnat']) for r in v['yhteiset'])
-    assert len({r[0] for r in v['yhteiset']}) == len(v['yhteiset']), 'Y-tunnus vain kerran'
+    assert all(any(o is not None and any(o) for o in r[3]) and len(r[3]) == len(v['kunnat']) for r in v['toimittajat'])
+    assert len({r[0] for r in v['toimittajat']}) == len(v['toimittajat']), 'Y-tunnus vain kerran'
+    assert sum(sum(o is not None for o in r[3]) >= 2 for r in v['toimittajat']) > 1000, 'yhteisiä toimittajia'
 
 
 def test_sivun_data_on_ehja():
@@ -245,11 +246,3 @@ def test_etusivu_ohjaa_vanhat_linkit():
     teksti = sivu.read_text(encoding='utf-8')
     assert "location.replace('paimio/index.html'+h)" in teksti, 'vanhat Paimion linkit'
     assert "location.replace('../index.html#'+p)" in (p.ROOT / 'vertailu' / 'index.html').read_text(encoding='utf-8'), 'vanha vertailun osoite'
-
-
-def test_logo_luetaan_vain_jos_tiedosto_on(tmp_path, monkeypatch):
-    monkeypatch.setattr(p, 'HERE', tmp_path)
-    assert p.logo('paimio') is None
-    (tmp_path / 'logot').mkdir()
-    (tmp_path / 'logot' / 'paimio.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding='utf-8')
-    assert p.logo('paimio').startswith('data:image/svg+xml;base64,') and p.logo('lieto') is None

@@ -32,7 +32,6 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
     ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
     ├── juuri_template.html   etusivun pohja (esittely, vertailu, ohje)
-    ├── logot/                kuntien logot tai vaakunat etusivun kortteihin (valinnainen)
     ├── kunnat.json           kuntien asetukset: kansio, lähdesivu, nimien taivutus, otsikoiden nimet ja aineiston kuvaus
     ├── lahteet.json          vuosien lähdetiedostojen osoitteet kunnittain
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
@@ -87,10 +86,6 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 ```json
 "2026": "https://www.paimio.fi/uploads/2027/06/xxxxxxxx-ostolaskut_vuodelta_2026.xlsx"
 ```
-
-## Kuntien logot
-
-Etusivun kuntakortti näyttää kunnan logon tai vaakunan, jos kansiossa `tyokalut/logot` on tiedosto kunnan avaimella: `paimio.svg`, `lieto.png` ja niin edelleen (svg, png, jpg tai webp). Kuva upotetaan sivuun. Jos tiedostoa ei ole, kortissa on kunnan alkukirjain. Nykyiset logot on haettu kuntien verkkosivujen ylätunnisteista (paimio.fi, lieto.fi, kaarina.fi). Logot ovat kuntien omaisuutta eivätkä kuulu repon MIT-lisenssiin. Kunnan logon ja vaakunan käyttöön tarvitaan yleensä kunnan lupa.
 
 ## Uuden kunnan lisääminen
 

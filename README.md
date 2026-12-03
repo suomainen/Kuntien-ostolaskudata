@@ -1,10 +1,10 @@
 # Kuntien ostolaskudata: Paimio, Lieto ja Kaarina
 
-Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta ostolaskudatasta vuosilta 2020–2025. Jokaisella kunnalla on oma sivunsa, jolla voi tarkastella ostoja vuosittain, toimittajittain, tileittäin ja toimittajan sijainnin tai toimialan mukaan. Etusivulla on esittely, ohje ja vertailu, joka näyttää kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta.
+Selattavat verkkosivut Paimion, Liedon ja Kaarinan kaupunkien julkaisemasta ostolaskudatasta vuosilta 2020–2025. Jokaisella kunnalla on oma sivunsa, jolla voi tarkastella ostoja vuosittain, toimittajittain, tileittäin ja toimittajan sijainnin tai toimialan mukaan. Etusivulla on esittely, ohje, vertailu, joka näyttää kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta, sekä toimittajahaku, joka näyttää yhden toimittajan ostot kaikissa kunnissa.
 
 | Sivu | Osoite |
 |---|---|
-| Etusivu: esittely, vertailu ja ohje | https://suomainen.github.io/Kuntien-ostolaskudata/ |
+| Etusivu: esittely, vertailu, toimittaja ja ohje | https://suomainen.github.io/Kuntien-ostolaskudata/ |
 | Paimio | https://suomainen.github.io/Kuntien-ostolaskudata/paimio/ |
 | Lieto | https://suomainen.github.io/Kuntien-ostolaskudata/lieto/ |
 | Kaarina | https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/ |
@@ -216,4 +216,4 @@ Sivu on tehty yhdessä Clauden kanssa, Anthropicin tekoälyavustajalla, jota kä
 
 Sivun koodi on julkaistu MIT-lisenssillä (katso `LICENSE`).
 
-Lisenssi ei koske aineistoja eikä kuntien logoja (`tyokalut/logot`), jotka ovat kuntien omaisuutta. Ostolaskudata on Paimion, Liedon (CC BY 4.0) ja Kaarinan kaupunkien julkaisemaa avointa dataa, toimittajatiedot ovat PRH:n avointa dataa ja kuntarajat Tilastokeskuksen avointa dataa (CC BY 4.0). Niihin sovelletaan kunkin julkaisijan käyttöehtoja. Otsikkokuva on tehty tämän repon koodilla (`tyokalut/tee_kuva.py`) ja kuuluu MIT-lisenssin piiriin.
+Lisenssi ei koske aineistoja. Ostolaskudata on Paimion, Liedon (CC BY 4.0) ja Kaarinan kaupunkien julkaisemaa avointa dataa, toimittajatiedot ovat PRH:n avointa dataa ja kuntarajat Tilastokeskuksen avointa dataa (CC BY 4.0). Niihin sovelletaan kunkin julkaisijan käyttöehtoja. Otsikkokuva on tehty tämän repon koodilla (`tyokalut/tee_kuva.py`) ja kuuluu MIT-lisenssin piiriin.

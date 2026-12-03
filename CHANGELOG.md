@@ -2,6 +2,12 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.3.0
+
+- Etusivulla uusi näkymä Toimittaja: hae toimittaja nimellä tai Y-tunnuksella ja näe sen ostot kaikissa kunnissa koko aineiston ajalta. Kaaviossa on neljä viivaa (yhteensä ja kunnat erikseen), taulukossa vuodet kunnittain, summat ja osuus kunnan ostoista, ja linkit toimittajan laskuihin kunkin kunnan sivulla.
+- Vertailun Yhteiset toimittajat -taulukossa toimittajan nimi avaa tämän näkymän.
+- Kuntien logot poistettu etusivulta ja reposta. Kuntakortissa on kunnan nimi tekstinä.
+
 ## 3.2.1
 
 - Etusivun kuntakorteissa ovat kuntien logot. Logot on haettu kuntien verkkosivuilta (paimio.fi, lieto.fi, kaarina.fi), ja ne ovat kuntien omaisuutta.

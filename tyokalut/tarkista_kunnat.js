@@ -59,11 +59,11 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
   for (const leveys of [1280, 375, 320]) {
     console.log(`\nEtusivu ${leveys} px`);
     const s = await uusi(leveys);
-    for (const kieli of ['fi', 'sv', 'en']) for (const nakyma of ['esittely', 'vertailu', 'opas']) {
+    for (const kieli of ['fi', 'sv', 'en']) for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) {
       await avaa(s, '', `#nakyma=${nakyma}&kieli=${kieli}`); await axe(s, `${nakyma}, ${kieli}`); const yli = await ylivuoto(s); tarkista(yli <= 0, `ei sivuttaisvieritystä: ${nakyma}, ${kieli}`, String(yli));
     }
     await s.click('#kielet [data-kieli="fi"]');
-    for (const nakyma of ['esittely', 'vertailu', 'opas']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
+    for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
     await avaa(s, '', '');
     const e = await s.evaluate(() => ({ nakyma: S.view, h1: [...document.querySelectorAll('h1')].filter(h => h.offsetParent).length, kortit: document.querySelectorAll('.kuntakortti').length,
       linkit: [...document.querySelectorAll('.kuntakortti a')].map(a => a.getAttribute('href')).join(), hash: location.hash, nykyinen: document.querySelector('#nakymat [aria-current]').dataset.nakyma }));
@@ -85,6 +85,19 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     await s.fill('#q', 'zzzzzz'); await s.waitForTimeout(400); tarkista(await s.evaluate(() => document.querySelectorAll('#yhteiset thead').length === 0), 'haku ilman osumia näyttää tyhjän tilan');
     await s.fill('#q', ''); await s.waitForTimeout(400); await s.click('#yhteiset [data-sort="name"]'); await s.waitForTimeout(200);
     tarkista(await s.evaluate(() => document.activeElement.dataset.sort === 'name' && document.querySelector('#yhteiset th[aria-sort]').getAttribute('aria-sort') === 'ascending'), 'lajittelu säilyttää kohdistuksen ja kertoo suunnan');
+    await s.click('#yhteiset [data-avaa]'); await s.waitForTimeout(400);
+    const tm = await s.evaluate(() => { const r = TOIM.get(S.yt); return { nakyma: S.view, hash: location.hash, nimi: document.getElementById('tNimi').textContent === r[1], viivat: document.querySelectorAll('#tKaavio path').length,
+      selite: document.querySelectorAll('#tSelite li').length, rivit: document.querySelectorAll('#tSisalto tbody tr').length, fokus: document.activeElement.tagName,
+      summa: Math.abs(TSUMMA.get(S.yt) - r[3].reduce((a, o) => a + (o ? o.reduce((x, y) => x + y, 0) : 0), 0)) < 1, linkit: [...document.querySelectorAll('#tSisalto .napit a')].map(a => a.getAttribute('href')).join() }; });
+    tarkista(tm.nakyma === 'toimittajahaku' && /nakyma=toimittajahaku&yt=\d{7}-\d/.test(tm.hash) && tm.nimi && tm.fokus === 'H1', 'yhteisen toimittajan nimi avaa toimittajanäkymän ja tallentuu osoitteeseen', JSON.stringify(tm));
+    tarkista(tm.viivat === 4 && tm.selite === 4 && tm.rivit === 8 && tm.summa, 'toimittajan kaaviossa on neljä viivaa (yhteensä ja kunnat) ja taulukossa vuodet, yhteensä ja osuus', JSON.stringify(tm));
+    tarkista(/^((paimio|lieto|kaarina)\/index\.html#nakyma=toimittaja&toimittaja=\d{7}-\d,?)+$/.test(tm.linkit), 'toimittajan linkit vievät kuntien toimittajasivuille', tm.linkit);
+    await axe(s, 'toimittaja valittuna');
+    await s.fill('#tq', 'kuntaliitto'); await s.waitForTimeout(400);
+    const haku = await s.evaluate(() => ({ n: document.querySelectorAll('#tOsumat button').length, kaikki: [...document.querySelectorAll('#tOsumat button')].every(b => /kuntaliitto/i.test(b.textContent)), hash: location.hash }));
+    tarkista(haku.n > 0 && haku.kaikki && haku.hash.includes('haku=kuntaliitto'), 'toimittajahaku rajaa listan ja tallentuu osoitteeseen', JSON.stringify(haku));
+    await s.click('#tOsumat button'); await s.waitForTimeout(300); tarkista(await s.evaluate(() => /kuntaliitto/i.test(document.getElementById('tNimi').textContent) && document.querySelector('#tOsumat [aria-current]') !== null), 'listan toimittaja avautuu ja on merkitty valituksi');
+    await s.fill('#tq', 'zzzzzz'); await s.waitForTimeout(400); tarkista(await s.evaluate(() => document.querySelectorAll('#tOsumat button').length === 0 && document.getElementById('tOsumaSub').textContent.length > 5), 'toimittajahaku ilman osumia kertoo sen');
     await avaa(s, '', '#vuosi=2023&tili=4340'); tarkista(s.url().includes('/paimio/index.html#vuosi=2023&tili=4340'), 'vanha Paimion linkki ohjautuu Paimion sivulle', s.url());
     await avaa(s, 'vertailu', '#vuosi=2022'); tarkista(/\/index\.html#nakyma=vertailu&vuosi=2022/.test(s.url()) && !s.url().includes('/vertailu/'), 'vanha vertailun osoite ohjautuu etusivun vertailuun', s.url());
     tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));
