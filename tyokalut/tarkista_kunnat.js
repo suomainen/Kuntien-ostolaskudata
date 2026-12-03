@@ -11,9 +11,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const osoite = polku => 'file://' + path.resolve(__dirname, '..', polku || '.', 'index.html').replace(/\\/g, '/');
 let virheet = 0;
 const tarkista = (ehto, kuvaus, lisa = '') => { console.log((ehto ? '  ok   ' : '  VIRHE ') + kuvaus + (ehto ? '' : ' ' + lisa)); if (!ehto) virheet++; };
-async function axe(sivu, nimi) {
+async function axe(sivu, nimi, kohde = null) {
   await sivu.addScriptTag({ content: AXE });
-  const r = await sivu.evaluate(async () => await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+  const r = await sivu.evaluate(async kohde => await axe.run(kohde || document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }), kohde);
   tarkista(r.violations.length === 0, `axe: ${nimi}`, r.violations.map(v => `${v.id} ×${v.nodes.length} (${v.nodes[0].target.join(' ')})`).join('; '));
 }
 const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -136,6 +136,28 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));
     tarkista(s.pyynnot.length === 0, 'ei ulkoisia pyyntöjä', s.pyynnot.join(' '));
     await s.close();
+  }
+
+  console.log('\nLatausluuranko');
+  {
+    // Sivu katkaistaan ennen dataa, jolloin nähdään tila, jossa selain on latauksen aikana
+    const koko = fs.readFileSync(path.resolve(__dirname, '..', 'kaarina', 'index.html'), 'utf8'), alku = koko.slice(0, koko.indexOf('const DATA = ')) + '</script></body></html>';
+    const s = await selain.newPage({ viewport: { width: 1280, height: 900 } });
+    await s.route('http://testi.invalid/**', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: alku }));
+    await s.goto('http://testi.invalid/kaarina/#nakyma=yhteenveto&kieli=sv'); await s.waitForTimeout(300);
+    const kesken = await s.evaluate(() => ({ luokka: document.documentElement.classList.contains('lataa') || document.readyState === 'complete', luuranko: getComputedStyle(document.getElementById('luuranko')).display }));
+    tarkista(kesken.luokka, 'katkaistu sivu latautuu ilman virhettä', JSON.stringify(kesken));
+    const ennen = await s.evaluate(() => { document.documentElement.classList.add('lataa'); return { luuranko: getComputedStyle(document.getElementById('luuranko')).display, ohje: getComputedStyle(document.getElementById('p-ohje')).display, hero: getComputedStyle(document.getElementById('hero')).display,
+      teksti: document.getElementById('luurankoTeksti').textContent, palat: document.querySelectorAll('#luuranko i').length }; });
+    tarkista(ennen.luuranko === 'block' && ennen.ohje === 'none' && ennen.hero === 'none' && ennen.palat === 7 && ennen.teksti.startsWith('Sidan laddas'), 'latauksen aikana näkyvät paikanvaraajat ohjeen sijaan, ja teksti on linkin kielellä', JSON.stringify(ennen));
+    tarkista(await s.evaluate(() => getComputedStyle(document.getElementById('h1piilo')).display !== 'none'), 'latauksen aikana sivulla on pääotsikko ruudunlukijalle');
+    await axe(s, 'latausluuranko', '#luuranko'); await s.close();
+    const v = await selain.newPage({ viewport: { width: 1280, height: 900 } });
+    await v.goto(osoite('kaarina/') + '#nakyma=yhteenveto'); await v.waitForTimeout(900);
+    tarkista(await v.evaluate(() => !document.documentElement.classList.contains('lataa') && getComputedStyle(document.getElementById('luuranko')).display === 'none' && !document.getElementById('p-yhteenveto').hidden), 'latauksen jälkeen paikanvaraajat katoavat ja näkymä näkyy');
+    await v.goto('about:blank'); await v.goto(osoite('kaarina/')); await v.waitForTimeout(900);
+    tarkista(await v.evaluate(() => !document.documentElement.classList.contains('lataa') && getComputedStyle(document.getElementById('p-ohje')).display !== 'none'), 'ohjeeseen avautuva sivu ei näytä paikanvaraajia');
+    await v.close();
   }
 
   console.log('\nLiike');

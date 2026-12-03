@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="Kaarinan kaupungin ostolaskut 2020–2025">
 <meta name="twitter:description" content="Kaarinan kaupungin ostolaskut 2020–2025 selattavana: toimittajat, tilit, toimialat, kartta, kehitys vuosittain ja jokaisen toimittajan historia. Epävirallinen katselusivu kaupungin avoimesta datasta.">
 <meta name="twitter:image" content="https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/og-kuva.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kaarinan ostolaskudata","url":"https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/","inLanguage":["fi","sv","en"],"applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Kaarinan kaupungin ostolaskut 2020–2025 selattavana: toimittajat, tilit, toimialat, kartta, kehitys vuosittain ja jokaisen toimittajan historia. Epävirallinen katselusivu kaupungin avoimesta datasta.","author":{"@type":"Person","name":"Oskari Summanen","url":"https://summanen.org/"},"license":"https://opensource.org/license/mit","codeRepository":"https://github.com/suomainen/Kuntien-ostolaskudata","softwareVersion":"3.6.0","isBasedOn":"https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kaarinan ostolaskudata","url":"https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/","inLanguage":["fi","sv","en"],"applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Kaarinan kaupungin ostolaskut 2020–2025 selattavana: toimittajat, tilit, toimialat, kartta, kehitys vuosittain ja jokaisen toimittajan historia. Epävirallinen katselusivu kaupungin avoimesta datasta.","author":{"@type":"Person","name":"Oskari Summanen","url":"https://summanen.org/"},"license":"https://opensource.org/license/mit","codeRepository":"https://github.com/suomainen/Kuntien-ostolaskudata","softwareVersion":"3.6.1","isBasedOn":"https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut"}</script>
 <script>
 // Ulkoasu asetetaan ennen piirtoa, ettei sivu välähdä vaaleana. Oletus on aina vaalea.
 try{ if(localStorage.getItem('paimio-ostolaskut-teema')==='tumma') document.documentElement.dataset.teema='tumma'; }catch(e){}
@@ -378,6 +378,17 @@ td.tol{white-space:normal;min-width:120px;max-width:300px;overflow-wrap:anywhere
   .kpi{padding:12px 14px}
 }
 .kuvake{width:22px;height:22px;flex:none;display:inline-block;vertical-align:-0.22em}
+.luuranko{display:none}
+html.lataa .luuranko{display:block;padding-top:14px}
+html.lataa #h1piilo{display:block!important}
+html.lataa #hero,html.lataa #p-ohje,html.lataa #rajaus,html.lataa #rajaaPalkki{display:none!important}
+.luuranko i{display:block;background:var(--tint);border-radius:12px;animation:syke 1.2s ease-in-out infinite alternate}
+.luuranko .lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:0 0 20px}
+.luuranko .lk i{height:96px}
+.luuranko .iso{height:320px;margin:0 0 20px}
+.luuranko .lk2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.luuranko .lk2 i{height:260px}
+@keyframes syke{from{opacity:.45}to{opacity:1}}
 .muutos{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--tint);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .muutos i{font-style:normal;font-size:9px}
 .tyhja{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px dashed var(--edge);border-radius:12px;padding:18px 20px;margin:0 0 16px}
@@ -420,7 +431,7 @@ td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transpar
 <nav class="topbar" id="topbar" aria-label="Sivun linkit ja asetukset" data-ta="aria-label:topbarLabel"><div class="wrap">
   <a class="brand" id="alku" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc233"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-width="7"><path stroke="#7a4d00" d="M47 22a16 16 0 1 0 0 26M14 33h22M14 41h22"/><path stroke="url(#eg)" d="M44 19a16 16 0 1 0 0 26M11 30h22M11 38h22"/></g></svg><span data-t="title">Kaarinan ostolaskudata</span></a>
   <button class="copybtn" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span class="pitka" id="copyText">Kopioi linkki tähän näkymään</span><span class="lyhyt" id="copyShort">Kopioi linkki</span></button>
-  <a class="versio" href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="sr" data-t="version">Versio</span> <span aria-hidden="true">v</span>3.6.0<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+  <a class="versio" href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="sr" data-t="version">Versio</span> <span aria-hidden="true">v</span>3.6.1<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
   <button class="menu-toggle" id="menuBtn" type="button" aria-expanded="false" aria-controls="valikko" aria-label="Valikko" data-ta="aria-label:menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="nav" id="valikko">
     <ul>
@@ -481,6 +492,19 @@ td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transpar
   </div>
 </aside>
 <main id="sisalto" tabindex="-1">
+  <script>
+  // Latausluuranko: kun linkki vie muualle kuin ohjeeseen, näytetään paikanvaraajat siksi aikaa, kun sivun data latautuu ja lasketaan.
+  (function(){ try{ var p=new URLSearchParams(location.hash.slice(1)), n=p.get('nakyma'), muu=false; p.forEach(function(v,k){ if(k!=='kieli') muu=true; });
+    if(n==='ohje' || (!n && !muu)) return;
+    var kieli=p.get('kieli'); try{ kieli=kieli||localStorage.getItem('paimio-ostolaskut-kieli'); }catch(e){}
+    document.documentElement.classList.add('lataa');
+    var v=n==='analyysit'?'kehitys':(n||'yhteenveto'), tab=document.getElementById('t-'+v); if(tab){ document.getElementById('t-ohje').setAttribute('aria-selected','false'); tab.setAttribute('aria-selected','true'); }
+    document.addEventListener('DOMContentLoaded',function(){ document.documentElement.classList.remove('lataa'); });   // varmistus, jos sivun skripti kaatuu
+    window.LATAUSTEKSTI={sv:'Sidan laddas …',en:'Loading the page …'}[kieli]||'Sivua ladataan …'; }catch(e){} })();
+  </script>
+  <div class="luuranko" id="luuranko" role="status"><p class="sr" id="luurankoTeksti">Sivua ladataan …</p>
+    <div class="lk"><i></i><i></i><i></i><i></i></div><i class="iso"></i><div class="lk2"><i></i><i></i></div></div>
+  <script>if(window.LATAUSTEKSTI) document.getElementById('luurankoTeksti').textContent=LATAUSTEKSTI;</script>
   <h1 class="sr" id="h1piilo" data-t="h1" hidden>Kaarinan kaupungin ostolaskut</h1>
   <p class="sr" id="live" role="status"></p>
   <div class="rajaapalkki" id="rajaaPalkki"><button type="button" class="btn" id="rajaaAvaa" aria-haspopup="dialog" aria-controls="rajaimet"></button><label class="msel"><span class="sr" data-t="year">Vuosi</span><select id="f-vuosi"></select></label></div>
@@ -761,7 +785,7 @@ td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transpar
   <div class="wrap">
     <span data-t="foot1">Lähde: <a href="https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut" target="_blank" rel="noopener">Kaarinan kaupunki, ostolaskudata 2020–2025<span class="sr"> (avautuu uuteen välilehteen)</span></a>. Toimittajatiedot: <a href="https://avoindata.prh.fi/" target="_blank" rel="noopener">PRH / YTJ avoin data<span class="sr"> (avautuu uuteen välilehteen)</span></a>, kuntaluokitus ja kuntarajat <a href="https://www.stat.fi/fi/luokitukset" target="_blank" rel="noopener">Tilastokeskus<span class="sr"> (avautuu uuteen välilehteen)</span></a> (CC BY 4.0).</span><br>
     <span data-t="foot2">Epävirallinen katselusivu kaupungin julkaisemasta avoimesta datasta, ei Kaarinan kaupungin julkaisu. Tehty tekoälyavustajan avulla, joten tiedoissa voi olla virheitä.</span> <span data-t="updated">Päivitetty</span> <span id="built"></span>.<br>
-    <span data-t="foot3">Koonnut Oskari Summanen</span>, <a href="https://summanen.org" target="_blank" rel="noopener">summanen.org<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a> · <a href="https://github.com/suomainen/Kuntien-ostolaskudata" target="_blank" rel="noopener"><span data-t="footCode">Lähdekoodi GitHubissa</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a> · <a href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span data-t="version">Versio</span> 3.6.0<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+    <span data-t="foot3">Koonnut Oskari Summanen</span>, <a href="https://summanen.org" target="_blank" rel="noopener">summanen.org<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a> · <a href="https://github.com/suomainen/Kuntien-ostolaskudata" target="_blank" rel="noopener"><span data-t="footCode">Lähdekoodi GitHubissa</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a> · <a href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span data-t="version">Versio</span> 3.6.1<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
   </div>
 </footer>
 
@@ -1960,6 +1984,7 @@ try{ $('vinkki').hidden= localStorage.getItem('paimio-ostolaskut-vinkki')==='1';
 $('vinkkiSulje').onclick=()=>{ $('vinkki').hidden=true; try{ localStorage.setItem('paimio-ostolaskut-vinkki','1'); }catch(e){} $('t-'+S.view).focus(); };
 kaanna(); naytaTeema();
 update();
+document.documentElement.classList.remove('lataa');
 kortitSisaan();
 if(avattava!==null) openSup(avattava);
 </script>

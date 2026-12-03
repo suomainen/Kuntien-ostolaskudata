@@ -2,6 +2,10 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.6.1
+
+- Latausluuranko kuntien sivuilla: kun linkki vie suoraan Yhteenvetoon, Kehitykseen tai Toimittajaan, sivulla näkyvät harmaat paikanvaraajat siksi aikaa, kun data latautuu. Aiemmin näkyi hetken ohjesivu tai tyhjää.
+
 ## 3.6.0
 
 - Kuntien sivujen vasen valikko on uusittu: ylimpänä Etusivu ja etusivun työkalut (Vertailu, Toimittaja kaikissa kunnissa, Sivuston ohje), sitten kunnat haitareina, joiden alla ovat kunnan näkymät. Kapealla näytöllä samat linkit ovat valikossa. Etusivun valikossa kunnat ovat samoin haitareina.
