@@ -2,6 +2,13 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.8.0
+
+- Toimittajat kaikissa kunnissa on uusittu. Vasemmalla on lista kaikista toimittajista (6 861, joilla on Y-tunnus), oikealla kartta toimittajien kotikunnista ja valitun toimittajan laskutus.
+- Rajaukset: ostajakunnat päälle ja pois (esimerkiksi vain Paimio ja Lieto), ehto "myynyt jollekin valituista" tai "kaikille valituille", vuodet, toimiala ja toimittajan kotikunta. Kotikunnan voi valita myös napsauttamalla karttaa.
+- Listassa jokaisen toimittajan alla on palkki, joka näyttää ostojen jakautumisen kuntien kesken. Yhteenvetorivi kertoo rajausten mukaisen toimittajamäärän ja ostot.
+- Valitun toimittajan summa lasketaan valituilta vuosilta ja kunnilta, ja koko ajan summa näkyy sen alla. Rajaukset tallentuvat jakolinkkiin.
+
 ## 3.7.0
 
 - Vasen valikko on nyt myös etusivulla, joten sama valikko näkyy joka sivulla: Etusivu, Vertailu, Toimittaja kaikissa kunnissa, Sivuston ohje ja kunnat haitareina. Kapealla näytöllä linkit ovat yläpalkissa ja valikossa kuten ennenkin.

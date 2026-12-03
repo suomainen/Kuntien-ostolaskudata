@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.7.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.8.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -555,7 +555,7 @@ def navipuu(kunta):
     Osoitteet ovat suhteellisia, joten sivut toimivat myös tiedostoina."""
     alku = (f'<a class="pl" href="../index.html">{kuvake("house")}<span data-t="home">Etusivu</span></a>'
             f'<a class="pl" href="../index.html#nakyma=vertailu">{kuvake("balance-scale")}<span data-t="compare">Vertailu</span></a>'
-            f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittaja kaikissa kunnissa</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittajat kaikissa kunnissa</span></a>'
             f'<a class="pl" href="../index.html#nakyma=opas">{kuvake("open-book")}<span data-t="navGuide">Sivuston ohje</span></a>'
             '<p class="sideh" data-t="navKunnat">Kunnat</p>')
     loppu, nyt_ohi = '', False
@@ -576,7 +576,7 @@ def navipuu_etusivu():
     """Etusivun sivuvalikko: sama rakenne kuin kuntien sivuilla."""
     alku = ''.join(f'<a class="pl" href="#nakyma={n}" data-nakyma="{n}">{kuvake(ik)}<span data-t="{avain}">{nimi}</span></a>' for n, avain, nimi, ik in (
         ('esittely', 'home', 'Etusivu', 'house'), ('vertailu', 'vVertailu', 'Vertailu', 'balance-scale'),
-        ('toimittajahaku', 'vToimPitka', 'Toimittaja kaikissa kunnissa', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book')))
+        ('toimittajahaku', 'vToimPitka', 'Toimittajat kaikissa kunnissa', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book')))
     return alku + '<p class="sideh" data-t="navKunnat">Kunnat</p>' + ''.join(
         f'<details class="pk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())
 
@@ -584,7 +584,7 @@ def navipuu_etusivu():
 def valikkolinkit(kunta):
     """Kapean näytön valikon lisälinkit kunnan sivulla: etusivu, sen työkalut ja muut kunnat."""
     osat = [('../index.html', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', '<span data-t="compare">Vertailu</span>'),
-            ('../index.html#nakyma=toimittajahaku', '<span data-t="navSup">Toimittaja kaikissa kunnissa</span>')]
+            ('../index.html#nakyma=toimittajahaku', '<span data-t="navSup">Toimittajat kaikissa kunnissa</span>')]
     osat += [(f'../{k["polku"]}index.html', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
     return '\n      '.join(f'<li class="vainvalikko"><a href="{osoite}">{teksti}</a></li>' for osoite, teksti in osat)
 
@@ -741,6 +741,7 @@ def kokoa_vertailu(luvut, vuodet):
                          ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
                          ('__KUNNAT__', '\n    '.join(f'<details class="mk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())),
                          ('__PUU__', navipuu_etusivu()),
+                         ('__MAP__', (HERE / 'kartta.json').read_text(encoding='utf-8')),
                          ('__LAHTEET__', '\n    '.join(f'<a href="{k["lahdesivu"]}" target="_blank" rel="noopener" data-lahde="{k["koti"]}"><span>{k["koti"]}: ostolaskut</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>' for k in KUNNAT.values())),
                          ('__VERSION__', VERSIO), ('__URL__', SIVUSTO)):
         if merkki not in sivu:
