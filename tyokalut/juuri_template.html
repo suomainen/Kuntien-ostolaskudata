@@ -50,11 +50,21 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,ma
 main.wrap{padding-top:28px;padding-bottom:48px}
 h1{font-size:26px;margin:0 0 6px;color:var(--head)}
 .lead{margin:0 0 18px;color:var(--ink-2);max-width:80ch}
-.nakymat{display:flex;gap:2px;margin:0 auto 0 14px;align-self:stretch}
+.nakymat{display:flex;gap:2px;margin:0 0 0 8px;align-self:stretch}
 .nakymat a{display:flex;align-items:center;padding:0 14px;color:#fff;text-decoration:none;font-weight:600;border-radius:8px;position:relative;min-height:40px}
 .nakymat a:hover{background:rgba(255,255,255,.14)}
 .nakymat a[aria-current="page"]{background:rgba(255,255,255,.18)}
 .nakymat a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-7px;height:3px;border-radius:3px 3px 0 0;background:var(--yellow)}
+.copybtn{font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0f5ba1;border:0;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.copybtn:hover{background:#ecf5fd}
+.copybtn svg,.vkopio svg{width:18px;height:18px;flex:none}
+.copybtn.ok,.vkopio.ok{background:var(--yellow);color:#072b4c}
+.copybtn .lyhyt{display:none}
+.versio{margin-right:auto}
+@media (max-width:1180px){.copybtn .pitka{display:none}.copybtn .lyhyt{display:inline}}
+.vkopio{display:none;align-items:center;gap:10px;width:100%;font:inherit;font-weight:600;color:var(--accent);background:var(--tint-2);border:0;border-radius:8px;padding:10px;cursor:pointer;text-align:left;margin-bottom:4px}
+.vkopio:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:720px){.topbar .copybtn{display:none}.vkopio{display:flex}}
 .valikkonappi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:8px;cursor:pointer}
 .valikkonappi svg{width:22px;height:22px}
 .valikkonappi[aria-expanded="true"]{background:#fff;color:#0f5ba1}
@@ -80,7 +90,7 @@ h1{font-size:26px;margin:0 0 6px;color:var(--head)}
 .puu summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .puu .ala{font-weight:400;margin-left:14px}
 .puu .sideh{margin:14px 12px 4px}
-@media (min-width:1000px){.topbar .nakymat{display:none}.brand{margin-right:auto}}
+@media (min-width:1000px){.topbar .nakymat{display:none}}
 @media (max-width:999px){.lay{display:block;padding:0}.side{display:none}.lay main.wrap{padding-left:20px;padding-right:20px}}
 .muutos{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--tint);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .muutos i{font-style:normal;font-size:9px}
@@ -231,7 +241,7 @@ th[aria-sort]::after{content:" ▾";color:var(--accent)}th[aria-sort="ascending"
 footer{font-size:13px;color:var(--ink);line-height:1.7}
 footer .wrap{padding-top:24px;padding-bottom:32px;border-top:4px solid var(--tint-2)}
 footer a{color:var(--ink)}
-@media (max-width:860px){.brand{margin-right:auto}.nakymat{order:10;flex-basis:100%;margin:0;flex-wrap:wrap;row-gap:10px}.nakymat a{padding:0 9px;min-height:36px;font-size:14px}.nakymat a[aria-current="page"]::after{left:10px;right:10px;bottom:-7px}}
+@media (max-width:860px){.versio{margin-right:0}.brand{margin-right:auto}.nakymat{order:10;flex-basis:100%;margin:0;flex-wrap:wrap;row-gap:10px}.nakymat a{padding:0 9px;min-height:36px;font-size:14px}.nakymat a[aria-current="page"]::after{left:10px;right:10px;bottom:-7px}}
 @media (max-width:720px){.topbar #kielet{display:none}.valikko .lang{display:inline-flex}.valikko{right:14px}.hm{display:none}th,td{padding:9px 5px}td.name{min-width:90px}.brand{font-size:14px;gap:6px}.topbar .wrap{padding-left:14px;padding-right:14px;gap:8px}.lang button{min-width:32px;padding:0 7px}.versio{display:none}.card{padding:16px}}
 @keyframes nousu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .alku .kpi,.alku .card{animation:nousu .45s cubic-bezier(0.16, 1, 0.3, 1) both;animation-delay:calc(var(--j,0)*60ms)}
@@ -248,6 +258,7 @@ footer a{color:var(--ink)}
 <a class="skip" href="#sisalto" data-t="skip">Siirry sisältöön</a>
 <nav class="topbar" id="topbar" aria-label="Päävalikko" data-ta="aria-label:topbarLabel"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc233"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-width="7"><path stroke="#7a4d00" d="M47 22a16 16 0 1 0 0 26M14 33h22M14 41h22"/><path stroke="url(#eg)" d="M44 19a16 16 0 1 0 0 26M11 30h22M11 38h22"/></g></svg><span data-t="brand">Kuntien ostolaskudata</span></a>
+  <button class="copybtn" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span class="pitka" id="copyText">Kopioi linkki tähän näkymään</span><span class="lyhyt" id="copyShort">Kopioi linkki</span></button>
   <div class="nakymat" id="nakymat">
     <a href="#nakyma=esittely" data-nakyma="esittely" data-t="vEsittely">Esittely</a>
     <a href="#nakyma=vertailu" data-nakyma="vertailu" data-t="vVertailu">Vertailu</a>
@@ -261,6 +272,7 @@ footer a{color:var(--ink)}
   </div>
   <button class="valikkonappi" id="menuBtn" type="button" aria-expanded="false" aria-controls="valikko" aria-label="Valikko" title="Valikko" data-ta="aria-label:menu;title:menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="valikko" id="valikko" hidden>
+    <button type="button" class="vkopio" id="copy2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span id="copy2Text">Kopioi linkki tähän näkymään</span></button>
     <div class="lang" role="group" aria-label="Kieli – Språk – Language"><button type="button" data-kieli="fi" lang="fi" aria-pressed="true" aria-label="FI – suomeksi">FI</button><button type="button" data-kieli="sv" lang="sv" aria-pressed="false" aria-label="SV – på svenska">SV</button><button type="button" data-kieli="en" lang="en" aria-pressed="false" aria-label="EN – in English">EN</button></div>
     <p data-t="mNakymat">Näkymät</p>
     <a href="#nakyma=esittely" data-nakyma="esittely">__K:house__<span data-t="vEsittely">Esittely</span></a>
@@ -276,7 +288,7 @@ footer a{color:var(--ink)}
     <hr>
     <p data-t="mMuut">Muut</p>
     <a href="https://github.com/suomainen/Kuntien-ostolaskudata" target="_blank" rel="noopener"><span data-t="footCode">Lähdekoodi GitHubissa</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
-    <a href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span data-t="mLoki">Muutosloki</span>, v__VERSION__<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
+    <a href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span><span data-t="mLoki">Muutosloki</span>, v__VERSION__</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
     <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues" target="_blank" rel="noopener"><span data-t="mPalaute">Ilmoita virheestä tai ehdota</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
     <a href="https://summanen.org" target="_blank" rel="noopener"><span data-t="mTekija">Tekijän sivu summanen.org</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
   </div>
@@ -472,7 +484,7 @@ const Y=DATA.years, K=DATA.kunnat, TOIM=new Map(DATA.toimittajat.map(r=>[r[0],r]
 const KIELET=['fi','sv','en'], LOKAALI={fi:'fi-FI',sv:'sv-FI',en:'en-GB'};
 const KUNTA={sv:{Paimio:'Pemar',Lieto:'Lundo',Kaarina:'S:t Karins','Ei tiedossa':'Okänd',Ulkomaat:'Utlandet',Turku:'Åbo',Helsinki:'Helsingfors',Espoo:'Esbo',Vantaa:'Vanda',Raisio:'Reso',Naantali:'Nådendal',Parainen:'Pargas',Tampere:'Tammerfors'},en:{'Ei tiedossa':'Unknown',Ulkomaat:'Abroad'}};
 const T={
-fi:{chg:(p,y)=>`${p} vuodesta ${y}`, tyhjHaku:'Tyhjennä haku', lahde:k=>`${k}: ostolaskut`, lKuntaCol:'Kunta', hTili:'Tili', title:'Kuntien ostolaskudata', titleT:'Kuntien ostolaskudata: toimittaja',
+fi:{copyL:'Kopioi linkki tähän näkymään', copyS:'Kopioi linkki', copiedL:'Linkki kopioitu – liitä se viestiin', copiedS:'Linkki kopioitu', copyFailL:'Kopioi osoite selaimen osoiteriviltä', copyFailS:'Kopioi osoiteriviltä', liveCopied:'Linkki tähän näkymään kopioitu leikepöydälle.', liveCopyFail:'Kopiointi ei onnistunut. Kopioi osoite selaimen osoiteriviltä.', chg:(p,y)=>`${p} vuodesta ${y}`, tyhjHaku:'Tyhjennä haku', lahde:k=>`${k}: ostolaskut`, lKuntaCol:'Kunta', hTili:'Tili', title:'Kuntien ostolaskudata', titleT:'Kuntien ostolaskudata: toimittaja',
   tSummaMinL:'Ostot vähintään', tSummaMaxL:'Ostot enintään', tSumma:(a,b)=>a===null&&b===null? 'Ostot yhteensä: kaikki summat' : a===null? `Ostot yhteensä: enintään ${b}` : b===null? `Ostot yhteensä: vähintään ${a}` : `Ostot yhteensä: ${a} – ${b}`, eiRajaa:'ei rajaa', tVertaa:n=>`Lisää vertailuun: ${n}`, tVertPois:n=>`Poista vertailusta: ${n}`, tVertSub:(v,k)=>`Ostot vuosittain, ${k}. Valitse enintään neljä toimittajaa listan +-painikkeesta.`, tVertNappi:'Lisää vertailuun', tVertNappiPois:'Poista vertailusta', tVertKaavio:'Toimittajien ostot vuosittain', tTolMuut:n=>`Muut ${n} toimialaa`, tKunnHv:v=>`Kunnittain ${v}`, csvNimi:'toimittajat', csvOts:['Y-tunnus','Toimittaja','Kotikunta','Toimiala','Yhtiömuoto','Yhteensä €'],
   tTyhja:'Valitse toimittaja listasta.', tOsumat:(n,k)=>n>k?`Näytetään ${k} suurinta ${n} toimittajasta.`:`${n} toimittajaa suurimmasta pienimpään.`, tEiOsumia:'Rajauksilla ei löytynyt toimittajia.', tLisaa:n=>`Näytä ${n} lisää`, tYhtR:(n,e)=>`${n} toimittajaa · ostot ${e}`, tKaikkiV:'Kaikki vuodet', tKaikkiTol:'Kaikki toimialat', tKaikkiKoti:'Kaikki kotikunnat', tKarttaNimi:'Kuntakartta: ostot toimittajien kotikunnan mukaan', tKarttaL:(sel,top)=>`Kuntakartta: ostot toimittajien kotikunnan mukaan${sel?', valittu '+sel:''}. Suurimmat: ${top}. Kotikunnan voi valita myös Toimittajan kotikunta -valikosta.`, tEiOstoja2:'ei ostoja', alle:'alle', yli:'yli', tLog:'Väriasteikko on logaritminen.', tUlkop:s=>` Kartan ulkopuolella: ${s}.`, tToimN:n=>`${n} toimittajaa`, tValitut:(v,k)=>`Ostot ${v}: ${k}`, tKokoAika:e=>`Koko ajalta kaikissa kunnissa ${e}`,
   tMitE:'Euroa', tMitA:'Euroa asukasta kohden', tMit:'Kaavion mittari', perAs:'Ostot asukasta kohden', tKunnH:'Kunnittain koko ajalta', tOstot:'Ostot €', tSija:'Sijoitus', tSijaV:(a,b)=>`${a}. / ${b}`, tRivit:'Laskurivejä', tKesk:'Keskim. rivi €', tAsV:'€/asukas vuodessa',
@@ -518,7 +530,7 @@ sv:{chg:(p,y)=>`${p} från ${y}`, tyhjHaku:'Töm sökningen', lKuntaCol:'Kommun'
   oTiet3:'Leverantörens hemkommun, bransch och bolagsform har hämtats ur företagsregistret (FODS) och beskriver nuläget. Hemkommunen är den registrerade adressen, inte den ort där arbetet utförs.',
   oTiet4:'Kommunernas material har avgränsats på olika sätt, så eurobeloppen är inte direkt jämförbara. Skillnaderna beskrivs i jämförelsens anmärkningar.', oTiet5:'Från och med 2023 hör social- och hälsovården samt räddningsväsendet till välfärdsområdet, så kommunernas inköp minskade tydligt.',
   oEhdH:'Fråga och föreslå', oEhd1:'Saknas något, är något oklart eller hittade du ett fel? Berätta: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> eller <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Varje förslag läses.',
-  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Huvudmeny', menu:'Meny', home:'Startsida', navGuide:'Webbplatsens guide', navKunnat:'Kommuner', navSite:'Webbplats', tabO:'Guide', tabY:'Översikt', tabK:'Utveckling', tabT:'Leverantör', mNakymat:'Vyer', mKunnat:'Kommunernas sidor', mLahteet:'Ursprungligt material', mMuut:'Övrigt', mLoki:'Ändringslogg', mPalaute:'Anmäl ett fel eller föreslå', mTekija:'Upphovsmannens sida summanen.org', vToimPitka:'Leverantörer', lahde:k=>`${k}: inköpsfakturor`, brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
+  oEhd2:'Webbplatsen har sammanställts av Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. Källkoden är öppen (MIT), och nya kommuner kan läggas till.', topbarLabel:'Huvudmeny', menu:'Meny', home:'Startsida', navGuide:'Webbplatsens guide', navKunnat:'Kommuner', navSite:'Webbplats', tabO:'Guide', tabY:'Översikt', tabK:'Utveckling', tabT:'Leverantör', copyL:'Kopiera länk till den här vyn', copyS:'Kopiera länk', copiedL:'Länken kopierad – klistra in den i ett meddelande', copiedS:'Länken kopierad', copyFailL:'Kopiera adressen från webbläsarens adressfält', copyFailS:'Kopiera från adressfältet', liveCopied:'Länken till den här vyn har kopierats till urklipp.', liveCopyFail:'Kopieringen misslyckades. Kopiera adressen från webbläsarens adressfält.', mNakymat:'Vyer', mKunnat:'Kommunernas sidor', mLahteet:'Ursprungligt material', mMuut:'Övrigt', mLoki:'Ändringslogg', mPalaute:'Anmäl ett fel eller föreslå', mTekija:'Upphovsmannens sida summanen.org', vToimPitka:'Leverantörer', lahde:k=>`${k}: inköpsfakturor`, brand:'Kommunernas inköpsfakturor', version:'Version', dark:'Mörkt utseende', h1:'Kommunernas inköpsfakturor sida vid sida',
   lead:'Inköpsfakturorna i Pemar, Lundo och S:t Karins i samma vy. På varje kommuns egen sida kan man granska inköpen närmare.', year:'År', compare:'Jämförelse',
   hYears:'Inköp per år', sYears:'Inköpen i kommunens material totalt, moms 0 %. Kommunernas material är inte helt jämförbara, se anmärkningarna.', sRyhma:'Inköp enligt bokföringens kontogrupp och andel av kommunens inköp.',
   fSup:'Leverantör eller FO-nummer', lMin:'Köpare', min2:'Minst två kommuner', min3:'Alla tre kommuner', noteH:'Anmärkningar om jämförelsen',
@@ -566,7 +578,7 @@ en:{chg:(p,y)=>`${p} from ${y}`, tyhjHaku:'Clear the search', lKuntaCol:'Municip
   oTiet3:'A supplier’s home municipality, industry and company form come from the business register (YTJ) and describe the present situation. The home municipality is the registered address, not where the work is done.',
   oTiet4:'The municipalities’ data have different scopes, so euro amounts are not directly comparable. The differences are described in the notes of the comparison.', oTiet5:'From 2023 onwards social and health services and rescue services belong to the wellbeing services county, so the municipalities’ purchases dropped clearly.',
   oEhdH:'Ask and suggest', oEhd1:'Is something missing or unclear, or did you find an error? Tell us: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> or <a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues">GitHub issues</a>. Every suggestion is read.',
-  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Main menu', menu:'Menu', home:'Front page', navGuide:'Site guide', navKunnat:'Municipalities', navSite:'Site', tabO:'Guide', tabY:'Summary', tabK:'Trends', tabT:'Supplier', mNakymat:'Views', mKunnat:'Municipality pages', mLahteet:'Original data', mMuut:'Other', mLoki:'Changelog', mPalaute:'Report an error or suggest', mTekija:'Author’s site summanen.org', vToimPitka:'Suppliers', lahde:k=>`${k}: purchase invoices`, brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
+  oEhd2:'The site is compiled by Oskari Summanen, <a href="https://summanen.org">summanen.org</a>. The source code is open (MIT), and new municipalities can be added.', topbarLabel:'Main menu', menu:'Menu', home:'Front page', navGuide:'Site guide', navKunnat:'Municipalities', navSite:'Site', tabO:'Guide', tabY:'Summary', tabK:'Trends', tabT:'Supplier', copyL:'Copy link to this view', copyS:'Copy link', copiedL:'Link copied – paste it into a message', copiedS:'Link copied', copyFailL:"Copy the address from the browser's address bar", copyFailS:'Copy from address bar', liveCopied:'The link to this view was copied to the clipboard.', liveCopyFail:"Copying failed. Copy the address from the browser's address bar.", mNakymat:'Views', mKunnat:'Municipality pages', mLahteet:'Original data', mMuut:'Other', mLoki:'Changelog', mPalaute:'Report an error or suggest', mTekija:'Author’s site summanen.org', vToimPitka:'Suppliers', lahde:k=>`${k}: purchase invoices`, brand:'Municipal purchase invoices', version:'Version', dark:'Dark appearance', h1:'Municipal purchase invoices side by side',
   lead:'The purchase invoices of Paimio, Lieto and Kaarina in one view. Each municipality’s own page lets you browse the purchases in more detail.', year:'Year', compare:'Comparison',
   hYears:'Purchases by year', sYears:'Total purchases in the municipality’s data, VAT 0%. The municipalities’ data are not fully comparable, see the notes.', sRyhma:'Purchases by bookkeeping account group and share of the municipality’s purchases.',
   fSup:'Supplier or Business ID', lMin:'Buyers', min2:'At least two municipalities', min3:'All three municipalities', noteH:'Notes on the comparison',
@@ -633,7 +645,7 @@ function kaanna(){
   LOC=LOKAALI[KIELI]; fmt=new Intl.NumberFormat(LOC,{maximumFractionDigits:0});
   document.querySelectorAll('[data-t]').forEach(e=>{ const k=e.dataset.t; if(T.fi[k]===undefined) T.fi[k]=e.innerHTML; e.innerHTML=t(k); });
   document.querySelectorAll('[data-ta]').forEach(e=>{ for(const pari of e.dataset.ta.split(';')){ const [a,k]=pari.split(':'); if(T.fi[k]===undefined) T.fi[k]=e.getAttribute(a); e.setAttribute(a,t(k)); } });
-  document.documentElement.lang=KIELI;
+  document.documentElement.lang=KIELI; kopioTeksti('copyL','copyS');
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kieli===KIELI));
   document.querySelectorAll('[data-kunta]').forEach(a=>{ a.textContent=kn(a.dataset.kunta); });
   document.querySelectorAll('#valikko [data-lahde]').forEach(a=>{ a.firstChild.textContent=t('lahde',kn(a.dataset.lahde)); });
@@ -837,10 +849,17 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{ KIELI=b.dat
 const naytaTeema=()=>{ const on=tumma(); $('teema').setAttribute('aria-pressed',on); document.querySelector('meta[name="theme-color"]').content=on?'#0a2742':'#0f5ba1'; };
 $('teema').onclick=()=>{ const on=!tumma(); if(on) document.documentElement.dataset.teema='tumma'; else delete document.documentElement.dataset.teema; try{ on? localStorage.setItem('paimio-ostolaskut-teema','tumma') : localStorage.removeItem('paimio-ostolaskut-teema'); }catch(e){} naytaTeema(); if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') piirraToimittaja(); };
 let leveys=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==leveys){ leveys=innerWidth; if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') toimittajaKaavio(); } });
+// Kopioi linkki: nykyinen näkymä rajauksineen on aina osoitteessa
+let kopioAjastin; const kopioTeksti=(pitka,lyhyt)=>{ $('copyText').textContent=t(pitka); $('copyShort').textContent=t(lyhyt); $('copy2Text').textContent=t(pitka); };
+const kopioi=async nappi=>{ let ok=false; try{ await navigator.clipboard.writeText(location.href); ok=true; }catch(e){}
+  ok? kopioTeksti('copiedL','copiedS') : kopioTeksti('copyFailL','copyFailS'); $('copy').classList.toggle('ok',ok); $('copy2').classList.toggle('ok',ok);
+  $('live').textContent=t(ok?'liveCopied':'liveCopyFail');
+  clearTimeout(kopioAjastin); kopioAjastin=setTimeout(()=>{ kopioTeksti('copyL','copyS'); $('copy').classList.remove('ok'); $('copy2').classList.remove('ok'); },3500); };
+$('copy').onclick=()=>kopioi(); $('copy2').onclick=()=>kopioi();
 // Valikko: kaikki sivuston linkit yhdessä paikassa
 const menuBtn=$('menuBtn'), valikko=$('valikko');
 function suljeValikko(kohdista){ if(valikko.hidden) return; valikko.hidden=true; menuBtn.setAttribute('aria-expanded','false'); if(kohdista) menuBtn.focus(); }
-menuBtn.onclick=()=>{ if(!valikko.hidden){ suljeValikko(true); return; } valikko.hidden=false; menuBtn.setAttribute('aria-expanded','true'); valikko.querySelector('a').focus(); };
+menuBtn.onclick=()=>{ if(!valikko.hidden){ suljeValikko(true); return; } valikko.hidden=false; menuBtn.setAttribute('aria-expanded','true'); valikko.querySelector('a[data-nakyma]').focus(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') suljeValikko(true); });
 document.addEventListener('click',e=>{ if(!valikko.hidden && !e.target.closest('#valikko') && !e.target.closest('#menuBtn')) suljeValikko(false); });
 valikko.addEventListener('click',e=>{ if(e.target.closest('a')) suljeValikko(false); });

@@ -56,6 +56,11 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
         const h = await s.evaluate(() => { const d = document.querySelector('.puu details:not(.nyt)'); return { auki: d.open, linkki: d.querySelector('a').getAttribute('href'), nakyy: d.querySelector('a').offsetParent !== null }; });
         tarkista(h.auki && h.nakyy && /^\.\.\/(paimio|lieto|kaarina)\/index\.html#nakyma=ohje$/.test(h.linkki), 'kunnan haitari aukeaa ja näyttää sen näkymät', JSON.stringify(h)); await axe(s, 'haitari auki'); }
       else tarkista(await s.evaluate(() => document.querySelector('.puu > a.pl').offsetParent === null && document.getElementById('t-yhteenveto').offsetParent !== null && [...document.querySelectorAll('#valikko a')].some(a => a.getAttribute('href') === '../index.html')), 'kapealla näytöllä puu on piilossa, kunnan näkymät näkyvät ja etusivulle pääsee valikosta');
+      await avaa(s, k.polku, '#nakyma=yhteenveto'); await s.click('#menuBtn'); await s.waitForTimeout(200);
+      const vk = await s.evaluate(() => ({ auki: getComputedStyle(document.getElementById('valikko')).display !== 'none', linkit: [...document.querySelectorAll('#valikko a')].map(a => a.getAttribute('href')), nykyinen: (document.querySelector('#valikko [aria-current]') || { dataset: {} }).dataset.nakyma,
+        palkissa: [...document.querySelectorAll('.topbar .wrap > a, .topbar .wrap > .nav a')].filter(a => a.offsetParent && !a.closest('#valikko')).map(a => a.id || a.className), yli: document.documentElement.scrollWidth - innerWidth }));
+      tarkista(vk.auki && vk.nykyinen === 'yhteenveto' && vk.linkit.length === 16 && vk.linkit.includes('../index.html') && vk.linkit.includes('#tietoa') && vk.linkit.includes(k.lahdesivu) && vk.linkit.some(l => l.includes('CHANGELOG')) && vk.yli <= 0, 'kunnan sivun valikossa ovat näkymät, sivusto, aineisto ja muut linkit kaikilla leveyksillä', JSON.stringify(vk));
+      await axe(s, 'valikko auki'); await s.keyboard.press('Escape');
       await avaa(s, k.polku, '#nakyma=yhteenveto&vuosi=2024');
       const lisat = await s.evaluate(() => ({ muutos: (document.querySelector('#kpis .muutos') || {}).textContent, spark: !!document.querySelector('#kpis .spark'), tyhja: document.getElementById('tyhjaTila').hidden }));
       tarkista(/[+−][\d,]+ % vuodesta 2023/.test(lisat.muutos) && lisat.spark && lisat.tyhja, 'tunnusluvussa on muutos edelliseen vuoteen ja trendiviiva', JSON.stringify(lisat));
@@ -181,6 +186,11 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     if (leveys < 720) { await s.click('#menuBtn'); await s.click('#valikko .lang [data-kieli="sv"]'); await s.waitForTimeout(300);
       tarkista(await s.evaluate(() => document.documentElement.lang === 'sv' && getComputedStyle(document.getElementById('kielet')).display === 'none'), 'kapealla näytöllä kieli vaihdetaan valikosta'); await axe(s, 'valikko auki, sv');
       await s.click('#valikko .lang [data-kieli="fi"]'); await s.keyboard.press('Escape'); }
+    await avaa(s, '', '#nakyma=vertailu&vuosi=2022');
+    if (leveys > 720) { await s.click('#copy'); await s.waitForTimeout(200);
+      tarkista(await s.evaluate(() => getComputedStyle(document.getElementById('copy')).display !== 'none' && document.getElementById('live').textContent.length > 10 && document.getElementById('copyText').textContent !== 'Kopioi linkki tähän näkymään'), 'etusivulla on Kopioi linkki -painike, joka kertoo tuloksen'); }
+    else { await s.click('#menuBtn'); await s.click('#copy2'); await s.waitForTimeout(200);
+      tarkista(await s.evaluate(() => getComputedStyle(document.getElementById('copy')).display === 'none' && document.getElementById('live').textContent.length > 10), 'kapealla näytöllä linkin kopiointi on valikossa'); await s.keyboard.press('Escape'); }
     await avaa(s, '', '#vuosi=2023&tili=4340'); tarkista(s.url().includes('/paimio/index.html#vuosi=2023&tili=4340'), 'vanha Paimion linkki ohjautuu Paimion sivulle', s.url());
     await avaa(s, 'vertailu', '#vuosi=2022'); tarkista(/\/index\.html#nakyma=vertailu&vuosi=2022/.test(s.url()) && !s.url().includes('/vertailu/'), 'vanha vertailun osoite ohjautuu etusivun vertailuun', s.url());
     tarkista(s.virheet.length === 0, 'ei JavaScript-virheitä', s.virheet.join(' | '));

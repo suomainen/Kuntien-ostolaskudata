@@ -78,24 +78,24 @@ html{scroll-padding-top:76px}
 .menu-toggle,.teemanappi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:8px;cursor:pointer}
 .menu-toggle:hover,.teemanappi:hover{background:rgba(255,255,255,.14)}
 .menu-toggle svg,.teemanappi svg{width:20px;height:20px}
-.menu-toggle{display:none}
-.nav .vainvalikko{display:none}
 .teemanappi[aria-pressed="true"] svg:first-child,.teemanappi[aria-pressed="false"] svg:last-child{display:none}
 .lang{flex:none;display:inline-flex;border:1px solid rgba(255,255,255,.65);border-radius:8px;overflow:hidden}
 .lang button{font:inherit;font-size:15px;font-weight:600;letter-spacing:.02em;background:transparent;color:#fff;border:0;padding:0 10px;min-width:38px;height:38px;cursor:pointer}
 .lang button:hover{background:rgba(255,255,255,.14)}
 .lang button[aria-pressed="true"]{background:#fff;color:#0f5ba1}
 .lang button:focus-visible{outline-offset:-3px}
-@media (max-width:1240px){
-  .menu-toggle{display:inline-flex;order:5}
-  .nav{display:none;position:absolute;top:100%;right:16px;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:8px}
-  .nav.open{display:block}
-  .nav .vainvalikko{display:block}
-  .nav ul{flex-direction:column;align-items:stretch;gap:0}
-  .nav a{display:block;color:var(--ink);padding:12px 14px;border-radius:8px;white-space:normal}
-  .nav a:hover{background:var(--tint-2);text-decoration:none}
-  .topbar .nav a:focus-visible{outline-color:var(--focus)}
-}
+.menu-toggle{display:inline-flex;order:5}
+.menu-toggle[aria-expanded="true"]{background:#fff;color:#0f5ba1}
+.nav{display:none;position:absolute;top:calc(100% + 6px);right:20px;width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 100% - 24px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(7,43,76,.28);padding:8px}
+.nav.open{display:block}
+.nav .vainvalikko{display:block}
+.nav ul{flex-direction:column;align-items:stretch;gap:0}
+.nav a{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:400;padding:9px 10px;border-radius:8px;white-space:normal}
+.nav a:hover{background:var(--tint-2);text-decoration:none}
+.nav a[aria-current="page"]{background:var(--tint);font-weight:600;color:var(--head)}
+.nav li.vo{margin:10px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.nav li.vo:not(:first-child){border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.topbar .nav a:focus-visible{outline-color:var(--focus)}
 .hero{margin:20px 20px 0;position:relative}
 .hero-in{background:var(--navy) url('data:image/svg+xml;base64,__HERO__') center/cover no-repeat;border-radius:24px 24px 0 0;padding:48px max(24px,calc((100% - 1600px)/2)) 110px;position:relative;overflow:hidden;isolation:isolate}
 .hero-in::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,43,76,.55) 0%,rgba(7,43,76,.25) 50%,rgba(7,43,76,0) 100%)}
@@ -435,13 +435,21 @@ td.osuus{background-image:linear-gradient(90deg,var(--tint) var(--p,0%),transpar
   <button class="menu-toggle" id="menuBtn" type="button" aria-expanded="false" aria-controls="valikko" aria-label="Valikko" data-ta="aria-label:menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="nav" id="valikko">
     <ul>
-      <li><a href="#sisalto" data-nakyma="ohje" data-t="tabO">Ohje</a></li>
-      <li class="vainvalikko"><a href="#sisalto" data-nakyma="yhteenveto" data-t="tabY">Yhteenveto</a></li>
-      <li class="vainvalikko"><a href="#sisalto" data-nakyma="kehitys" data-t="tabK">Kehitys</a></li>
-      <li class="vainvalikko"><a href="#sisalto" data-nakyma="toimittaja" data-t="tabT">Toimittaja</a></li>
-      <li><a href="#tietoa" data-t="about">Tietoa aineistosta</a></li>
+      <li class="vo" data-t="mViews">Näkymät</li>
+      <li><a href="#sisalto" data-nakyma="ohje">__K:open-book__<span data-t="tabO">Ohje</span></a></li>
+      <li><a href="#sisalto" data-nakyma="yhteenveto">__K:bar-chart__<span data-t="tabY">Yhteenveto</span></a></li>
+      <li><a href="#sisalto" data-nakyma="kehitys">__K:chart-increasing__<span data-t="tabK">Kehitys</span></a></li>
+      <li><a href="#sisalto" data-nakyma="toimittaja">__K:handshake__<span data-t="tabT">Toimittaja</span></a></li>
+      <li class="vo" data-t="mSite">Sivusto</li>
       __VALIKKO__
+      <li class="vo" data-t="mData">Aineisto</li>
+      <li><a href="#tietoa" data-t="about">Tietoa aineistosta</a></li>
+      <li><a href="__LAHDESIVU__" target="_blank" rel="noopener"><span data-t="mSource">Alkuperäinen aineisto kaupungin sivulla</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a></li>
+      <li class="vo" data-t="mOther">Muut</li>
       <li><a href="https://github.com/suomainen/Kuntien-ostolaskudata" target="_blank" rel="noopener"><span data-t="navCode">Lähdekoodi</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a></li>
+      <li><a href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span data-t="mLog">Muutosloki</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a></li>
+      <li><a href="https://github.com/suomainen/Kuntien-ostolaskudata/issues" target="_blank" rel="noopener"><span data-t="mReport">Ilmoita virheestä tai ehdota</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a></li>
+      <li><a href="https://summanen.org" target="_blank" rel="noopener"><span data-t="mAuthor">Tekijän sivu summanen.org</span><span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a></li>
     </ul>
   </div>
   <button class="teemanappi" id="teema" type="button" aria-pressed="false" aria-label="Tumma ulkoasu" title="Tumma ulkoasu" data-ta="aria-label:dark;title:dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
@@ -972,6 +980,7 @@ sv:{
   gh8:'Att tänka på när du läser siffrorna', g8:`<ul><li>Från och med 2023 hör social- och hälsovården inte längre till staden, så inköpen minskar tydligt.</li><li>Hemkommunen säger inte var arbetet utförs. Ett riksomfattande företag syns i den kommun där huvudkontoret finns.</li><li>Organ och resultatområde för 2025 är delvis uppskattade. Uppskattade rader är märkta med en asterisk.</li><li>Leverantörens näringsgren och kommun beskriver nuläget, inte situationen när fakturan skrevs.</li><li>Fakturan visar summan, inte enhetspriset eller vilket avtal inköpet bygger på.</li><li>Tröskelvärden för upphandling och skyldigheten att konkurrensutsätta syns inte i fakturorna. Gällande tröskelvärden: ${ulos('https://www.hankinnat.fi/mika-julkinen-hankinta/kynnysarvot','hankinnat.fi (på finska)')}.</li><li>Närmare förklaringar och källor finns under <a href="#tietoa">Om materialet</a>.</li></ul>`,
   gh9:'Språk, utseende och tangentbord', g9:`<ul><li>Språket byts med knapparna FI, SV och EN i den övre balken. Namnen på konton, näringsgrenar och organ visas alltid på finska.</li><li>Månknappen byter till mörkt utseende. På en smal skärm finns länkarna bakom menyknappen.</li><li>Sidan kan användas med enbart tangentbord: tabb flyttar fokus, Enter eller mellanslag väljer, piltangenterna byter flik och Esc stänger leverantörspanelen.</li><li>På telefon visar tabellerna bara de viktigaste kolumnerna. Alla kolumner syns på en bredare skärm.</li></ul>`,
   gh0:'Välkommen', g0:`<p>Den här sidan har gjorts för att uppgifterna om stadens inköp ska vara lätt tillgängliga för alla. @@SV_STAD@@ publicerar sina inköpsfakturor som öppna data, men det är mödosamt att få en helhetsbild ur kalkylfiler. Här kan man bläddra i samma uppgifter: vad staden köper, av vem och hur mycket.</p><p>Sidan har gjorts med tanke på @@SV_BOR@@, särskilt företagarna. Du ser vad staden köper inom din bransch, av vem den köper nu och var det kunde finnas efterfrågan på ditt utbud.</p><p class="napit"><a class="btn" href="#sisalto" data-nakyma="yhteenveto">Öppna översikten</a><a class="btn toinen" href="#sisalto" data-nakyma="toimittaja">Sök ett företag</a><a class="btn toinen" href="#sisalto" data-nakyma="kehitys">Se utvecklingen</a></p>`,
+  mViews:'Vyer', mSite:'Webbplats', mData:'Material', mSource:'Ursprungligt material på stadens sida', mOther:'Övrigt', mLog:'Ändringslogg', mReport:'Anmäl ett fel eller föreslå', mAuthor:'Upphovsmannens sida summanen.org',
   compare:'Jämförelse', home:'Startsida', navSup:'Leverantörer', navGuide:'Webbplatsens guide', navKunnat:'Kommuner', navSite:'Webbplats', filterBtn:n=>n? `Avgränsa (${n})` : 'Avgränsa', showN:n=>`Visa ${n} leverantörer`, sideLabel:'Vyer och avgränsningar', filterTitle:'Avgränsa', close:'Stäng', selected:'Valt', lTol:'Näringsgren', lPalvelu:'Serviceklass',
   hAsk:'Fråga och föreslå', ask:`<p>Saknas någon uppgift, är något oklart eller hittade du ett fel? Berätta hur sidan kunde förbättras: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> eller ${ulos(ISSUES_URL,'issues på GitHub')}. Varje förslag läses, förr eller senare 😁</p><p>Sidan har gjorts av Oskari Summanen. Mer om upphovsmannen: ${ulos('https://summanen.org','summanen.org')}.</p>`,
   kMore:(tos,rivit,ka,tol,tilit)=>`${tos} verifikat · ${rivit} rader · genomsnittlig rad ${ka} · ${tol} näringsgrenar · ${tilit} konton · beloppen moms 0 %`,
@@ -1090,6 +1099,7 @@ en:{
   gh8:'When reading the figures', g8:`<ul><li>From 2023 onwards social and health services no longer belong to the city, so purchases drop clearly.</li><li>The home municipality does not tell where the work is done. A nationwide company appears in the municipality of its head office.</li><li>The body and result area for 2025 are partly estimated. Estimated rows are marked with an asterisk.</li><li>The supplier's industry and municipality describe the present situation, not the situation at the time of the invoice.</li><li>An invoice shows the sum, not the unit price or which contract the purchase is based on.</li><li>Procurement thresholds and the obligation to tender do not show in the invoices. Thresholds currently in force: ${ulos('https://www.hankinnat.fi/mika-julkinen-hankinta/kynnysarvot','hankinnat.fi (in Finnish)')}.</li><li>More detailed explanations and sources are under <a href="#tietoa">About the data</a>.</li></ul>`,
   gh9:'Language, appearance and keyboard', g9:`<ul><li>Change the language with the FI, SV and EN buttons in the top bar. The names of accounts, industries and bodies are always shown in Finnish.</li><li>The moon button switches to the dark appearance. On a narrow screen the links are behind the menu button.</li><li>The page can be used with the keyboard alone: Tab moves the focus, Enter or Space selects, the arrow keys change the tab and Esc closes the supplier panel.</li><li>On a phone the tables show only the most important columns. All columns are visible on a wider screen.</li></ul>`,
   gh0:'Welcome', g0:`<p>This page was made so that information about the city's purchases would be easily available to everyone. The @@EN_CITY@@ publishes its purchase invoices as open data, but it is laborious to see the whole picture from spreadsheet files. Here you can browse the same information: what the city buys, from whom and for how much.</p><p>The page was made with the people of @@EN_NIMI@@ in mind, especially entrepreneurs. You can see what the city buys in your industry, who it buys from now and where there could be demand for what you offer.</p><p class="napit"><a class="btn" href="#sisalto" data-nakyma="yhteenveto">Open the summary</a><a class="btn toinen" href="#sisalto" data-nakyma="toimittaja">Find a company</a><a class="btn toinen" href="#sisalto" data-nakyma="kehitys">See the trends</a></p>`,
+  mViews:'Views', mSite:'Site', mData:'Data', mSource:'Original data on the city’s page', mOther:'Other', mLog:'Changelog', mReport:'Report an error or suggest', mAuthor:'Author’s site summanen.org',
   compare:'Comparison', home:'Front page', navSup:'Suppliers', navGuide:'Site guide', navKunnat:'Municipalities', navSite:'Site', filterBtn:n=>n? `Filter (${n})` : 'Filter', showN:n=>`Show ${n} suppliers`, sideLabel:'Views and filters', filterTitle:'Filter', close:'Close', selected:'Selected', lTol:'Industry', lPalvelu:'Service class',
   hAsk:'Ask and suggest', ask:`<p>Is some information missing, is something unclear or did you find an error? Tell us how the page could be improved: <a href="mailto:oskari@summanen.org">oskari@summanen.org</a> or ${ulos(ISSUES_URL,'GitHub issues')}. Every suggestion is read, sooner or later 😁</p><p>The page was made by Oskari Summanen. More about the author: ${ulos('https://summanen.org','summanen.org')}.</p>`,
   kMore:(tos,rivit,ka,tol,tilit)=>`${tos} vouchers · ${rivit} rows · average row ${ka} · ${tol} industries · ${tilit} accounts · amounts VAT 0%`,
@@ -1561,7 +1571,8 @@ function naytaNakyma(){
   const eiRajauksia= S.view==='toimittaja'||S.view==='ohje';
   $('rajaus').hidden=$('rajaimet').hidden=$('rajaaPalkki').hidden=eiRajauksia; if(eiRajauksia) suljeRajaus(false);
   $('hero').hidden= S.view!=='ohje'; $('h1piilo').hidden= S.view==='ohje';   // iso otsikko vain aloituksessa, muualla otsikko on vain ruudunlukijalle
-  for(const n of NAKYMAT){ const on=S.view===n; $('p-'+n).hidden=!on; const tab=$('t-'+n); tab.setAttribute('aria-selected',on); tab.tabIndex=on?0:-1; }
+  for(const n of NAKYMAT){ const on=S.view===n; $('p-'+n).hidden=!on; const tab=$('t-'+n); tab.setAttribute('aria-selected',on); tab.tabIndex=on?0:-1;
+    const va=document.querySelector(`#valikko a[data-nakyma="${n}"]`); if(va){ if(on) va.setAttribute('aria-current','page'); else va.removeAttribute('aria-current'); } }
 }
 NAKYMAT.forEach((n,i)=>{ const tab=$('t-'+n);
   tab.onclick=()=>{ S.view=n; update(); };

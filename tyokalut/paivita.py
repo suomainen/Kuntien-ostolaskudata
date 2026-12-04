@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.9.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.10.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -582,11 +582,12 @@ def navipuu_etusivu():
 
 
 def valikkolinkit(kunta):
-    """Kapean näytön valikon lisälinkit kunnan sivulla: etusivu, sen työkalut ja muut kunnat."""
-    osat = [('../index.html', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', '<span data-t="compare">Vertailu</span>'),
-            ('../index.html#nakyma=toimittajahaku', '<span data-t="navSup">Toimittajat</span>')]
-    osat += [(f'../{k["polku"]}index.html', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
-    return '\n      '.join(f'<li class="vainvalikko"><a href="{osoite}">{teksti}</a></li>' for osoite, teksti in osat)
+    """Kunnan sivun valikon Sivusto-osa: etusivu, sen työkalut ja muut kunnat."""
+    osat = [('../index.html', 'house', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', 'balance-scale', '<span data-t="compare">Vertailu</span>'),
+            ('../index.html#nakyma=toimittajahaku', 'magnifying-glass-tilted-left', '<span data-t="navSup">Toimittajat</span>'),
+            ('../index.html#nakyma=opas', 'open-book', '<span data-t="navGuide">Sivuston ohje</span>')]
+    osat += [(f'../{k["polku"]}index.html', 'classical-building', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
+    return '\n      '.join(f'<li><a href="{osoite}">{kuvake(ik)}{teksti}</a></li>' for osoite, ik, teksti in osat)
 
 
 def kuntamerkit(kunta):

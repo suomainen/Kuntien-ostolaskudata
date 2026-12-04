@@ -129,7 +129,7 @@ const kohdistus = sivu => sivu.evaluate(() => { const a = document.activeElement
   await k.click('#teema'); await k.waitForTimeout(200);
   tarkista(await k.evaluate(() => !document.documentElement.dataset.teema && getComputedStyle(document.body).backgroundColor === 'rgb(245, 247, 251)'), 'paluu vaaleaan ulkoasuun');
   await k.setViewportSize({ width: 1400, height: 900 });
-  await avaa(k, '#vuosi=2023&tili=4340'); await k.click('#valikko a[data-nakyma="ohje"]'); await k.waitForTimeout(300);
+  await avaa(k, '#vuosi=2023&tili=4340'); await k.click('#menuBtn'); await k.click('#valikko a[data-nakyma="ohje"]'); await k.waitForTimeout(300);
   const nav = await k.evaluate(() => ({ hash: location.hash, view: S.view, f: document.activeElement.id, vuosi: Y[S.year], tili: S.tilil !== null }));
   tarkista(nav.view === 'ohje' && nav.f === 't-ohje' && !nav.hash.includes('vuosi=') && !nav.hash.includes('tili=') && nav.vuosi === 2023 && nav.tili, 'yläpalkin linkki vaihtaa välilehden; ohjeen osoitteessa ei ole vuotta eikä rajauksia, mutta ne pysyvät muistissa', JSON.stringify(nav));
   await k.click('#t-toimittaja'); await k.waitForTimeout(300); const tn = await k.evaluate(() => location.hash);
