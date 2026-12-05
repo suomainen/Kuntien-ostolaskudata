@@ -26,6 +26,16 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 
 ## Ominaisuudet
 
+### Etusivu
+
+- Esittely: mistä on kyse ja kortti jokaiselle kunnalle (uusimman vuoden ostot, muutos edelliseen vuoteen ja trendiviiva)
+- Vertailu: kuntien ostot, toimittajamäärät, oman kunnan ja Varsinais-Suomen osuus, ostot asukasta kohden ja tiliryhmät rinnakkain vuosittain sekä toimittajat, joilta ostaa useampi kunta
+- Toimittajat: kaikki toimittajat, joilla on Y-tunnus. Rajaukset ostajakunnan, vuosien, summan (liukuri), toimialan ja toimittajan kotikunnan mukaan, kartta toimittajien kotikunnista, toimialat palkkeina, enintään neljän toimittajan vertailu ja lataus CSV-tiedostona. Valitusta toimittajasta näkyvät ostot vuosittain ja kunnittain, sijoitus, laskurivit, ostot asukasta kohden ja suurimmat tilit.
+- Sivuston ohje
+- Sama vasen valikko ja ylävalikko joka sivulla; kunnat ovat valikossa haitareina
+
+### Kunnan sivu
+
 - Vuosivalinta 2020–2025 ja vuosien välinen vertailu
 - Tunnusluvut: ostot yhteensä, toimittajien ja tositteiden määrä, keskimääräinen rivi, paikallisten ja maakunnallisten toimittajien osuus
 - Ostot kuukausittain tositepäivämäärän mukaan. Kuukauden voi valita kaaviosta tai pudotusvalikosta, jolloin koko raportti rajautuu siihen.
@@ -175,7 +185,7 @@ Sivu julkaistaan GitHub Pagesissa, joten GitHub vastaa palvelimista ja niiden p�
 Riippuvuuksia on vähän, ja kaikki ovat kehitystyökaluja:
 
 - Python (`requirements.txt`): pandas, numpy ja openpyxl, joilla `paivita.py` kokoaa sivun
-- npm (`package.json`): Playwright ja axe-core, joilla `tarkista_sivu.js` testaa valmiin sivun
+- npm (`package.json`): Playwright ja axe-core, joilla `tarkista_sivu.js` ja `tarkista_kunnat.js` testaavat valmiit sivut, sekä `@iconify-json/fluent-emoji-flat`, josta valikoiden kahdeksan kuvaketta on poimittu tiedostoon `tyokalut/kuvakkeet.json`
 
 Niitä seurataan kahdella tavalla:
 
@@ -204,13 +214,27 @@ Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
 ## Miten sivu on tehty
 
-Sivu on tehty yhdessä Clauden kanssa, Anthropicin tekoälyavustajalla, jota käytettiin Claude-sovelluksen Cowork-tilassa. Koko työ tehtiin parin kahvimukillisen aikana.
+Sivut on tehty yhdessä Clauden kanssa, Anthropicin tekoälyavustajalla, jota käytettiin Claude-sovelluksen Cowork-tilassa.
 
 ## Lisätietoa
 
 - [Kuntien ja kuntayhtymien ostolaskudatan avaamisen ohje](https://www.kuntaliitto.fi/julkaisut/2021/2112-kuntien-ja-kuntayhtymien-ostolaskudatan-avaamisen-ohje) (Kuntaliitto 2021)
 - [Kuntien ja kuntayhtymien ostolaskut](https://www.kuntaliitto.fi/talous/kirjanpito-ja-tilinpaatos/kuntien-ja-kuntayhtymien-ostolaskut) (Kuntaliitto)
 - [Kuntien ostolaskujen ja muiden asiakirjojen julkisuus](https://www.kuntaliitto.fi/laki/julkisuus-ja-tietosuoja/kunnille-saapuvat-tietopyynnot/kuntien-ostolaskujen-ja-muiden-asiakirjojen-julkisuus) (Kuntaliitto)
+
+## Kolmannen osapuolen tiedostot ja oikeudet
+
+| Tiedosto | Lähde ja versio | Lisenssi tai oikeus |
+|---|---|---|
+| `tyokalut/rubik-latin.woff2` | Rubik-fontti, latin-osajoukko | SIL Open Font License 1.1 |
+| `tyokalut/kuvakkeet.json` | Fluent Emoji Flat, `@iconify-json/fluent-emoji-flat` 1.2.6 | MIT, © Microsoft Corporation |
+| `tyokalut/kartta.json` | Tilastokeskus, kunnat ja maakunnat 2025, 1:4 500 000 | CC BY 4.0 |
+| `tyokalut/vakiluvut.json` | Tilastokeskus, StatFin, väestö 31.12. | CC BY 4.0 |
+| `tyokalut/prh_valimuisti.json` | PRH, YTJ:n avoin data | PRH:n avoimen datan käyttöehdot |
+| `tyokalut/palveluluokat.json` | Valtiokonttori, kuntien palveluluokitus | avoin koodisto |
+| Ostolaskudata sivuilla | Paimion, Liedon ja Kaarinan kaupungit | avoin data; Lieto CC BY 4.0 |
+
+Kuntien logoja tai vaakunoita ei käytetä.
 
 ## Lisenssi
 

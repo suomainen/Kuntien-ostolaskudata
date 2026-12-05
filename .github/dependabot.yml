@@ -18,7 +18,9 @@ updates:
       python:
         patterns: ["*"]
 
-  # npm: Playwright ja axe-core (package.json), joilla tarkista_sivu.js testaa valmiin sivun
+  # npm: Playwright ja axe-core (package.json), joilla selaintarkistukset testaavat valmiit sivut, sekä
+  # @iconify-json/fluent-emoji-flat, josta valikoiden kuvakkeet on poimittu tiedostoon tyokalut/kuvakkeet.json.
+  # Kuvakepaketin pull request päivittää vain package.json-tiedoston: kuvakkeet poimitaan tarvittaessa uudelleen käsin.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

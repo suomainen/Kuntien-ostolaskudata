@@ -2,6 +2,12 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.10.1
+
+- Jakotiedot täydennetty: etusivulle sivuston nimi, kielet, kuvan koko ja kuvateksti sekä X-kortin tiedot, kuntien sivuille X-kortin kuvateksti.
+- Repoon `robots.txt`, joka osoittaa sivukarttaan.
+- Valikoiden kuvakkeiden lähdepaketti on kirjattu tiedostoon `package.json`, jotta Dependabot seuraa sitä. README:ssä on taulukko kolmannen osapuolen tiedostoista ja oikeuksista.
+
 ## 3.10.0
 
 - Kuntien sivuilla on sama ylävalikkorakenne kuin etusivulla: oikean yläkulman valikossa ovat näkymät, sivuston muut sivut ja kunnat, tieto aineistosta ja alkuperäinen aineisto, lähdekoodi, muutosloki, virheilmoitukset ja tekijän sivu. Yläpalkin erilliset linkit Ohje, Tietoa aineistosta ja Lähdekoodi siirtyivät valikkoon.

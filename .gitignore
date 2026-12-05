@@ -1,7 +1,39 @@
+# Kuntien lähdetiedostot ja koonnin sivutuotteet (vain omalla koneella)
 lahdedata/
 tyokalut/tunnistamattomat_*.csv
+
+# Käyttöjärjestelmä
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# OneDrive
+*.tmp
+~$*
+
+# Editorit
+.vscode/
+.idea/
+*.swp
+*~
+
+# Riippuvuudet ja välimuistit
+node_modules/
 __pycache__/
 *.pyc
-
 .pytest_cache/
-node_modules/
+.cache/
+
+# Ympäristömuuttujat ja salaisuudet
+.env
+.env.*
+*.key
+*.pem
+
+# Lokit, varmuuskopiot ja siirtopaketit
+*.log
+*.bak
+*.orig
+*.bundle
