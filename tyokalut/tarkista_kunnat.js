@@ -50,7 +50,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
         muut: [...document.querySelectorAll('.puu details:not(.nyt)')].map(d => d.querySelectorAll('a').length + ':' + d.open).join(), kuvakkeet: document.querySelectorAll('.puu svg.kuvake[aria-hidden="true"]').length,
         vuodet: Y.join(), summa: Math.round(DATA.rows.reduce((a, r) => a + r[6], 0) / 100) }));
       tarkista(t.title.includes(k.fi.gen) && t.koti === k.koti && t.nykyinen === k.koti, 'otsikko ja kuntavalinta ovat oikean kunnan', JSON.stringify(t));
-      tarkista(t.linkit.join() === '../index.html,../index.html#nakyma=vertailu,../index.html#nakyma=toimittajahaku,../index.html#nakyma=opas', 'sivuvalikon alussa ovat etusivu ja sen työkalut suhteellisina linkkeinä', t.linkit.join());
+      tarkista(t.linkit.join() === '../index.html,../index.html#nakyma=vertailu,../index.html#nakyma=toimittajahaku,../index.html#nakyma=opas,../index.html#nakyma=tietosuoja', 'sivuvalikon alussa ovat etusivu ja sen työkalut suhteellisina linkkeinä', t.linkit.join());
       tarkista(t.muut === '4:false,4:false' && t.kuvakkeet >= 16, 'muut kunnat ovat suljettuina haitareina, joissa on neljä näkymää, ja kuvakkeet ovat koristeita', JSON.stringify(t));
       if (leveys >= 1000) { await s.click('.puu details:not(.nyt) summary'); await s.waitForTimeout(200);
         const h = await s.evaluate(() => { const d = document.querySelector('.puu details:not(.nyt)'); return { auki: d.open, linkki: d.querySelector('a').getAttribute('href'), nakyy: d.querySelector('a').offsetParent !== null }; });
@@ -59,7 +59,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
       await avaa(s, k.polku, '#nakyma=yhteenveto'); await s.click('#menuBtn'); await s.waitForTimeout(200);
       const vk = await s.evaluate(() => ({ auki: getComputedStyle(document.getElementById('valikko')).display !== 'none', linkit: [...document.querySelectorAll('#valikko a')].map(a => a.getAttribute('href')), nykyinen: (document.querySelector('#valikko [aria-current]') || { dataset: {} }).dataset.nakyma,
         palkissa: [...document.querySelectorAll('.topbar .wrap > a, .topbar .wrap > .nav a')].filter(a => a.offsetParent && !a.closest('#valikko')).map(a => a.id || a.className), yli: document.documentElement.scrollWidth - innerWidth }));
-      tarkista(vk.auki && vk.nykyinen === 'yhteenveto' && vk.linkit.length === 16 && vk.linkit.includes('../index.html') && vk.linkit.includes('#tietoa') && vk.linkit.includes(k.lahdesivu) && vk.linkit.some(l => l.includes('CHANGELOG')) && vk.yli <= 0, 'kunnan sivun valikossa ovat näkymät, sivusto, aineisto ja muut linkit kaikilla leveyksillä', JSON.stringify(vk));
+      tarkista(vk.auki && vk.nykyinen === 'yhteenveto' && vk.linkit.length === 17 && vk.linkit.includes('../index.html#nakyma=tietosuoja') && vk.linkit.includes('#tietoa') && vk.linkit.includes(k.lahdesivu) && vk.linkit.some(l => l.includes('CHANGELOG')) && vk.yli <= 0, 'kunnan sivun valikossa ovat näkymät, sivusto, aineisto ja muut linkit kaikilla leveyksillä', JSON.stringify(vk));
       await axe(s, 'valikko auki'); await s.keyboard.press('Escape');
       await avaa(s, k.polku, '#nakyma=yhteenveto&vuosi=2024');
       const lisat = await s.evaluate(() => ({ muutos: (document.querySelector('#kpis .muutos') || {}).textContent, spark: !!document.querySelector('#kpis .spark'), tyhja: document.getElementById('tyhjaTila').hidden }));
@@ -79,11 +79,11 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
   for (const leveys of [1280, 375, 320]) {
     console.log(`\nEtusivu ${leveys} px`);
     const s = await uusi(leveys);
-    for (const kieli of ['fi', 'sv', 'en']) for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) {
+    for (const kieli of ['fi', 'sv', 'en']) for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas', 'tietosuoja']) {
       await avaa(s, '', `#nakyma=${nakyma}&kieli=${kieli}`); await axe(s, `${nakyma}, ${kieli}`); const yli = await ylivuoto(s); tarkista(yli <= 0, `ei sivuttaisvieritystä: ${nakyma}, ${kieli}`, String(yli));
     }
     await s.evaluate(() => document.querySelector('#kielet [data-kieli="fi"]').click());
-    for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
+    for (const nakyma of ['esittely', 'vertailu', 'toimittajahaku', 'opas', 'tietosuoja']) { await avaa(s, '', '#nakyma=' + nakyma); await s.click('#teema'); await s.waitForTimeout(200); await axe(s, `tumma ulkoasu, ${nakyma}`); await s.click('#teema'); }
     await avaa(s, '', '');
     const e = await s.evaluate(() => ({ nakyma: S.view, h1: [...document.querySelectorAll('h1')].filter(h => h.offsetParent).length, kortit: document.querySelectorAll('.kuntakortti').length,
       linkit: [...document.querySelectorAll('.kuntakortti a')].map(a => a.getAttribute('href')).join(), hash: location.hash, nykyinen: document.querySelector('#nakymat [aria-current]').dataset.nakyma,
@@ -96,6 +96,17 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     await s.goBack(); await s.waitForTimeout(300); tarkista(await s.evaluate(() => S.view === 'esittely' && !document.getElementById('p-esittely').hidden), 'selaimen Takaisin palaa esittelyyn');
     await s.click('#p-esittely a[data-nakyma="opas"]'); await s.waitForTimeout(300);
     tarkista(await s.evaluate(() => S.view === 'opas' && document.activeElement.tagName === 'H1'), 'esittelyn painike avaa ohjeen ja siirtää kohdistuksen otsikkoon');
+    await s.click('footer a[data-nakyma="tietosuoja"]'); await s.waitForTimeout(300);
+    const ts = await s.evaluate(() => ({ nakyma: S.view, hash: location.hash, title: document.title, kortit: document.querySelectorAll('#p-tietosuoja .card').length,
+      posti: [...document.querySelectorAll('#p-tietosuoja a[href^="mailto:"]')].length, kirjaamot: [...document.querySelectorAll('#p-tietosuoja .kirjaamot a')].map(a => a.getAttribute('href')).join(),
+      kuntaan: document.getElementById('p-tietosuoja').textContent.includes('ota yhteyttä kuntaan') && !document.getElementById('p-tietosuoja').textContent.includes('piilotetaan kuukauden'), valikossa: !!document.querySelector('#valikko a[data-nakyma="tietosuoja"]') }));
+    tarkista(ts.nakyma === 'tietosuoja' && ts.hash === '#nakyma=tietosuoja' && ts.title.includes('tietosuoja') && ts.kortit === 6 && ts.posti >= 5 && ts.kirjaamot === 'mailto:kirjaamo@paimio.fi,mailto:kirjaamo@lieto.fi,mailto:kirjaamo@kaarina.fi' && ts.kuntaan && ts.valikossa,
+      'alatunnisteen linkki avaa tietosuojaselosteen, joka ohjaa nimen poistopyynnöt kuntien kirjaamoihin', JSON.stringify(ts));
+    await avaa(s, '', '#nakyma=tietosuoja&kieli=sv');
+    tarkista(await s.evaluate(() => { const x = document.getElementById('p-tietosuoja').textContent; return document.querySelector('#p-tietosuoja h1').textContent === 'Dataskydd' && !/ ja |avautuu|tietosuojaval/.test(x); }), 'tietosuojaseloste on käännetty ruotsiksi');
+    await avaa(s, '', '#nakyma=tietosuoja&kieli=en');
+    tarkista(await s.evaluate(() => { const x = document.getElementById('p-tietosuoja').textContent; return document.querySelector('#p-tietosuoja h1').textContent === 'Privacy' && !/ ja |avautuu|[äö]/.test(x); }), 'tietosuojaseloste on käännetty englanniksi');
+    await avaa(s, '', '');
     await avaa(s, '', '#nakyma=vertailu&vuosi=2021');
     const v = await s.evaluate(() => ({ vuosi: Y[S.year], kpi: document.querySelectorAll('#kpit .kpi').length, rivit: document.querySelectorAll('#yhteiset tbody tr').length,
       linkki: document.querySelector('#yhteiset small a').getAttribute('href') }));
@@ -178,7 +189,7 @@ const ylivuoto = sivu => sivu.evaluate(() => document.documentElement.scrollWidt
     const mv = await s.evaluate(() => ({ auki: !document.getElementById('valikko').hidden && document.getElementById('menuBtn').getAttribute('aria-expanded') === 'true', fokus: document.activeElement.closest('#valikko') !== null,
       linkit: [...document.querySelectorAll('#valikko a')].map(a => a.getAttribute('href')), nykyinen: document.querySelector('#valikko [aria-current]').dataset.nakyma, yli: document.documentElement.scrollWidth - innerWidth }));
     tarkista(mv.auki && mv.fokus && mv.nykyinen === 'esittely' && mv.yli <= 0, 'valikko aukeaa näppäimistöllä, kohdistus siirtyy siihen ja nykyinen näkymä on merkitty', JSON.stringify(mv));
-    tarkista(mv.linkit.length === 23 && ['paimio/index.html#nakyma=ohje', 'lieto/index.html#nakyma=yhteenveto', 'kaarina/index.html#nakyma=toimittaja'].every(l => mv.linkit.includes(l)) && mv.linkit.filter(l => l.startsWith('#nakyma=')).length === 4 && mv.linkit.some(l => l.includes('lieto.fi')) && mv.linkit.some(l => l.includes('CHANGELOG')), 'valikossa ovat näkymät, kuntien sivut, alkuperäiset aineistot ja muut linkit', mv.linkit.join(' '));
+    tarkista(mv.linkit.length === 24 && mv.linkit.includes('#nakyma=tietosuoja') && ['paimio/index.html#nakyma=ohje', 'lieto/index.html#nakyma=yhteenveto', 'kaarina/index.html#nakyma=toimittaja'].every(l => mv.linkit.includes(l)) && mv.linkit.filter(l => l.startsWith('#nakyma=')).length === 5 && mv.linkit.some(l => l.includes('lieto.fi')) && mv.linkit.some(l => l.includes('CHANGELOG')), 'valikossa ovat näkymät, kuntien sivut, alkuperäiset aineistot ja muut linkit', mv.linkit.join(' '));
     await s.keyboard.press('Escape'); await s.waitForTimeout(100); tarkista(await s.evaluate(() => document.getElementById('valikko').hidden && document.activeElement.id === 'menuBtn'), 'Esc sulkee valikon ja palauttaa kohdistuksen painikkeeseen');
     await s.click('#menuBtn'); await s.click('#valikko a[data-nakyma="vertailu"]'); await s.waitForTimeout(300);
     tarkista(await s.evaluate(() => S.view === 'vertailu' && document.getElementById('valikko').hidden && document.activeElement.tagName === 'H1'), 'valikon linkki avaa näkymän, sulkee valikon ja siirtää kohdistuksen otsikkoon');

@@ -32,6 +32,7 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 - Vertailu: kuntien ostot, toimittajamäärät, oman kunnan ja Varsinais-Suomen osuus, ostot asukasta kohden ja tiliryhmät rinnakkain vuosittain sekä toimittajat, joilta ostaa useampi kunta
 - Toimittajat: kaikki toimittajat, joilla on Y-tunnus. Rajaukset ostajakunnan, vuosien, summan (liukuri), toimialan ja toimittajan kotikunnan mukaan, kartta toimittajien kotikunnista, toimialat palkkeina, enintään neljän toimittajan vertailu ja lataus CSV-tiedostona. Valitusta toimittajasta näkyvät ostot vuosittain ja kunnittain, sijoitus, laskurivit, ostot asukasta kohden ja suurimmat tilit.
 - Sivuston ohje
+- Tietosuojaseloste: kävijöistä ei kerätä tietoja; nimen poistamista pyydetään kunnalta, ja sivusto noudattaa kunnan aineistoa
 - Sama vasen valikko ja ylävalikko joka sivulla; kunnat ovat valikossa haitareina
 
 ### Kunnan sivu
@@ -130,6 +131,10 @@ Toimittajien kunta, maakunta, päätoimiala ja yhtiömuoto haettiin Y-tunnuksell
 ## Päivittäminen
 
 Sivut kootaan kansion `tyokalut` skriptillä: `python tyokalut/paivita.py`. Skripti tarkistaa kuntien sivuilta uudet vuodet, lataa aineistot, ajaa Paimion arvioinnin takautuvan testin ja kokoaa kaikkien kuntien sivut ja vertailusivun. Yhden kunnan voi koota antamalla sen nimen: `python tyokalut/paivita.py lieto`. Kuntien asetukset ja tekstit ovat tiedostossa `tyokalut/kunnat.json`. Testit ajetaan komennolla `python -m pytest tyokalut`. Tarkemmat ohjeet ovat tiedostossa [tyokalut/LUEMINUT.md](tyokalut/LUEMINUT.md).
+
+## Tietosuoja
+
+Sivuilla ei ole evästeitä, kävijäseurantaa eikä ulkoisia latauksia. Kuntien aineistossa voi olla toiminimiä, joiden nimi on yrittäjän oma nimi, joten etusivulla on tietosuojaseloste (`index.html#nakyma=tietosuoja`). Sen linjaukset ovat: virheet korjataan vastaamaan kunnan aineistoa, ja nimen poistamista pyydetään kunnalta, jonka aineistossa nimi on (selosteessa ovat kuntien kirjaamojen osoitteet tiedostosta `tyokalut/kunnat.json`). Kun kunta korjaa aineistonsa, sivut kootaan uudelleen; ohje on tiedostossa [tyokalut/LUEMINUT.md](tyokalut/LUEMINUT.md#kun-kunta-korjaa-aineistoaan).
 
 ## Saavutettavuus
 

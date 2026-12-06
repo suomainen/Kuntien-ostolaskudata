@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.10.1'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+VERSIO = '3.11.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -557,6 +557,7 @@ def navipuu(kunta):
             f'<a class="pl" href="../index.html#nakyma=vertailu">{kuvake("balance-scale")}<span data-t="compare">Vertailu</span></a>'
             f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittajat</span></a>'
             f'<a class="pl" href="../index.html#nakyma=opas">{kuvake("open-book")}<span data-t="navGuide">Sivuston ohje</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=tietosuoja">{kuvake("locked")}<span data-t="navPriv">Tietosuoja</span></a>'
             '<p class="sideh" data-t="navKunnat">Kunnat</p>')
     loppu, nyt_ohi = '', False
     for avain, k in KUNNAT.items():
@@ -576,7 +577,8 @@ def navipuu_etusivu():
     """Etusivun sivuvalikko: sama rakenne kuin kuntien sivuilla."""
     alku = ''.join(f'<a class="pl" href="#nakyma={n}" data-nakyma="{n}">{kuvake(ik)}<span data-t="{avain}">{nimi}</span></a>' for n, avain, nimi, ik in (
         ('esittely', 'home', 'Etusivu', 'house'), ('vertailu', 'vVertailu', 'Vertailu', 'balance-scale'),
-        ('toimittajahaku', 'vToimPitka', 'Toimittajat', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book')))
+        ('toimittajahaku', 'vToimPitka', 'Toimittajat', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book'),
+        ('tietosuoja', 'navPriv', 'Tietosuoja', 'locked')))
     return alku + '<p class="sideh" data-t="navKunnat">Kunnat</p>' + ''.join(
         f'<details class="pk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())
 
@@ -585,7 +587,8 @@ def valikkolinkit(kunta):
     """Kunnan sivun valikon Sivusto-osa: etusivu, sen työkalut ja muut kunnat."""
     osat = [('../index.html', 'house', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', 'balance-scale', '<span data-t="compare">Vertailu</span>'),
             ('../index.html#nakyma=toimittajahaku', 'magnifying-glass-tilted-left', '<span data-t="navSup">Toimittajat</span>'),
-            ('../index.html#nakyma=opas', 'open-book', '<span data-t="navGuide">Sivuston ohje</span>')]
+            ('../index.html#nakyma=opas', 'open-book', '<span data-t="navGuide">Sivuston ohje</span>'),
+            ('../index.html#nakyma=tietosuoja', 'locked', '<span data-t="navPriv">Tietosuoja</span>')]
     osat += [(f'../{k["polku"]}index.html', 'classical-building', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
     return '\n      '.join(f'<li><a href="{osoite}">{kuvake(ik)}{teksti}</a></li>' for osoite, ik, teksti in osat)
 
@@ -744,6 +747,7 @@ def kokoa_vertailu(luvut, vuodet):
     for merkki, arvo in (('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')),
                          ('__FONT__', base64.b64encode((HERE / 'rubik-latin.woff2').read_bytes()).decode()),
                          ('/*__LIIKE__*/', (HERE / 'liike.js').read_text(encoding='utf-8')),
+                         ('__KIRJAAMOT__', ''.join(f'<li><span data-kunta="{k["koti"]}">{k["koti"]}</span>: <a href="mailto:{k["kirjaamo"]}">{k["kirjaamo"]}</a></li>' for k in KUNNAT.values())),
                          ('__KUNNAT__', '\n    '.join(f'<details class="mk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())),
                          ('__PUU__', navipuu_etusivu()),
                          ('__MAP__', (HERE / 'kartta.json').read_text(encoding='utf-8')),

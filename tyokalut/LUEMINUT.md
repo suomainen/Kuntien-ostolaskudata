@@ -90,9 +90,19 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 "2026": "https://www.paimio.fi/uploads/2027/06/xxxxxxxx-ostolaskut_vuodelta_2026.xlsx"
 ```
 
+## Kun kunta korjaa aineistoaan
+
+Tietosuojaselosteen mukaan toiminimen nimen poistamista pyydetään kunnalta, ja sivusto noudattaa kunnan aineistoa. Skripti lataa vain puuttuvat vuodet, joten korjattu tiedosto ei tule mukaan itsestään:
+
+1. Poista korjatun vuoden tiedosto kansiosta `lahdedata` (Paimio juuressa, muut kansioissa `lieto/` ja `kaarina/`).
+2. Aja `python tyokalut/paivita.py`. Skripti lataa tiedoston uudelleen kunnan sivulta ja kokoaa sivut.
+3. Tarkista selaimessa, ettei nimeä enää löydy, ja julkaise.
+
+Jos kunta julkaisee korjatun tiedoston uudella osoitteella, päivitä osoite tiedostoon `lahteet.json`. Vanhat versiot sivuista jäävät gitin historiaan.
+
 ## Uuden kunnan lisääminen
 
-1. Lisää kunta tiedostoon `kunnat.json`: kansio (`polku`), kotikunnan nimi, lähdesivu, tiedostopääte, hakukuvio uusien vuosien löytämiseen, nimien taivutusmuodot kolmella kielellä, mahdolliset otsikoiden nimet (`nimet`) ja aineiston kuvaus.
+1. Lisää kunta tiedostoon `kunnat.json`: kirjaamon sähköposti (`kirjaamo`, näkyy tietosuojaselosteessa), kansio (`polku`), kotikunnan nimi, lähdesivu, tiedostopääte, hakukuvio uusien vuosien löytämiseen, nimien taivutusmuodot kolmella kielellä, mahdolliset otsikoiden nimet (`nimet`) ja aineiston kuvaus.
 2. Lisää vuosien tiedostojen osoitteet tiedostoon `lahteet.json`.
 3. Aja `python tyokalut/paivita.py <kunta>`. Jos sarakkeita ei tunnisteta, lisää ne `SARAKKEET`-sanakirjaan.
 4. Lisää kunnan nimi etusivun pohjan teksteihin (`juuri_template.html`: johdanto, huomiot, lähteet ja taulukko `gen`) ja tarkistukseen `tarkista_kunnat.js`.

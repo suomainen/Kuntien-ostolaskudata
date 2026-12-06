@@ -2,6 +2,11 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.11.0
+
+- Etusivulle tietosuojaseloste kolmella kielellä (`#nakyma=tietosuoja`): kävijöistä ei kerätä tietoja, miksi aineistossa voi olla toiminimiä, oikeusperuste ja oikeudet. Virheet korjataan vastaamaan kunnan aineistoa. Nimen poistamista pyydetään kunnalta, jonka aineistossa nimi on; selosteessa ovat kuntien kirjaamojen osoitteet, ja sivusto päivitetään, kun kunta on korjannut aineistonsa.
+- Linkki selosteeseen on vasemmassa valikossa, valikkonapin takana ja kaikkien sivujen alatunnisteessa.
+
 ## 3.10.1
 
 - Jakotiedot täydennetty: etusivulle sivuston nimi, kielet, kuvan koko ja kuvateksti sekä X-kortin tiedot, kuntien sivuille X-kortin kuvateksti.

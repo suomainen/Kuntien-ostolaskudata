@@ -1,5 +1,6 @@
 {
   "paimio": {
+    "kirjaamo": "kirjaamo@paimio.fi",
     "polku": "paimio/",
     "koti": "Paimio",
     "lahdesivu": "https://www.paimio.fi/kaupunki-ja-hallinto/talous/",
@@ -31,6 +32,7 @@
     }
   },
   "lieto": {
+    "kirjaamo": "kirjaamo@lieto.fi",
     "polku": "lieto/",
     "koti": "Lieto",
     "lahdesivu": "https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/",
@@ -67,6 +69,7 @@
     }
   },
   "kaarina": {
+    "kirjaamo": "kirjaamo@kaarina.fi",
     "polku": "kaarina/",
     "koti": "Kaarina",
     "lahdesivu": "https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut",
