@@ -30,9 +30,9 @@
 <meta name="twitter:image" content="__URL__og-kuva.jpg">
 <meta name="twitter:image:alt" content="Kuntien ostolaskudata: Paimio, Lieto ja Kaarina. Mitä kunta ostaa, keneltä ja kuinka paljon.">
 <script>
-// Vanhat Paimion sivun linkit (rajaukset osoitteen #-osassa) ohjataan Paimion sivulle. Tämän sivun omat näkymät: esittely, vertailu, toimittajahaku, opas, tietosuoja.
+// Vanhat Paimion sivun linkit (rajaukset osoitteen #-osassa) ohjataan Paimion sivulle. Tämän sivun omat näkymät: esittely, vertailu, toimittajahaku, investoinnit, opas, tietosuoja.
 (function(){ var h=location.hash, p=new URLSearchParams(h.slice(1)), muu=false;
-  if(['esittely','vertailu','toimittajahaku','opas','tietosuoja'].indexOf(p.get('nakyma'))>=0) return;
+  if(['esittely','vertailu','toimittajahaku','investoinnit','opas','tietosuoja'].indexOf(p.get('nakyma'))>=0) return;
   p.forEach(function(v,k){ if(k!=='kieli') muu=true; });
   if(muu) location.replace('paimio/index.html'+h); })();
 try{ if(localStorage.getItem('paimio-ostolaskut-teema')==='tumma') document.documentElement.dataset.teema='tumma'; }catch(e){}
@@ -264,6 +264,41 @@ footer a{color:var(--ink)}
 #tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 10px;border-radius:6px;font-size:13px;z-index:50;display:none;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #tip b{font-weight:600}
 .kuntakortti:hover{border-color:var(--accent)}
+/* Investoinnit-näkymä */
+.ivalinnat{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 6px}
+.ivalinnat .years{margin:0}
+.chart .merkki{stroke:var(--edge);stroke-dasharray:4 4}
+.chart text.merkki{fill:var(--muted);stroke:none;font-size:11px}
+.chart .viite{stroke:var(--edge);stroke-width:1.5;stroke-dasharray:2 3}
+.chart text.viite{fill:var(--muted);stroke:none;font-size:11px}
+.sarjat i.katko{background:none;border-radius:0;width:0;height:14px;border-left:2px dashed var(--edge);margin-right:8px;vertical-align:-2px}
+details.itaulu{margin-top:12px}
+details.itaulu>summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:13px;padding:6px 0;width:max-content;max-width:100%}
+details.itaulu>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+details.itaulu[open]>summary{margin-bottom:8px}
+.ipalkit{display:flex;flex-direction:column;gap:10px;margin:4px 0 10px}
+.ipalkit .ir{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.ipalkit .ir>span:first-child{font-weight:600;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ipalkki{display:flex;gap:2px;height:18px;border-radius:5px;overflow:hidden;background:var(--tint)}
+.ipalkki i{display:block;height:100%;min-width:2px;transition:flex-grow .26s cubic-bezier(0.16, 1, 0.3, 1)}
+.ivari{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0;flex:none}
+td .ivari{vertical-align:-1px}
+.ilinkit{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+.isuod{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 10px}
+.isuod label{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 180px;max-width:280px;min-width:0}
+.isuod select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--input-line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+.ihuom{font-size:13px;color:var(--muted);margin:10px 0 0}
+.kpi.ikortti .v{font-size:24px}
+td .spark{width:84px;height:22px}
+@media (max-width:860px){
+  .topbar .nakymat{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:7px;margin-bottom:-7px;-webkit-overflow-scrolling:touch}
+  .topbar .nakymat::-webkit-scrollbar{display:none}
+  .topbar .nakymat a{flex:none;white-space:nowrap}
+  .topbar .nakymat a:focus-visible{outline-offset:-3px}
+  .topbar .nakymat.oik{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .topbar .nakymat.vas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+  .topbar .nakymat.vas.oik{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -272,11 +307,13 @@ footer a{color:var(--ink)}
 <nav class="topbar" id="topbar" aria-label="Päävalikko" data-ta="aria-label:topbarLabel"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc233"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-width="7"><path stroke="#7a4d00" d="M47 22a16 16 0 1 0 0 26M14 33h22M14 41h22"/><path stroke="url(#eg)" d="M44 19a16 16 0 1 0 0 26M11 30h22M11 38h22"/></g></svg><span data-t="brand">Kuntien ostolaskudata</span></a>
   <button class="copybtn" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg><span class="pitka" id="copyText">Kopioi linkki tähän näkymään</span><span class="lyhyt" id="copyShort">Kopioi linkki</span></button>
+  <!-- kapealla näytöllä vieritettävä nauha: osoitteet index.html#…, jotta axe ei tulkitse näkyvistä vieritettyjä linkkejä ohituslinkeiksi -->
   <div class="nakymat" id="nakymat">
-    <a href="#nakyma=esittely" data-nakyma="esittely" data-t="vEsittely">Esittely</a>
-    <a href="#nakyma=vertailu" data-nakyma="vertailu" data-t="vVertailu">Vertailu</a>
-    <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku" data-t="vToim">Toimittajat</a>
-    <a href="#nakyma=opas" data-nakyma="opas" data-t="vOpas">Ohje</a>
+    <a href="index.html#nakyma=esittely" data-nakyma="esittely" data-t="vEsittely">Esittely</a>
+    <a href="index.html#nakyma=vertailu" data-nakyma="vertailu" data-t="vVertailu">Vertailu</a>
+    <a href="index.html#nakyma=toimittajahaku" data-nakyma="toimittajahaku" data-t="vToim">Toimittajat</a>
+    <a href="index.html#nakyma=investoinnit" data-nakyma="investoinnit" data-t="navInv">Investoinnit</a>
+    <a href="index.html#nakyma=opas" data-nakyma="opas" data-t="vOpas">Ohje</a>
   </div>
   <a class="versio" href="https://github.com/suomainen/Kuntien-ostolaskudata/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="sr" data-t="version">Versio</span> <span aria-hidden="true">v</span>__VERSION__<span class="sr" data-t="nt"> (avautuu uuteen välilehteen)</span></a>
   <button class="teemanappi" id="teema" type="button" aria-pressed="false" aria-label="Tumma ulkoasu" title="Tumma ulkoasu" data-ta="aria-label:dark;title:dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
@@ -291,6 +328,7 @@ footer a{color:var(--ink)}
     <a href="#nakyma=esittely" data-nakyma="esittely">__K:house__<span data-t="vEsittely">Esittely</span></a>
     <a href="#nakyma=vertailu" data-nakyma="vertailu">__K:balance-scale__<span data-t="vVertailu">Vertailu</span></a>
     <a href="#nakyma=toimittajahaku" data-nakyma="toimittajahaku">__K:magnifying-glass-tilted-left__<span data-t="vToimPitka">Toimittajat</span></a>
+    <a href="#nakyma=investoinnit" data-nakyma="investoinnit">__K:building-construction__<span data-t="navInv">Investoinnit</span></a>
     <a href="#nakyma=opas" data-nakyma="opas">__K:open-book__<span data-t="vOpas">Ohje</span></a>
     <hr>
     <p data-t="mKunnat">Kuntien sivut</p>
@@ -330,9 +368,10 @@ footer a{color:var(--ink)}
       <ol>
         <li data-t="eAloita1">Avaa kunnan sivu yllä olevasta kortista. Sivulla näet vuoden ostot, toimittajat, tilit ja kartan.</li>
         <li data-t="eAloita2">Vertailussa näet kunnat rinnakkain ja toimittajat, joilta ostaa useampi kunta.</li>
+        <li data-t="eAloita4">Investoinneissa näet, paljonko kunnat investoivat, mihin ja miten investoinnit rahoitetaan, sekä suurimmat hankkeet.</li>
         <li data-t="eAloita3">Ohjeessa kerrotaan, mitä sivuilla voi tehdä ja mitä luvuista kannattaa tietää.</li>
       </ol>
-      <div class="napit"><a class="nappi" href="#nakyma=vertailu" data-nakyma="vertailu" data-t="eVertaa">Vertaa kuntia</a><a class="nappi toinen" href="#nakyma=opas" data-nakyma="opas" data-t="eLue">Lue ohje</a></div>
+      <div class="napit"><a class="nappi" href="#nakyma=vertailu" data-nakyma="vertailu" data-t="eVertaa">Vertaa kuntia</a><a class="nappi toinen" href="#nakyma=investoinnit" data-nakyma="investoinnit" data-t="eInv">Katso investoinnit</a><a class="nappi toinen" href="#nakyma=opas" data-nakyma="opas" data-t="eLue">Lue ohje</a></div>
     </section>
   </div>
   </div>
@@ -365,7 +404,7 @@ footer a{color:var(--ink)}
     <section class="card">
       <div class="note"><strong data-t="noteH">Huomioita vertailusta</strong>
         <ul>
-          <li data-t="n1">Kunnat julkaisevat ostolaskunsa eri rajauksilla. Kaarinan aineistossa ovat mukana investoinnit mutta eivät avustukset. Liedon aineistossa ovat mukana avustukset. Paimion aineisto sisältää palvelujen, aineiden, tarvikkeiden ja tavaroiden ostot sekä vuokrat ja muut toimintakulut.</li>
+          <li data-t="n1">Kunnat julkaisevat ostolaskunsa eri rajauksilla. Investointien laskut ovat mukana kaikissa kolmessa aineistossa, ja ne tunnistaa I-alkuisesta palveluluokasta. Liedon aineistossa ovat mukana avustukset, Kaarinan aineistosta ne on poistettu. Paimion aineisto sisältää palvelujen, aineiden, tarvikkeiden ja tavaroiden ostot sekä vuokrat ja muut toimintakulut.</li>
           <li data-t="n2">Kunnat ovat erikokoisia. Euromäärien sijaan kannattaa verrata osuuksia, kehitystä ja ostoja asukasta kohden. Väkiluku on vuoden lopun tilanne (Tilastokeskus).</li>
           <li data-t="n3">Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi siirtyivät Varsinais-Suomen hyvinvointialueelle, mikä näkyy kaikissa kolmessa kunnassa ostojen selvänä laskuna.</li>
           <li data-t="n4">Yhteiset toimittajat tunnistetaan Y-tunnuksella. Liedon anonymisoimat toiminimet ja toimittajat ilman Y-tunnusta eivät ole mukana.</li>
@@ -434,17 +473,91 @@ footer a{color:var(--ink)}
   </div>
   </div>
 
+  <div id="p-investoinnit" hidden>
+  <h1 tabindex="-1" data-t="iH1">Investoinnit</h1>
+  <p class="lead" data-t="iLead">Paljonko Paimio, Lieto ja Kaarina investoivat, mihin ja miten investoinnit rahoitetaan? Luvut ovat kuntien tilinpäätöksistä vuodesta 2015 alkaen. Erikokoisia kuntia kannattaa verrata asukasta kohden.</p>
+  <div class="grid">
+    <div id="iTyhja" class="card" hidden></div>
+    <div id="iKortit" style="display:contents"></div>
+    <section class="card">
+      <h2 id="iVuodetH" data-t="iVuodetH">Investoinnit vuosittain</h2>
+      <p class="sub" data-t="iVuodetSub">Investointimenot ovat kaikki investointien menot. Nettoinvestoinneissa niistä on vähennetty valtionosuudet ja muut rahoitusosuudet sekä omaisuuden myyntitulot.</p>
+      <div class="ivalinnat"><div class="years" role="group" id="iSarja" aria-label="Luku" data-ta="aria-label:iSarjaL"></div><div class="years" role="group" id="iMittari" aria-label="Mittari" data-ta="aria-label:iMitL"></div></div>
+      <div class="chart" id="iKaavio"></div><ul class="sarjat" id="iSelite"></ul>
+      <details class="itaulu"><summary data-t="iTaulu">Luvut taulukkona</summary><div class="tblwrap" tabindex="0" role="region" aria-labelledby="iVuodetH"><table id="iVuodet"></table></div></details>
+    </section>
+    <section class="card">
+      <h2 id="iRahH" data-t="iRahH">Miten investoinnit rahoitetaan</h2>
+      <p class="sub" id="iRahSub"></p>
+      <div class="ivalinnat"><div class="years" role="group" id="iRah" aria-label="Tunnusluku" data-ta="aria-label:iRahL"></div></div>
+      <div class="chart" id="iRahKaavio"></div><ul class="sarjat" id="iRahSelite"></ul>
+      <div class="otsrivi" style="margin-top:18px"><h3 id="iRahTH" style="font-size:15px;margin:0;color:var(--head)"></h3>
+        <div class="isuod" style="margin:0"><label><span data-t="iVuosiL">Vuosi</span><select id="iVuosi"></select></label></div></div>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="iRahTH"><table id="iRahTaulu"></table></div>
+    </section>
+    <section class="card">
+      <h2 id="iKertH" data-t="iKertH">Investoinnit yhteensä</h2>
+      <p class="sub" data-t="iKertSub">Investointimenot yhteenlaskettuina. Asukasta kohden luku on vuosittaisten asukasta kohden laskettujen investointien summa. Palkki kertoo, mikä kunta on investoinut eniten asukasta kohden.</p>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="iKertH"><table id="iKert"></table></div>
+    </section>
+    <section class="card c6">
+      <h2 id="iLuokatH"></h2>
+      <p class="sub" data-t="iLuokatSub">Investointien toteuma hankkeiden luokan mukaan. Palkki näyttää kunnan investointien jakautumisen, taulukko euroa asukasta kohden ja osuuden.</p>
+      <div class="ipalkit" id="iLuokatPalkit" aria-hidden="true"></div><div class="legend" id="iLuokatSelite" aria-hidden="true"></div>
+      <details class="itaulu" open><summary data-t="iTaulu">Luvut taulukkona</summary><div class="tblwrap" tabindex="0" role="region" aria-labelledby="iLuokatH"><table id="iLuokat"></table></div></details>
+    </section>
+    <section class="card c6">
+      <h2 id="iLajitH"></h2>
+      <p class="sub" data-t="iLajitSub">Investointimenot taseen omaisuuslajin mukaan, osuus kunnan kaikista omaisuuslajeista. Kuntien omat luokittelut eivät vaikuta tähän, joten se on vertailukelpoisin jako.</p>
+      <div class="ipalkit" id="iLajitPalkit" aria-hidden="true"></div><div class="legend" id="iLajitSelite" aria-hidden="true"></div>
+      <details class="itaulu" open><summary data-t="iTaulu">Luvut taulukkona</summary><div class="tblwrap" tabindex="0" role="region" aria-labelledby="iLajitH"><table id="iLajit"></table></div></details>
+    </section>
+    <section class="card">
+      <h2 id="iHankH" data-t="iHankH">Suurimmat hankkeet</h2>
+      <p class="sub" id="iHankSub"></p>
+      <div class="isuod"><label><span data-t="iKuntaL">Kunta</span><select id="iKunta"></select></label><label><span data-t="iLuokkaL">Luokka</span><select id="iLuokka"></select></label></div>
+      <p class="ihuom" id="iHankN" role="status" style="margin:0 0 10px"></p>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="iHankH"><table id="iHank"></table></div>
+    </section>
+    <section class="card">
+      <h2 id="iToimH" data-t="iToimH">Investointien toimittajat</h2>
+      <p class="sub" id="iToimSub"></p>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="iToimH"><table id="iToim"></table></div>
+      <p class="more" id="iToimMore"></p>
+    </section>
+    <section class="card">
+      <h2 id="iKatH" data-t="iKatH">Kuinka suuri osa investoinneista näkyy ostolaskuissa</h2>
+      <p class="sub" data-t="iKatSub">Ostolaskuaineiston investoinnit suhteessa tilinpäätöksen investointimenoihin. Kaikki investoinnit eivät ole ostolaskuja (esimerkiksi maa-alueet, osakkeet ja oma työ), ja laskun ja kirjauksen vuosi voi poiketa. Viiva tarkoittaa, ettei vuodelta ole ostolaskujen investointitietoa.</p>
+      <div class="tblwrap" tabindex="0" role="region" aria-labelledby="iKatH"><table id="iKat"></table></div>
+    </section>
+    <section class="card">
+      <div class="note"><strong data-t="iNoteH">Huomioita investoinneista</strong>
+        <ul>
+          <li data-t="iN1">Talousluvut vuosilta 2015–2020 ovat Tilastokeskuksen ja vuodesta 2021 alkaen Valtiokonttorin kuntien taloustietopalvelun (CC BY 4.0). Lähteen vaihtuminen voi näkyä kaavioissa pienenä hyppäyksenä.</li>
+          <li data-t="iN2">Hankkeet on koottu kuntien tilinpäätöksistä. Kunnat raportoivat ne eri tavoin: Paimio raportoi määrärahat tiliryhmittäin eikä hankkeittain, ja Kaarinan luvut ovat nettoja eli niistä on vähennetty rahoitusosuudet.</li>
+          <li data-t="iN3">Vuonna 2023 sosiaali- ja terveydenhuolto sekä pelastustoimi siirtyivät hyvinvointialueelle, ja niiden investoinnit siirtyivät samalla pois kuntien luvuista.</li>
+          <li data-t="iN4">Euroa asukasta kohden on laskettu vuoden lopun (31.12.) väkiluvulla.</li>
+          <li data-t="iN5">Investointien toimittajat ovat kunkin kunnan 40 suurinta toimittajaa ostolaskujen investoinneissa. Toimittajat yhdistetään kuntien kesken Y-tunnuksella.</li>
+          <li data-t="iN6">Sivu on tehty tekoälyavustajan avulla, joten tiedoissa voi olla virheitä. Tarkista olennaiset tiedot kuntien tilinpäätöksistä.</li>
+        </ul>
+        <p style="margin:10px 0 0" id="iLahteet"></p>
+      </div>
+    </section>
+  </div>
+  </div>
+
   <div id="p-opas" hidden>
   <h1 tabindex="-1" data-t="oH1">Ohje</h1>
   <p class="lead" data-t="oLead">Sivustolla on oma sivu jokaiselle kunnalle ja kuntien vertailu. Tässä kerrotaan, mitä niillä voi tehdä.</p>
   <div class="grid">
     <section class="card c6 teksti">
       <h2 data-t="oKuntaH">Kunnan sivu</h2>
-      <p data-t="oKunta0">Kunnan sivulla on neljä näkymää.</p>
+      <p data-t="oKunta0">Kunnan sivulla on viisi näkymää.</p>
       <ul>
         <li data-t="oKunta1"><strong>Yhteenveto:</strong> valitun vuoden ostot, suurimmat toimittajat, tilit, toimialat ja kartta toimittajien kotikunnista.</li>
         <li data-t="oKunta2"><strong>Kehitys:</strong> kaikki vuodet rinnakkain, uudet ja poistuneet toimittajat sekä paikallisten toimittajien osuus.</li>
         <li data-t="oKunta3"><strong>Toimittaja:</strong> yhden toimittajan ostot koko ajalta vuosittain ja tileittäin.</li>
+        <li data-t="oKunta6"><strong>Investoinnit:</strong> kunnan investoinnit vuosittain, hankkeet ja investointien rahoitus.</li>
         <li data-t="oKunta4"><strong>Ohje:</strong> kunnan sivun tarkempi käyttöohje ja tiedot kunnan aineistosta.</li>
       </ul>
       <p data-t="oKunta5">Lähes kaikkea voi napsauttaa: kun valitset toimittajan, tilin, kunnan kartalta tai kuukauden kaaviosta, koko sivu rajautuu siihen. Rajaukset tallentuvat osoitteeseen, joten näkymän voi jakaa kopioimalla linkin.</p>
@@ -463,7 +576,14 @@ footer a{color:var(--ink)}
         <li data-t="oKys4">Myykö sama yritys useammalle kunnalle? Vertailu, Yhteiset toimittajat.</li>
         <li data-t="oKys5">Kuinka paljon kunnat ovat ostaneet yritykseltä yhteensä? Toimittajat.</li>
         <li data-t="oKys6">Mistä päin toimittajat ovat ja ketkä myyvät usealle kunnalle? Toimittajat: kartta ja rajaukset.</li>
+        <li data-t="oKys7">Paljonko kunnat investoivat asukasta kohden ja mihin? Investoinnit.</li>
       </ul>
+    </section>
+    <section class="card c6 teksti">
+      <h2 data-t="oInvH">Investoinnit</h2>
+      <p data-t="oInv1">Investoinnit-näkymä vertaa kuntien investointeja vuodesta 2015 alkaen: investointimenot euroina ja asukasta kohden, investointien rahoitus, mihin investoidaan, suurimmat hankkeet ja suurimmat investointien toimittajat. Valinnat tallentuvat osoitteeseen.</p>
+      <p data-t="oInv2">Luvut ovat kuntien tilinpäätöksistä (Tilastokeskus 2015–2020, Valtiokonttori 2021 alkaen), ja hankkeet on koottu kuntien tilinpäätöksistä. Kunnat raportoivat hankkeensa eri tavoin, joten hankkeiden vertailu on suuntaa antava.</p>
+      <div class="napit"><a class="nappi toinen" href="#nakyma=investoinnit" data-nakyma="investoinnit" data-t="eInv">Katso investoinnit</a></div>
     </section>
     <section class="card c6 teksti">
       <h2 data-t="oTietH">Hyvä tietää luvuista</h2>
@@ -590,7 +710,7 @@ sv:{chg:(p,y)=>`${p} från ${y}`, tyhjHaku:'Töm sökningen', lKuntaCol:'Kommun'
   lead:'Inköpsfakturorna i Pemar, Lundo och S:t Karins i samma vy. På varje kommuns egen sida kan man granska inköpen närmare.', year:'År', compare:'Jämförelse',
   hYears:'Inköp per år', sYears:'Inköpen i kommunens material totalt, moms 0 %. Kommunernas material är inte helt jämförbara, se anmärkningarna.', sRyhma:'Inköp enligt bokföringens kontogrupp och andel av kommunens inköp.',
   fSup:'Leverantör eller FO-nummer', lMin:'Köpare', min2:'Minst två kommuner', min3:'Alla tre kommuner', noteH:'Anmärkningar om jämförelsen',
-  n1:'Kommunerna publicerar sina inköpsfakturor med olika avgränsningar. S:t Karins material omfattar investeringar men inte understöd. Lundos material omfattar understöd. Pemars material omfattar inköp av tjänster, material, förnödenheter och varor samt hyror och övriga verksamhetskostnader.',
+  n1:'Kommunerna publicerar sina inköpsfakturor med olika avgränsningar. Fakturor för investeringar ingår i alla tre materialen och känns igen på serviceklass som börjar med I. Lundos material omfattar understöd, i S:t Karins material har de tagits bort. Pemars material omfattar inköp av tjänster, material, förnödenheter och varor samt hyror och övriga verksamhetskostnader.',
   n2:'Kommunerna är olika stora. I stället för eurobelopp lönar det sig att jämföra andelar, utveckling och inköp per invånare. Folkmängden avser läget vid årets slut (Statistikcentralen).',
   n3:'Från och med 2023 överfördes social- och hälsovården samt räddningsväsendet till Egentliga Finlands välfärdsområde, vilket syns som en tydlig minskning av inköpen i alla tre kommunerna.',
   n4:'Gemensamma leverantörer identifieras med FO-nummer. De firmor som Lundo har anonymiserat och leverantörer utan FO-nummer ingår inte.',
@@ -639,7 +759,7 @@ en:{chg:(p,y)=>`${p} from ${y}`, tyhjHaku:'Clear the search', lKuntaCol:'Municip
   lead:'The purchase invoices of Paimio, Lieto and Kaarina in one view. Each municipality’s own page lets you browse the purchases in more detail.', year:'Year', compare:'Comparison',
   hYears:'Purchases by year', sYears:'Total purchases in the municipality’s data, VAT 0%. The municipalities’ data are not fully comparable, see the notes.', sRyhma:'Purchases by bookkeeping account group and share of the municipality’s purchases.',
   fSup:'Supplier or Business ID', lMin:'Buyers', min2:'At least two municipalities', min3:'All three municipalities', noteH:'Notes on the comparison',
-  n1:'The municipalities publish their purchase invoices with different scopes. Kaarina’s data includes investments but not grants. Lieto’s data includes grants. Paimio’s data contains purchases of services, materials, supplies and goods as well as rents and other operating expenses.',
+  n1:'The municipalities publish their purchase invoices with different scopes. Invoices for investments are included in all three datasets and can be recognised by a service class starting with I. Lieto’s data includes grants, while Kaarina has removed them. Paimio’s data contains purchases of services, materials, supplies and goods as well as rents and other operating expenses.',
   n2:'The municipalities differ in size. Compare shares, development and purchases per resident rather than euro amounts. Population is the year-end figure (Statistics Finland).',
   n3:'From 2023 onwards social and health services and rescue services were transferred to the Wellbeing Services County of Southwest Finland, which shows as a clear drop in purchases in all three municipalities.',
   n4:'Shared suppliers are identified by Business ID. The sole traders anonymised by Lieto and suppliers without a Business ID are not included.',
@@ -647,11 +767,97 @@ en:{chg:(p,y)=>`${p} from ${y}`, tyhjHaku:'Clear the search', lKuntaCol:'Municip
   n6:'The page was made with the help of an AI assistant, so the information may contain errors. Check anything essential against the municipalities’ original data.',
   foot1:'Sources: <a href="https://www.paimio.fi/kaupunki-ja-hallinto/talous/">City of Paimio</a>, <a href="https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/">Town of Lieto</a> (CC BY 4.0) and <a href="https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut">City of Kaarina</a>, purchase invoice data. Supplier information: PRH / YTJ open data. Population: Statistics Finland.',
   foot2:'An unofficial page for viewing open data published by the municipalities, not a publication of the municipalities.', updated:'Updated', foot3:'Compiled by Oskari Summanen', footCode:'Source code on GitHub'}};
+Object.assign(T.fi,{titleI:'Kuntien ostolaskudata: investoinnit', iSarjaMenot:'Investointimenot', iSarjaNetto:'Nettoinvestoinnit', iMitA:'€/asukas', iMitE:'Euroa', iKaavio:(s,m)=>`${s} vuosittain, ${m}`,
+  iMerkLahdeL:'Lähde vaihtuu', iMerkLahde:'2021: lähde vaihtuu Tilastokeskuksesta Valtiokonttoriin', iMerkSoteL:'Sote-siirto', iMerkSote:'2023: sote-palvelut siirtyivät hyvinvointialueelle',
+  iKorttiV:y=>`Investointimenot ${y}`, iPerAs:'Asukasta kohden', iTulo:'Investointien tulorahoitus', iPoistot:'Investoinnit poistoista', iLaina:'Lainakanta asukasta kohden', iAvaa:k=>`Avaa ${k} investoinnit`,
+  iRahTulo:'Tulorahoitus', iRahPoistot:'Investoinnit / poistot', iRahLaina:'Lainakanta €/asukas', iRahKaavio:n=>`${n} vuosittain`,
+  iRahSubTulo:'Investointien tulorahoitus kertoo, kuinka suuren osan omarahoitteisista investoinneista kunta kattoi vuosikatteella: vuosikate / (investointimenot − rahoitusosuudet) × 100. Yli 100 % tarkoittaa, että investoinnit rahoitettiin tulorahoituksella, alle 100 % että tarvittiin lainaa, kassavaroja tai myyntituloja.',
+  iRahSubPoistot:'Investointimenot suhteessa poistoihin. Poistot kuvaavat omaisuuden kulumista: yli 100 % tarkoittaa, että kunta investoi enemmän kuin omaisuus kuluu, alle 100 % että omaisuutta ei uusita kulumisen tahtia.',
+  iRahSubLaina:'Lainakanta vuoden lopussa asukasta kohden. Investoinnit, joita vuosikate ei kata, rahoitetaan usein lainalla.',
+  iViiteTulo:'100 %: investoinnit katettu tulorahoituksella', iViitePoistot:'100 %: investoinnit yhtä suuret kuin poistot', iRahTH:y=>`Tunnusluvut ${y}`,
+  iColMenotAs:'Investointimenot €/as.', iColNettoAs:'Nettoinvestoinnit €/as.', iColVkAs:'Vuosikate €/as.', iColTulo:'Tulorahoitus', iColPoistot:'Investoinnit / poistot', iColLaina:'Lainakanta €/as.',
+  iKertAs:(a,b)=>`${a}–${b} €/asukas`, iKertE:(a,b)=>`${a}–${b} yhteensä`, iLuokatH:(a,b)=>`Mihin investoidaan ${a}–${b}`, iLuokka:'Luokka', iYht:'Yhteensä',
+  iLuokat:['Talonrakennus','Kadut ja muu infra','Vesihuolto','Liikunta ja viheralueet','Maa-alueet','Irtain omaisuus','Osakkeet ja osuudet','Muut'],
+  iLajitH:(a,b)=>`Omaisuuslajit ${a}–${b}`, iLaji:'Omaisuuslaji', iLajit:['Rakennukset','Kiinteät rakenteet ja laitteet','Maa- ja vesialueet','Koneet ja kalusto','Muut aineelliset hyödykkeet','Aineettomat hyödykkeet','Osakkeet ja osuudet'],
+  iHankSub:(a,b)=>`Kuntien suurimmat investointihankkeet yhdessä listassa toteuman ${a}–${b} mukaan. Paimio raportoi määrärahat tiliryhmittäin, ja Kaarinan luvut ovat nettoja. Kunnan nimestä pääset kunnan sivun Investoinnit-näkymään.`,
+  iKaikkiK:'Kaikki kunnat', iKaikkiL:'Kaikki luokat', iHankN:(n,e)=>`${n} hanketta, toteuma yhteensä ${e}`, iColHanke:'Hanke', iColVuodet:'Vuosittain', iColTot:(a,b)=>`Toteuma ${a}–${b} €`, iHankLinkki:k=>`${k} investoinnit`, iEiHank:'Valinnoilla ei löytynyt hankkeita.', iTyhj:'Tyhjennä valinnat',
+  iToimSub:(a,b)=>`Ostolaskuaineiston investoinnit ${a}–${b} toimittajittain kaikista kunnista yhteensä. Toimittajan nimestä pääset sen tietoihin Toimittajat-näkymässä.`, iColToim:'Toimittaja', iColOstajia:'Ostajia', iToimMore:(a,b)=>`Näytetään ${a} suurinta / ${b}.`,
+  iEiTalous:'Kuntien talouslukuja ei ole saatavilla.', iLahteetL:'Lähteet', iLahteetH:'Hankkeet: kuntien tilinpäätökset.'});
+Object.assign(T.sv,{titleI:'Kommunernas inköpsfakturor: investeringar', navInv:'Investeringar', iH1:'Investeringar',
+  iLead:'Hur mycket investerar Pemar, Lundo och S:t Karins, i vad och hur finansieras investeringarna? Siffrorna kommer från kommunernas bokslut från och med 2015. Kommuner av olika storlek jämförs bäst per invånare.',
+  iVuodetH:'Investeringar per år', iVuodetSub:'Investeringsutgifterna är alla utgifter för investeringar. I nettoinvesteringarna har statsandelar och andra finansieringsandelar samt försäljningsinkomster av tillgångar dragits av.', iTaulu:'Siffrorna i tabellform', iSarjaL:'Tal', iMitL:'Mått', iRahL:'Nyckeltal',
+  iSarjaMenot:'Investeringsutgifter', iSarjaNetto:'Nettoinvesteringar', iMitA:'€/invånare', iMitE:'Euro', iKaavio:(s,m)=>`${s} per år, ${m}`,
+  iMerkLahdeL:'Källan byts', iMerkLahde:'2021: källan byts från Statistikcentralen till Statskontoret', iMerkSoteL:'Vårdreformen', iMerkSote:'2023: social- och hälsovården överfördes till välfärdsområdet',
+  iKorttiV:y=>`Investeringsutgifter ${y}`, iPerAs:'Per invånare', iTulo:'Intern finansiering av investeringar', iPoistot:'Investeringar av avskrivningar', iLaina:'Lånestock per invånare', iAvaa:k=>`Öppna investeringarna för ${k}`,
+  iRahH:'Hur investeringarna finansieras', iRahTulo:'Intern finansiering', iRahPoistot:'Investeringar / avskrivningar', iRahLaina:'Lånestock €/invånare', iRahKaavio:n=>`${n} per år`,
+  iRahSubTulo:'Den interna finansieringen av investeringar visar hur stor del av de självfinansierade investeringarna kommunen täckte med årsbidraget: årsbidrag / (investeringsutgifter − finansieringsandelar) × 100. Över 100 % betyder att investeringarna finansierades med interna medel, under 100 % att det behövdes lån, kassamedel eller försäljningsinkomster.',
+  iRahSubPoistot:'Investeringsutgifterna i förhållande till avskrivningarna. Avskrivningarna beskriver tillgångarnas förslitning: över 100 % betyder att kommunen investerar mer än tillgångarna slits, under 100 % att tillgångarna inte förnyas i samma takt som de slits.',
+  iRahSubLaina:'Lånestocken vid årets slut per invånare. Investeringar som årsbidraget inte täcker finansieras ofta med lån.',
+  iViiteTulo:'100 %: investeringarna täcks med interna medel', iViitePoistot:'100 %: investeringarna lika stora som avskrivningarna', iRahTH:y=>`Nyckeltal ${y}`, iVuosiL:'År',
+  iColMenotAs:'Investeringsutgifter €/inv.', iColNettoAs:'Nettoinvesteringar €/inv.', iColVkAs:'Årsbidrag €/inv.', iColTulo:'Intern finansiering', iColPoistot:'Investeringar / avskrivningar', iColLaina:'Lånestock €/inv.',
+  iKertH:'Investeringar totalt', iKertSub:'Investeringsutgifterna sammanräknade. Talet per invånare är summan av de årliga investeringarna per invånare. Stapeln visar vilken kommun som har investerat mest per invånare.',
+  iKertAs:(a,b)=>`${a}–${b} €/invånare`, iKertE:(a,b)=>`${a}–${b} totalt`,
+  iLuokatH:(a,b)=>`Vad investeras i ${a}–${b}`, iLuokatSub:'Investeringarnas utfall enligt projektens klass. Stapeln visar hur kommunens investeringar fördelar sig, tabellen euro per invånare och andelen.', iLuokka:'Klass', iYht:'Totalt',
+  iLuokat:['Husbyggnad','Gator och övrig infrastruktur','Vattenförsörjning','Idrott och grönområden','Markområden','Lös egendom','Aktier och andelar','Övrigt'],
+  iLajitH:(a,b)=>`Tillgångsslag ${a}–${b}`, iLajitSub:'Investeringsutgifterna enligt tillgångsslag i balansräkningen, andel av kommunens alla tillgångsslag. Kommunernas egna klassificeringar påverkar inte detta, så det är den mest jämförbara fördelningen.', iLaji:'Tillgångsslag',
+  iLajit:['Byggnader','Fasta konstruktioner och anordningar','Mark- och vattenområden','Maskiner och inventarier','Övriga materiella tillgångar','Immateriella tillgångar','Aktier och andelar'],
+  iHankH:'De största projekten', iHankSub:(a,b)=>`Kommunernas största investeringsprojekt i en lista enligt utfallet ${a}–${b}. Pemar rapporterar anslagen per kontogrupp, och S:t Karins siffror är netto. Via kommunens namn kommer du till vyn Investeringar på kommunens sida. Projektnamnen är på finska.`,
+  iKuntaL:'Kommun', iLuokkaL:'Klass', iKaikkiK:'Alla kommuner', iKaikkiL:'Alla klasser', iHankN:(n,e)=>`${n} projekt, utfall totalt ${e}`, iColHanke:'Projekt', iColVuodet:'Per år', iColTot:(a,b)=>`Utfall ${a}–${b} €`, iHankLinkki:k=>`Investeringarna för ${k}`, iEiHank:'Inga projekt hittades med valen.', iTyhj:'Töm valen',
+  iToimH:'Investeringarnas leverantörer', iToimSub:(a,b)=>`Investeringarna i inköpsfakturorna ${a}–${b} per leverantör för alla kommuner sammanlagt. Via leverantörens namn kommer du till dess uppgifter i vyn Leverantörer.`, iColToim:'Leverantör', iColOstajia:'Köpare', iToimMore:(a,b)=>`Visar de ${a} största / ${b}.`,
+  iKatH:'Hur stor del av investeringarna syns i inköpsfakturorna', iKatSub:'Investeringarna i inköpsfakturorna i förhållande till investeringsutgifterna i bokslutet. Alla investeringar är inte inköpsfakturor (till exempel markområden, aktier och eget arbete), och fakturans och bokföringens år kan skilja sig. Ett streck betyder att det inte finns uppgifter om investeringar i inköpsfakturorna för året.',
+  iNoteH:'Anmärkningar om investeringarna',
+  iN1:'Ekonomiska uppgifter för 2015–2020 kommer från Statistikcentralen och från och med 2021 från Statskontorets kommunekonomitjänst (CC BY 4.0). Bytet av källa kan synas som ett litet hopp i diagrammen.',
+  iN2:'Projekten har sammanställts ur kommunernas bokslut. Kommunerna rapporterar dem på olika sätt: Pemar rapporterar anslagen per kontogrupp och inte per projekt, och S:t Karins siffror är netto, det vill säga finansieringsandelarna har dragits av.',
+  iN3:'År 2023 överfördes social- och hälsovården samt räddningsväsendet till välfärdsområdet, och samtidigt försvann deras investeringar ur kommunernas siffror.',
+  iN4:'Euro per invånare har räknats med folkmängden vid årets slut (31.12).',
+  iN5:'Investeringarnas leverantörer är varje kommuns 40 största leverantörer av investeringar i inköpsfakturorna. Leverantörerna förenas mellan kommunerna med FO-nummer.',
+  iN6:'Sidan har gjorts med hjälp av en AI-assistent, så uppgifterna kan innehålla fel. Kontrollera väsentliga uppgifter i kommunernas bokslut.',
+  iEiTalous:'Kommunernas ekonomiska uppgifter är inte tillgängliga.', iLahteetL:'Källor', iLahteetH:'Projekt: kommunernas bokslut.',
+  eAloita4:'I Investeringar ser du hur mycket kommunerna investerar, i vad och hur investeringarna finansieras, samt de största projekten.', eInv:'Se investeringarna',
+  oKunta0:'Kommunens sida har fem vyer.', oKunta6:'<strong>Investeringar:</strong> kommunens investeringar per år, projekt och finansieringen av investeringarna.', oKys7:'Hur mycket investerar kommunerna per invånare och i vad? Investeringar.',
+  oInvH:'Investeringar', oInv1:'Vyn Investeringar jämför kommunernas investeringar från och med 2015: investeringsutgifter i euro och per invånare, finansieringen av investeringarna, vad man investerar i, de största projekten och de största leverantörerna av investeringar. Valen sparas i adressen.',
+  oInv2:'Siffrorna kommer från kommunernas bokslut (Statistikcentralen 2015–2020, Statskontoret från och med 2021), och projekten har sammanställts ur kommunernas bokslut. Kommunerna rapporterar sina projekt på olika sätt, så jämförelsen av projekt är riktgivande.'});
+Object.assign(T.en,{titleI:'Municipal purchase invoices: investments', navInv:'Investments', iH1:'Investments',
+  iLead:'How much do Paimio, Lieto and Kaarina invest, in what and how are the investments financed? The figures come from the municipalities’ financial statements from 2015 onwards. Municipalities of different sizes are best compared per resident.',
+  iVuodetH:'Investments by year', iVuodetSub:'Investment expenditure covers all spending on investments. Net investments deduct state contributions and other financing contributions as well as proceeds from asset sales.', iTaulu:'Figures as a table', iSarjaL:'Figure', iMitL:'Measure', iRahL:'Indicator',
+  iSarjaMenot:'Investment expenditure', iSarjaNetto:'Net investments', iMitA:'€/resident', iMitE:'Euros', iKaavio:(s,m)=>`${s} by year, ${m}`,
+  iMerkLahdeL:'Source changes', iMerkLahde:'2021: the source changes from Statistics Finland to the State Treasury', iMerkSoteL:'Health and social reform', iMerkSote:'2023: health and social services moved to the wellbeing services county',
+  iKorttiV:y=>`Investment expenditure ${y}`, iPerAs:'Per resident', iTulo:'Internal financing of investments', iPoistot:'Investments vs depreciation', iLaina:'Loans per resident', iAvaa:k=>`Open ${k} investments`,
+  iRahH:'How the investments are financed', iRahTulo:'Internal financing', iRahPoistot:'Investments / depreciation', iRahLaina:'Loans €/resident', iRahKaavio:n=>`${n} by year`,
+  iRahSubTulo:'Internal financing of investments shows how much of the self-financed investments the municipality covered with its annual contribution margin: annual margin / (investment expenditure − financing contributions) × 100. Over 100% means the investments were financed from income, under 100% that loans, cash reserves or sales proceeds were needed.',
+  iRahSubPoistot:'Investment expenditure relative to depreciation. Depreciation reflects the wear of assets: over 100% means the municipality invests more than its assets wear out, under 100% that assets are not renewed at the pace they wear out.',
+  iRahSubLaina:'Loan stock at year end per resident. Investments not covered by the annual margin are often financed with loans.',
+  iViiteTulo:'100%: investments covered by internal financing', iViitePoistot:'100%: investments equal to depreciation', iRahTH:y=>`Indicators ${y}`, iVuosiL:'Year',
+  iColMenotAs:'Investment expenditure €/res.', iColNettoAs:'Net investments €/res.', iColVkAs:'Annual margin €/res.', iColTulo:'Internal financing', iColPoistot:'Investments / depreciation', iColLaina:'Loans €/res.',
+  iKertH:'Investments in total', iKertSub:'Investment expenditure added up. The per-resident figure is the sum of the yearly per-resident investments. The bar shows which municipality has invested most per resident.',
+  iKertAs:(a,b)=>`${a}–${b} €/resident`, iKertE:(a,b)=>`${a}–${b} total`,
+  iLuokatH:(a,b)=>`What is invested in ${a}–${b}`, iLuokatSub:'Actual investments by project category. The bar shows how the municipality’s investments are split; the table shows euros per resident and the share.', iLuokka:'Category', iYht:'Total',
+  iLuokat:['Buildings','Streets and other infrastructure','Water supply and sewerage','Sports and green areas','Land','Movable property','Shares and holdings','Other'],
+  iLajitH:(a,b)=>`Asset types ${a}–${b}`, iLajitSub:'Investment expenditure by balance-sheet asset type, as a share of all the municipality’s asset types. The municipalities’ own classifications do not affect this, so it is the most comparable breakdown.', iLaji:'Asset type',
+  iLajit:['Buildings','Fixed structures and equipment','Land and water areas','Machinery and equipment','Other tangible assets','Intangible assets','Shares and holdings'],
+  iHankH:'Largest projects', iHankSub:(a,b)=>`The municipalities’ largest investment projects in one list by actual spending ${a}–${b}. Paimio reports appropriations by account group, and Kaarina’s figures are net. The municipality name takes you to the Investments view on its page. Project names are in Finnish.`,
+  iKuntaL:'Municipality', iLuokkaL:'Category', iKaikkiK:'All municipalities', iKaikkiL:'All categories', iHankN:(n,e)=>`${n} projects, actual spending ${e} in total`, iColHanke:'Project', iColVuodet:'By year', iColTot:(a,b)=>`Actual ${a}–${b} €`, iHankLinkki:k=>`${k} investments`, iEiHank:'No projects match the selection.', iTyhj:'Clear the selection',
+  iToimH:'Investment suppliers', iToimSub:(a,b)=>`Investments in the purchase invoices ${a}–${b} by supplier, all municipalities combined. The supplier’s name takes you to its details in the Suppliers view.`, iColToim:'Supplier', iColOstajia:'Buyers', iToimMore:(a,b)=>`Showing the ${a} largest / ${b}.`,
+  iKatH:'How much of the investments shows in the purchase invoices', iKatSub:'Investments in the purchase invoice data relative to investment expenditure in the financial statements. Not all investments are purchase invoices (for example land, shares and own work), and the invoice year and the booking year may differ. A dash means there is no investment data in the purchase invoices for the year.',
+  iNoteH:'Notes on investments',
+  iN1:'Financial figures for 2015–2020 come from Statistics Finland and from 2021 onwards from the State Treasury’s municipal finance service (CC BY 4.0). The change of source may show as a small jump in the charts.',
+  iN2:'The projects are compiled from the municipalities’ financial statements. The municipalities report them differently: Paimio reports appropriations by account group rather than by project, and Kaarina’s figures are net, meaning financing contributions have been deducted.',
+  iN3:'In 2023 social and health services and rescue services moved to the wellbeing services county, and their investments left the municipalities’ figures at the same time.',
+  iN4:'Euros per resident use the year-end (31 December) population.',
+  iN5:'Investment suppliers are each municipality’s 40 largest suppliers of investments in the purchase invoices. Suppliers are matched across municipalities by Business ID.',
+  iN6:'The page was made with the help of an AI assistant, so the information may contain errors. Check anything essential against the municipalities’ financial statements.',
+  iEiTalous:'Municipal financial figures are not available.', iLahteetL:'Sources', iLahteetH:'Projects: the municipalities’ financial statements.',
+  eAloita4:'Investments shows how much the municipalities invest, in what and how the investments are financed, as well as the largest projects.', eInv:'See investments',
+  oKunta0:'A municipality’s page has five views.', oKunta6:'<strong>Investments:</strong> the municipality’s investments by year, projects and how the investments are financed.', oKys7:'How much do the municipalities invest per resident and in what? Investments.',
+  oInvH:'Investments', oInv1:'The Investments view compares the municipalities’ investments from 2015 onwards: investment expenditure in euros and per resident, how investments are financed, what is invested in, the largest projects and the largest investment suppliers. Your selections are stored in the address.',
+  oInv2:'The figures come from the municipalities’ financial statements (Statistics Finland 2015–2020, State Treasury from 2021), and the projects are compiled from the municipalities’ financial statements. The municipalities report their projects differently, so comparing projects is indicative.'});
 let KIELI='fi', LOC='fi-FI', fmt=new Intl.NumberFormat('fi-FI',{maximumFractionDigits:0});
-const NAKYMAT=['esittely','vertailu','toimittajahaku','opas','tietosuoja'];
+const NAKYMAT=['esittely','vertailu','toimittajahaku','investoinnit','opas','tietosuoja'];
 const T_OLETUS=()=>({tq:'',tk:new Set(K.map((_,j)=>j)),tkm:'jokin',tv:new Set(Y.map((_,i)=>i)),tkoti:null,ttol:null,tzoom:'vs',tn:100,tsum:[0,15]});
 const PORTAAT=[null,1e3,5e3,1e4,2.5e4,5e4,1e5,2e5,3e5,5e5,1e6,2e6,5e6,1e7,5e7,null];   // summaliukurin portaat, päissä ei rajaa
-const S={view:'esittely',year:Y.length-1,q:'',min:2,yt:null,tm:'e',tvert:[],...T_OLETUS()}, tila={sort:'sum',dir:'desc'};
+// Investoinnit-näkymän valinnat: mittari (a = €/asukas, e = euroa), sarja, rahoitustunnusluku, taulukon vuosi, hankkeiden kunta- ja luokkasuodatin
+const I_OLETUS=()=>({im:'a',is:'menot',ir:'tulo',iv:null,ik:null,il:null});
+const S={view:'esittely',year:Y.length-1,q:'',min:2,yt:null,tm:'e',tvert:[],...T_OLETUS(),...I_OLETUS()}, tila={sort:'sum',dir:'desc'};
 const t=(k,...a)=>{ let v=T[KIELI][k]; if(v===undefined) v=T.fi[k]; return typeof v==='function'? v(...a) : v; };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kn=n=>(KIELI!=='fi'&&KUNTA[KIELI][n])||n;
@@ -675,21 +881,24 @@ function lueOsoite(){ const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('kotikunta') && DATA.toimittajat.some(r=>r[2]===h.get('kotikunta'))) S.tkoti=h.get('kotikunta');
   if(h.get('toimiala')){ const i=DATA.toimialat.indexOf(h.get('toimiala')); if(i>=0) S.ttol=i; }
   if(h.get('summa')){ const [a,b]=h.get('summa').split('-'), i=a===''?0:PORTAAT.indexOf(+a), j=b===''||b===undefined?15:PORTAAT.indexOf(+b); if(i>=0&&j>=0&&i<=j) S.tsum=[i,j]; }
-  if(h.get('vertaa')) S.tvert=h.get('vertaa').split(',').filter(y=>TOIM.has(y)).slice(0,4); if(h.get('ostajia')==='3') S.min=3; }
+  if(h.get('vertaa')) S.tvert=h.get('vertaa').split(',').filter(y=>TOIM.has(y)).slice(0,4); if(h.get('ostajia')==='3') S.min=3;
+  if(S.view==='investoinnit') lueInv(h); }
 function osoite(){ const p=new URLSearchParams(); if(S.view!=='esittely') p.set('nakyma',S.view);
   if(S.view==='vertailu'){ p.set('vuosi',Y[S.year]); if(S.q) p.set('haku',S.q); if(S.min===3) p.set('ostajia','3'); }
   if(S.view==='toimittajahaku'){ if(S.yt) p.set('yt',S.yt); if(S.tq) p.set('haku',S.tq); if(S.tm==='a') p.set('mittari','asukas');
     if(S.tk.size<K.length) p.set('kunnat',[...S.tk].sort().map(j=>K[j].avain).join(',')); if(S.tkm==='kaikki') p.set('ostaa','kaikki');
     if(S.tv.size<Y.length) p.set('vuodet',[...S.tv].sort().map(i=>Y[i]).join(',')); if(S.tkoti!==null) p.set('kotikunta',S.tkoti); if(S.ttol!==null) p.set('toimiala',DATA.toimialat[S.ttol]); if(S.tzoom==='fi') p.set('alue','fi');
     if(S.tsum[0]>0||S.tsum[1]<15) p.set('summa',(S.tsum[0]>0?PORTAAT[S.tsum[0]]:'')+'-'+(S.tsum[1]<15?PORTAAT[S.tsum[1]]:'')); if(S.tvert.length) p.set('vertaa',S.tvert.join(',')); }
+  if(S.view==='investoinnit'){ if(S.im==='e') p.set('mittari','euroa'); if(S.is==='netto') p.set('sarja','netto'); if(S.ir!=='tulo') p.set('rahoitus',S.ir);
+    if(S.iv!==null) p.set('vuosi',S.iv); if(S.ik!==null) p.set('kunta',S.ik); if(S.il!==null) p.set('luokka',S.il); }
   if(KIELI!=='fi') p.set('kieli',KIELI); const h=p.toString(); return h? '#'+h : location.pathname+location.search; }
 function tallenna(uusi){ history[uusi?'pushState':'replaceState'](null,'',osoite()); }
 const kl=()=> KIELI!=='fi'? '&kieli='+KIELI : '';
 function naytaNakyma(){
   for(const n of NAKYMAT) $('p-'+n).hidden= n!==S.view;
   document.querySelectorAll('#nakymat a, #sivupuu a[data-nakyma], #valikko a[data-nakyma]').forEach(a=>{ if(a.dataset.nakyma===S.view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  document.title=t({vertailu:'titleV',opas:'titleO',toimittajahaku:'titleT',tietosuoja:'titleS'}[S.view]||'title');
-  piirra();
+  document.title=t({vertailu:'titleV',opas:'titleO',toimittajahaku:'titleT',investoinnit:'titleI',tietosuoja:'titleS'}[S.view]||'title');
+  nakymaNauha(true); piirra();
 }
 function vaihda(n,kohdista){ S.view=n; tallenna(true); naytaNakyma(); scrollTo({top:0,behavior:'instant'}); if(kohdista) $('p-'+n).querySelector('h1').focus(); }
 function kortit(){
@@ -708,16 +917,26 @@ function kaanna(){
   document.querySelectorAll('#valikko [data-lahde]').forEach(a=>{ a.firstChild.textContent=t('lahde',kn(a.dataset.lahde)); });
   const [pv,kk,v]=DATA.built.split('.').map(Number); $('built').textContent= KIELI==='fi'? DATA.built : new Date(v,kk-1,pv).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
 }
-function viivat(el,selite,sarjat,otsikko,muoto=short){
-  const W=Math.max(280,Math.round(el.clientWidth)||800), H=240, L=56, R=20, Tp=14, B=26;
-  const max0=Math.max(1,...sarjat.flatMap(s=>s.vals)), askel=Math.pow(10,Math.floor(Math.log10(max0)))/2, max=Math.ceil(max0/askel)*askel;
-  const x=i=>L+(W-L-R)*i/(Y.length-1||1), y=v=>Tp+(H-Tp-B)*(1-Math.max(0,v)/max); let g='';
-  for(let v=0; v<=max+1e-6; v+=askel*2) g+=`<line class="apu" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${muoto(v)}</text>`;
-  Y.forEach((v,i)=>g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${v}</text>`);
-  sarjat.forEach((s,j)=>{ g+=`<path data-s="${j}" d="${s.vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="${s.vari}" stroke-width="${s.paksu?4:2.5}"${s.paksu?' stroke-dasharray="7 4"':''}/>`+s.vals.map((v,i)=>`<circle data-s="${j}" data-i="${i}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${s.vari}"><title>${esc(s.nimi)} ${Y[i]}: ${muoto(v)}</title></circle>`).join(''); });
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" data-pohja="${y(0).toFixed(1)}" aria-label="${esc(otsikko+'. '+sarjat.map(s=>`${s.nimi}: ${Y[0]} ${muoto(s.vals[0])}, ${Y[Y.length-1]} ${muoto(s.vals[Y.length-1])}`).join('; '))}">${g}</svg>`;
-  selite.innerHTML=sarjat.map(s=>`<li><i style="background:${s.vari}"></i>${esc(s.nimi)}</li>`).join('');
-  ristikko(el,{xs:Y.map((_,i)=>x(i)),yla:Tp,ala:H-B,otsikot:Y.map(String),muoto,sarjat});
+// Viivakaavio. o.x: vaaka-akselin otsikot (oletus Y), o.merkit: pystyviivat [{i,lyhyt,teksti}], o.viite: vaakaviiva {v,teksti}.
+// Puuttuvat arvot (null) jäävät aukoiksi, ja negatiiviset arvot näkyvät nollaviivan alla.
+function viivat(el,selite,sarjat,otsikko,muoto=short,o={}){
+  const X=o.x||Y, W=Math.max(280,Math.round(el.clientWidth)||800), H=240, L=56, R=20, Tp=14, B=26, on=v=>v!==null&&v!==undefined&&isFinite(v);
+  const arvot=sarjat.flatMap(s=>s.vals).filter(on).concat(o.viite?[o.viite.v]:[]);
+  const max0=Math.max(1,...arvot), min0=Math.min(0,...arvot), askel=Math.pow(10,Math.floor(Math.log10(max0-min0)))/2, max=Math.ceil(max0/askel)*askel, min=Math.floor(min0/askel)*askel;
+  const x=i=>L+(W-L-R)*i/(X.length-1||1), y=v=>Tp+(H-Tp-B)*(1-(Math.max(min,v)-min)/(max-min)); let g='';
+  const vali=o.x&&(max-min)/(askel*2)<3? askel : askel*2;   // omissa vuosiakseleissa tiheämmät apuviivat, jos niitä tulisi alle kolme
+  for(let v=Math.ceil(min/vali)*vali; v<=max+1e-6; v+=vali) g+=`<line class="apu" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${muoto(Math.abs(v)<1e-9?0:v)}</text>`;
+  const harva=(W-L-R)/(X.length-1||1)<34;
+  X.forEach((v,i)=>{ if(!harva||(X.length-1-i)%2===0) g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${v}</text>`; });
+  (o.merkit||[]).forEach(m=>{ g+=`<line class="merkki" x1="${x(m.i).toFixed(1)}" x2="${x(m.i).toFixed(1)}" y1="${Tp}" y2="${H-B}"/>`+(W>=640&&m.lyhyt? `<text class="merkki" x="${(x(m.i)+5).toFixed(1)}" y="${Tp+9}">${esc(m.lyhyt)}</text>` : ''); });
+  if(o.viite) g+=`<line class="viite" x1="${L}" x2="${W-R}" y1="${y(o.viite.v).toFixed(1)}" y2="${y(o.viite.v).toFixed(1)}"/>`;
+  sarjat.forEach((s,j)=>{ let d='', edel=false; s.vals.forEach((v,i)=>{ if(!on(v)){ edel=false; return; } d+=(edel?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1); edel=true; });
+    g+=`<path data-s="${j}" d="${d}" fill="none" stroke="${s.vari}" stroke-width="${s.paksu?4:2.5}"${s.paksu?' stroke-dasharray="7 4"':''}/>`+s.vals.map((v,i)=>on(v)? `<circle data-s="${j}" data-i="${i}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${s.vari}"><title>${esc(s.nimi)} ${X[i]}: ${muoto(v)}</title></circle>` : '').join(''); });
+  const ens=s=>s.vals.findIndex(on), viim=s=>{ for(let i=s.vals.length-1;i>=0;i--) if(on(s.vals[i])) return i; return -1; };
+  const kuvaus=otsikko+'. '+sarjat.map(s=>{ const a=ens(s), b=viim(s); return a<0? s.nimi : `${s.nimi}: ${X[a]} ${muoto(s.vals[a])}, ${X[b]} ${muoto(s.vals[b])}`; }).join('; ')+(o.merkit||[]).map(m=>'. '+m.teksti).join('')+(o.viite?'. '+o.viite.teksti:'');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" data-pohja="${y(Math.max(0,min)).toFixed(1)}" aria-label="${esc(kuvaus)}">${g}</svg>`;
+  selite.innerHTML=sarjat.map(s=>`<li><i style="background:${s.vari}"></i>${esc(s.nimi)}</li>`).join('')+(o.merkit||[]).map(m=>`<li><i class="katko"></i>${esc(m.teksti)}</li>`).join('')+(o.viite?`<li><i class="katko"></i>${esc(o.viite.teksti)}</li>`:'');
+  ristikko(el,{xs:X.map((_,i)=>x(i)),yla:Tp,ala:H-B,otsikot:X.map(String),muoto,sarjat});
   viivatLiikkeelle(el);
 }
 const varit=()=>VARIT[tumma()?'tumma':'vaalea'];
@@ -859,8 +1078,132 @@ function lataaCsv(){
   const blob=new Blob(['﻿'+rivit.map(r=>r.map(solu).join(';')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}), a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=`${t('csvNimi')}_${vuosiTeksti().replace(/[^0-9]+/g,'-')}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
+// ---------- investoinnit: kuntien talousluvut (talous), hankkeet (yhteenveto) ja ostolaskujen investoinnit (ostot) ----------
+const IK=K.map((k,j)=>({k,j,t:k.talous&&Array.isArray(k.talous.vuodet)&&k.talous.vuodet.length&&Array.isArray(k.talous.investointimenot)? k.talous : null})).filter(o=>o.t);
+const IVY=[...new Set(IK.flatMap(o=>o.t.vuodet))].sort((a,b)=>a-b);
+const LUOKAT=['talo','infra','vesi','liikunta','maa','irtain','osakkeet','muut'], LAJIT=['rakennukset','kiinteat','maa','koneet','muut','aineettomat','osakkeet'];
+const IVARIT={vaalea:['#0f5ba1','#c2410c','#1b6e3c','#7b3fa0','#a16207','#0e7490','#be185d','#6b7280'],tumma:['#6fb1ee','#ffa366','#7fd6a0','#c9a0e8','#f2c94c','#5fd0e0','#f48fb1','#aab4c0']};
+const ivarit=()=>IVARIT[tumma()?'tumma':'vaalea'];
+const iArvo=(o,sarja,v)=>{ const i=o.t.vuodet.indexOf(v), a=o.t[sarja]; if(i<0||!Array.isArray(a)) return null; const x=a[i]; return x===null||x===undefined||!isFinite(x)? null : +x; };
+const iAs=(o,v)=>{ const a=iArvo(o,'asukkaat',v); return a>0? a : null; };
+const iPerAs=(o,sarja,v)=>{ const e=iArvo(o,sarja,v), a=iAs(o,v); return e===null||a===null? null : e/a; };
+// Tunnusluvut: tulorahoitus % = vuosikate / (investointimenot − rahoitusosuudet), investoinnit / poistot %, lainakanta €/asukas
+const ITUNNUS={ tulo:(o,v)=>{ const m=iArvo(o,'investointimenot',v), r=iArvo(o,'rahoitusosuudet',v)||0, vk=iArvo(o,'vuosikate',v); return m===null||vk===null||m-r<=0? null : vk/(m-r)*100; },
+  poistot:(o,v)=>{ const m=iArvo(o,'investointimenot',v), p=iArvo(o,'poistot',v); return m===null||!(p>0)? null : m/p*100; },
+  laina:(o,v)=>iPerAs(o,'lainakanta',v) };
+const IRAH={tulo:'iRahTulo',poistot:'iRahPoistot',laina:'iRahLaina'};
+const iPros=v=>v===null||v===undefined? '–' : v.toLocaleString(LOC,{maximumFractionDigits:0})+' %';
+const iEur=v=>v===null||v===undefined? '–' : fmt.format(Math.round(v))+' €';
+const iShort=v=>v===null||v===undefined? '–' : short(v);
+const iVuosi=()=> S.iv!==null&&IVY.includes(S.iv)? S.iv : IVY[IVY.length-1];
+const iMerkit=()=>[[2021,'iMerkLahdeL','iMerkLahde'],[2023,'iMerkSoteL','iMerkSote']].map(([v,l,x])=>({i:IVY.indexOf(v),lyhyt:t(l),teksti:t(x)})).filter(m=>m.i>0);
+// Kertymä: euroina summa, asukasta kohden vuosittaisten €/asukas-lukujen summa
+function iKertyma(o,alku){ let e=0, as=0, n=0; for(const v of o.t.vuodet){ if(v<alku) continue; const m=iArvo(o,'investointimenot',v); if(m===null) continue; e+=m; const p=iPerAs(o,'investointimenot',v); if(p!==null){ as+=p; n++; } } return {e,as:n?as:null}; }
+function iLuokkaSummat(o){ const y=o.t.yhteenveto; if(!y||!Array.isArray(y.vuodet)||!Array.isArray(y.luokat)) return null;
+  return LUOKAT.map((_,c)=>{ const r=y.luokat[c]||[]; let e=0, as=0; y.vuodet.forEach((v,i)=>{ const x=+r[i]||0; e+=x; const a=iAs(o,v); if(a) as+=x/a; }); return {e,as}; }); }
+function iLajiSummat(o,alku){ const l=o.t.lajit; if(!l||typeof l!=='object') return null; return LAJIT.map(a=>{ let e=0; o.t.vuodet.forEach((v,i)=>{ if(v>=alku&&Array.isArray(l[a])) e+=+l[a][i]||0; }); return e; }); }
+const iYhtVuodet=()=>{ const v=IK.flatMap(o=>(o.t.yhteenveto&&o.t.yhteenveto.vuodet)||[]); return v.length? [Math.min(...v),Math.max(...v)] : [IVY[0],IVY[IVY.length-1]]; };
+const iHankkeet=()=>IK.flatMap(o=>{ const y=o.t.yhteenveto; return y&&Array.isArray(y.suurimmat)? y.suurimmat.map(r=>({o,nimi:String(r[0]),l:LUOKAT[r[1]]? r[1] : LUOKAT.length-1,e:+r[2]||0,vals:Array.isArray(r[3])?r[3]:[]})) : []; }).sort((a,b)=>b.e-a.e);
+function iToimittajat(){ const m=new Map();
+  for(const o of IK) for(const r of (Array.isArray(o.t.ostot_toimittajat)? o.t.ostot_toimittajat : [])){ const yt=r[1]||null, avain=yt||'n:'+String(r[0]).toLowerCase(); let x=m.get(avain);
+    if(!x){ x={nimi:yt&&TOIM.has(yt)? TOIM.get(yt)[1] : String(r[0]), yt, per:K.map(()=>0)}; m.set(avain,x); } x.per[o.j]+=+r[2]||0; }
+  return [...m.values()].map(x=>({...x,e:x.per.reduce((a,b)=>a+b,0),n:x.per.filter(v=>v>0).length})).sort((a,b)=>b.e-a.e); }
+// Palkki solun taustalle: osuus suurimmasta (0–100 %)
+const iTd=(teksti,p,lisa='')=>`<td class="num${p>0?' osuus':''}"${p>0?` style="--p:${Math.min(100,p).toFixed(1)}%"`:''}${lisa}>${teksti}</td>`;
+const iTh=s=>`<th scope="row" style="position:static;background:none;vertical-align:middle">${s}</th>`;
+const iNappi=(avain,arvo,nyk,teksti)=>`<button type="button" data-${avain}="${arvo}" aria-pressed="${arvo===nyk}">${esc(teksti)}</button>`;
+const iPalkki=(osuudet,nimet,varit)=>{ const s=osuudet.reduce((a,b)=>a+Math.max(0,b),0); return `<span class="ipalkki">${s>0? osuudet.map((v,i)=>v>0?`<i style="flex-grow:${(v/s*1000).toFixed(0)};background:${varit[i]}" title="${esc(nimet[i])} ${pros(v,s)}"></i>`:'').join('') : ''}</span>`; };
+function invKaaviot(){
+  if(!IK.length) return;
+  const as=S.im==='a', sarja=S.is==='netto'? 'nettoinvestoinnit' : 'investointimenot';
+  viivat($('iKaavio'),$('iSelite'),IK.map(o=>({nimi:kn(o.k.koti),vari:varit()[o.j],vals:IVY.map(v=>as? iPerAs(o,sarja,v) : iArvo(o,sarja,v))})),
+    t('iKaavio',t(S.is==='netto'?'iSarjaNetto':'iSarjaMenot'),t(as?'iMitA':'iMitE')),as? iEur : iShort,{x:IVY,merkit:iMerkit()});
+  const f=ITUNNUS[S.ir];
+  viivat($('iRahKaavio'),$('iRahSelite'),IK.map(o=>({nimi:kn(o.k.koti),vari:varit()[o.j],vals:IVY.map(v=>f(o,v))})),
+    t('iRahKaavio',t(IRAH[S.ir])),S.ir==='laina'? iEur : iPros,{x:IVY,merkit:iMerkit(),viite:S.ir==='laina'? null : {v:100,teksti:t(S.ir==='tulo'?'iViiteTulo':'iViitePoistot')}});
+}
+function piirraInv(){
+  const tyhja=!IK.length; $('iTyhja').hidden=!tyhja;
+  document.querySelectorAll('#p-investoinnit .grid > section').forEach(e=>{ e.hidden= tyhja && !e.querySelector('.note'); });
+  if(tyhja){ $('iTyhja').innerHTML=`<div class="tyhja" style="margin:0;border:0">${kuvake('building-construction',36)}<div><b>${t('iEiTalous')}</b></div></div>`; $('iKortit').innerHTML=''; return; }
+  const viim=IVY[IVY.length-1], kuntaTh=`<th scope="col">${t('lKuntaCol')}</th>`;
+  // 1. tunnusluvut uusimmalta vuodelta
+  $('iKortit').innerHTML=IK.map(o=>{ const v=o.t.vuodet[o.t.vuodet.length-1], e=o.t.vuodet[o.t.vuodet.length-2], m=iArvo(o,'investointimenot',v);
+    return `<section class="card c4 kpi ikortti" data-kunta-inv="${o.k.avain}"><h2>${esc(kn(o.k.koti))}</h2><div class="sub" style="margin:0">${esc(t('iKorttiV',v))}</div>
+      <div class="rivi"><div class="v" data-rk="inv${o.k.avain}" data-rv="${m}" data-rf="short">${iShort(m)}</div>${spark(o.t.vuodet.map(x=>iArvo(o,'investointimenot',x)||0))}</div>
+      <div class="sub" style="margin:2px 0 0">${muutos(m,iArvo(o,'investointimenot',e),e)||'&nbsp;'}</div>
+      <dl><dt>${t('iPerAs')}</dt><dd data-i="as">${iEur(iPerAs(o,'investointimenot',v))}</dd><dt>${t('iSarjaNetto')}</dt><dd>${iShort(iArvo(o,'nettoinvestoinnit',v))}</dd>
+      <dt>${t('iTulo')}</dt><dd>${iPros(ITUNNUS.tulo(o,v))}</dd><dt>${t('iPoistot')}</dt><dd>${iPros(ITUNNUS.poistot(o,v))}</dd><dt>${t('iLaina')}</dt><dd>${iEur(ITUNNUS.laina(o,v))}</dd></dl>
+      <a href="${o.k.polku}index.html#nakyma=investoinnit${kl()}">${t('iAvaa',t('gen')[o.k.koti]||kn(o.k.koti))}</a></section>`; }).join('');
+  rullaa($('iKortit'),MUODOT);
+  // 2. investoinnit vuosittain
+  $('iSarja').innerHTML=iNappi('is','menot',S.is,t('iSarjaMenot'))+iNappi('is','netto',S.is,t('iSarjaNetto'));
+  $('iMittari').innerHTML=iNappi('im','a',S.im,t('iMitA'))+iNappi('im','e',S.im,t('iMitE'));
+  $('iRah').innerHTML=['tulo','poistot','laina'].map(r=>iNappi('ir',r,S.ir,t(IRAH[r]))).join('');
+  const as=S.im==='a', sarja=S.is==='netto'? 'nettoinvestoinnit' : 'investointimenot';
+  $('iVuodet').innerHTML=`<thead><tr><th scope="col">${t('hYearCol')}</th>${IK.map(o=>`<th scope="col" class="num">${esc(kn(o.k.koti))} ${as?t('iMitA'):'€'}</th>`).join('')}</tr></thead><tbody>${IVY.map(v=>`<tr>${iTh(v)}${IK.map(o=>{ const x=as? iPerAs(o,sarja,v) : iArvo(o,sarja,v); return `<td class="num${x<0?' neg':''}">${as? iEur(x) : (x===null?'–':fmt.format(Math.round(x)))}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  // 3. rahoitus
+  $('iRahSub').textContent=t({tulo:'iRahSubTulo',poistot:'iRahSubPoistot',laina:'iRahSubLaina'}[S.ir]);
+  const vy=iVuosi(); $('iRahTH').textContent=t('iRahTH',vy);
+  $('iVuosi').innerHTML=[...IVY].reverse().map(v=>`<option value="${v}">${v}</option>`).join(''); $('iVuosi').value=vy;
+  const sarakkeet=[['iColMenotAs',o=>iPerAs(o,'investointimenot',vy),iEur],['iColNettoAs',o=>iPerAs(o,'nettoinvestoinnit',vy),iEur],['iColVkAs',o=>iPerAs(o,'vuosikate',vy),iEur],
+    ['iColTulo',o=>ITUNNUS.tulo(o,vy),iPros],['iColPoistot',o=>ITUNNUS.poistot(o,vy),iPros],['iColLaina',o=>ITUNNUS.laina(o,vy),iEur]];
+  const suurin=sarakkeet.map(([k,f])=>Math.max(k==='iColTulo'||k==='iColPoistot'?100:1,...IK.map(f).filter(v=>v!==null)));
+  $('iRahTaulu').innerHTML=`<thead><tr>${kuntaTh}${sarakkeet.map(([k])=>`<th scope="col" class="num">${t(k)}</th>`).join('')}</tr></thead><tbody>${IK.map(o=>`<tr>${iTh(esc(kn(o.k.koti)))}${sarakkeet.map(([k,f,m],c)=>{ const v=f(o); return iTd(`<span class="${v<0?'neg':''}">${m(v)}</span>`,v>0? v/suurin[c]*100 : 0); }).join('')}</tr>`).join('')}</tbody>`;
+  // 4. kertymä
+  const kaudet=[IVY[0],...(IVY.includes(2020)&&IVY[0]<2020? [2020] : [])], kert=IK.map(o=>kaudet.map(a=>iKertyma(o,a))), kmax=kaudet.map((_,c)=>Math.max(1,...kert.map(r=>r[c].as||0)));
+  $('iKert').innerHTML=`<thead><tr>${kuntaTh}${kaudet.map(a=>`<th scope="col" class="num">${t('iKertAs',a,viim)}</th><th scope="col" class="num">${t('iKertE',a,viim)}</th>`).join('')}</tr></thead><tbody>${IK.map((o,r)=>`<tr data-kunta-inv="${o.k.avain}">${iTh(esc(kn(o.k.koti)))}${kaudet.map((a,c)=>{ const x=kert[r][c]; return iTd(iEur(x.as),x.as? x.as/kmax[c]*100 : 0,` data-alku="${a}" data-as="${x.as===null?'':x.as}"`)+`<td class="num" data-alku="${a}" data-e="${x.e}">${short(x.e)}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  // 5. luokat ja omaisuuslajit
+  const [ya,yb]=iYhtVuodet(), luok=IK.map(o=>({o,s:iLuokkaSummat(o)})).filter(x=>x.s), lnimet=t('iLuokat'), lv=ivarit();
+  $('iLuokatH').textContent=t('iLuokatH',ya,yb);
+  const kaytossa=LUOKAT.map((_,c)=>c).filter(c=>luok.some(x=>x.s[c].e!==0));
+  $('iLuokatPalkit').innerHTML=luok.map(({o,s})=>`<div class="ir"><span>${esc(kn(o.k.koti))}</span>${iPalkki(s.map(x=>x.e),lnimet,lv)}</div>`).join('');
+  $('iLuokatSelite').innerHTML=kaytossa.map(c=>`<span><i style="background:${lv[c]}"></i>${esc(lnimet[c])}</span>`).join('');
+  const lyht=luok.map(({s})=>s.reduce((a,x)=>a+Math.max(0,x.e),0)), lasy=luok.map(({s})=>s.reduce((a,x)=>a+x.as,0));
+  $('iLuokat').innerHTML= luok.length? `<thead><tr><th scope="col">${t('iLuokka')}</th>${luok.map(({o})=>`<th scope="col" class="num">${esc(kn(o.k.koti))} ${t('iMitA')}</th>`).join('')}</tr></thead><tbody>${kaytossa.map(c=>`<tr><th scope="row" style="position:static;background:none;font-weight:400;vertical-align:middle"><span class="ivari" style="background:${lv[c]}"></span>${esc(lnimet[c])}</th>${luok.map(({s},r)=>iTd(`${iEur(s[c].as)}<small>${pros(Math.max(0,s[c].e),lyht[r])}</small>`,s[c].e>0? s[c].e/lyht[r]*100 : 0,` data-l="${LUOKAT[c]}" data-as="${s[c].as}"`)).join('')}</tr>`).join('')}<tr>${iTh(t('iYht'))}${lasy.map(v=>`<td class="num"><b>${iEur(v)}</b></td>`).join('')}</tr></tbody>` : `<tbody><tr><td>${t('iEiTalous')}</td></tr></tbody>`;
+  const lajit=IK.map(o=>({o,s:iLajiSummat(o,ya)})).filter(x=>x.s&&x.s.some(v=>v)), jn=t('iLajit');
+  $('iLajitH').textContent=t('iLajitH',ya,viim);
+  const lk=LAJIT.map((_,c)=>c).filter(c=>lajit.some(x=>x.s[c]!==0)), jyht=lajit.map(x=>x.s.reduce((a,v)=>a+Math.max(0,v),0));
+  $('iLajitPalkit').innerHTML=lajit.map(({o,s})=>`<div class="ir"><span>${esc(kn(o.k.koti))}</span>${iPalkki(s,jn,lv)}</div>`).join('');
+  $('iLajitSelite').innerHTML=lk.map(c=>`<span><i style="background:${lv[c]}"></i>${esc(jn[c])}</span>`).join('');
+  $('iLajit').innerHTML= lajit.length? `<thead><tr><th scope="col">${t('iLaji')}</th>${lajit.map(({o})=>`<th scope="col" class="num">${esc(kn(o.k.koti))}</th>`).join('')}</tr></thead><tbody>${lk.map(c=>`<tr><th scope="row" style="position:static;background:none;font-weight:400;vertical-align:middle"><span class="ivari" style="background:${lv[c]}"></span>${esc(jn[c])}</th>${lajit.map(({s},r)=>iTd(`${pros(Math.max(0,s[c]),jyht[r])}<small>${short(s[c])}</small>`,s[c]>0? s[c]/jyht[r]*100 : 0)).join('')}</tr>`).join('')}<tr>${iTh(t('iYht'))}${jyht.map(v=>`<td class="num"><b>${short(v)}</b></td>`).join('')}</tr></tbody>` : `<tbody><tr><td>${t('iEiTalous')}</td></tr></tbody>`;
+  // 6. suurimmat hankkeet
+  const kaikkiH=iHankkeet(), hl=[...new Set(kaikkiH.map(h=>h.l))].sort((a,b)=>a-b);
+  if(S.ik!==null && !IK.some(o=>o.k.avain===S.ik)) S.ik=null;
+  $('iKunta').innerHTML=`<option value="">${t('iKaikkiK')}</option>`+IK.map(o=>`<option value="${o.k.avain}">${esc(kn(o.k.koti))}</option>`).join(''); $('iKunta').value=S.ik||'';
+  $('iLuokka').innerHTML=`<option value="">${t('iKaikkiL')}</option>`+hl.map(c=>`<option value="${LUOKAT[c]}">${esc(lnimet[c])}</option>`).join(''); $('iLuokka').value=S.il||'';
+  const hank=kaikkiH.filter(h=>(S.ik===null||h.o.k.avain===S.ik)&&(S.il===null||LUOKAT[h.l]===S.il));
+  $('iHankSub').textContent=t('iHankSub',ya,yb);
+  $('iHankN').textContent=t('iHankN',fmt.format(hank.length),short(hank.reduce((a,h)=>a+h.e,0)));
+  $('iHank').innerHTML= hank.length? `<thead><tr><th scope="col">${t('iColHanke')}</th><th scope="col" class="hm">${t('iLuokka')}</th><th scope="col" class="hm">${t('iColVuodet')}</th><th scope="col" class="num">${t('iColTot',ya,yb)}</th></tr></thead><tbody>${hank.map(h=>{ const gen=t('gen')[h.o.k.koti]||kn(h.o.k.koti);
+      return `<tr data-kunta-inv="${h.o.k.avain}" data-l="${LUOKAT[h.l]}"><td class="name"><span lang="fi">${esc(h.nimi)}</span><small><a href="${h.o.k.polku}index.html#nakyma=investoinnit${kl()}">${esc(kn(h.o.k.koti))}<span class="sr">: ${esc(t('iHankLinkki',gen))}, <span lang="fi">${esc(h.nimi)}</span></span></a></small></td><td class="hm"><span class="ivari" style="background:${lv[h.l]}"></span>${esc(lnimet[h.l])}</td><td class="hm">${spark(h.vals.map(v=>+v||0))}</td><td class="num" data-e="${h.e}">${fmt.format(Math.round(h.e))}</td></tr>`; }).join('')}</tbody>`
+    : `<tbody><tr><td><div class="tyhja" style="margin:0;border:0">${kuvake('magnifying-glass-tilted-left',36)}<div><b>${t('iEiHank')}</b></div><button type="button" class="nappi toinen" style="margin:0;cursor:pointer;font:inherit;font-weight:600" id="iHankTyhj">${t('iTyhj')}</button></div></td></tr></tbody>`;
+  if($('iHankTyhj')) $('iHankTyhj').onclick=()=>{ S.ik=null; S.il=null; tallenna(); piirraInv(); $('iKunta').focus(); };
+  // 7. investointien toimittajat yhdistettyinä Y-tunnuksella
+  const toim=iToimittajat(), N=25;
+  $('iToimSub').textContent=t('iToimSub',Y[0],Y[Y.length-1]);
+  $('iToim').innerHTML= toim.length? `<thead><tr><th scope="col">${t('iColToim')}</th><th scope="col" class="num">${t('iColOstajia')}</th>${K.map(k=>`<th scope="col" class="num hm">${esc(kn(k.koti))} €</th>`).join('')}<th scope="col" class="num">${t('hSum')}</th></tr></thead><tbody>${toim.slice(0,N).map(x=>`<tr${x.yt?` data-yt="${esc(x.yt)}"`:''}><td class="name">${x.yt&&TOIM.has(x.yt)? `<a href="#nakyma=toimittajahaku&yt=${encodeURIComponent(x.yt)}${kl()}" data-iyt="${esc(x.yt)}">${esc(x.nimi)}</a>` : esc(x.nimi)}<small>${x.yt?esc(x.yt)+' · ':''}${x.per.map((v,j)=>v?kn(K[j].koti):'').filter(Boolean).map(esc).join(', ')}</small>${jako(x.per)}</td><td class="num">${x.n}</td>${x.per.map(v=>`<td class="num hm">${v?fmt.format(Math.round(v)):'–'}</td>`).join('')}<td class="num"><b>${fmt.format(Math.round(x.e))}</b></td></tr>`).join('')}</tbody>` : `<tbody><tr><td>${t('iEiTalous')}</td></tr></tbody>`;
+  $('iToimMore').textContent= toim.length>N? t('iToimMore',N,fmt.format(toim.length)) : '';
+  $('iToim').querySelectorAll('[data-iyt]').forEach(a=>a.onclick=e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); Object.assign(S,T_OLETUS()); S.yt=a.dataset.iyt; $('tq').value=''; vaihda('toimittajahaku',true); });
+  // 8. ostolaskujen kattavuus
+  const ostoV=Y.filter(v=>IK.some(o=>o.t.ostot&&o.t.ostot[v]!==undefined));
+  $('iKat').innerHTML=`<thead><tr><th scope="col">${t('hYearCol')}</th>${IK.map(o=>`<th scope="col" class="num">${esc(kn(o.k.koti))}</th>`).join('')}</tr></thead><tbody>${ostoV.map(v=>`<tr>${iTh(v)}${IK.map(o=>{ const a=o.t.ostot? o.t.ostot[v] : null, b=iArvo(o,'investointimenot',v);
+    return a>0&&b>0? iTd(`${pros(a,b)}<small>${short(a)} / ${short(b)}</small>`,a/b*100,` data-k="${o.k.avain}" data-v="${a/b*100}"`) : `<td class="num" data-k="${o.k.avain}">–</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  // 9. lähteet
+  const lahteet=IK[0].t.lahteet||{};
+  $('iLahteet').innerHTML=`${t('iLahteetL')}: `+['tk','vk'].filter(a=>lahteet[a]&&lahteet[a].url).map(a=>`<a href="${esc(lahteet[a].url)}" target="_blank" rel="noopener" lang="fi">${esc(lahteet[a].nimi)}<span class="sr" lang="${KIELI}">${t('nt')}</span></a> (<span lang="fi">${esc(lahteet[a].lisenssi||'')}</span>)`).join('; ')+'. '+t('iLahteetH');
+  // valintojen käsittelijät
+  [['is','iSarja'],['im','iMittari'],['ir','iRah']].forEach(([avain,id])=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ S[avain]=b.dataset[avain]; tallenna(); piirraInv(); $(id).querySelector(`[data-${avain}="${S[avain]}"]`).focus(); }));
+  invKaaviot();
+}
+function lueInv(h){ Object.assign(S,I_OLETUS()); if(h.get('mittari')==='euroa') S.im='e'; if(h.get('sarja')==='netto') S.is='netto'; if(['poistot','laina'].includes(h.get('rahoitus'))) S.ir=h.get('rahoitus');
+  const v=+h.get('vuosi'); if(IVY.includes(v)&&v!==IVY[IVY.length-1]) S.iv=v; if(IK.some(o=>o.k.avain===h.get('kunta'))) S.ik=h.get('kunta'); if(LUOKAT.includes(h.get('luokka'))) S.il=h.get('luokka'); }
+// Kapealla näytöllä yläpalkin näkymälinkit ovat vieritettävä nauha: nykyinen näkymä keskitetään ja reunat häivytetään, kun linkkejä on piilossa.
+function nakymaNauha(keskita){ const n=$('nakymat'); if(!n) return; const yli=n.scrollWidth>n.clientWidth+1;
+  if(keskita&&yli){ const a=n.querySelector('[aria-current]'); if(a){ const r=a.getBoundingClientRect(), rn=n.getBoundingClientRect(); n.scrollLeft+=r.left-rn.left-(n.clientWidth-r.width)/2; } }
+  n.classList.toggle('vas',yli&&n.scrollLeft>2); n.classList.toggle('oik',yli&&n.scrollLeft+n.clientWidth<n.scrollWidth-2); }
 function piirra(){
-  kortit(); if(S.view==='toimittajahaku') piirraToimittaja(); if(S.view!=='vertailu') return;
+  kortit(); if(S.view==='toimittajahaku') piirraToimittaja(); if(S.view==='investoinnit') piirraInv(); if(S.view!=='vertailu') return;
   const yi=S.year, vuosi=Y[yi]; tallenna();
   $('years').innerHTML=Y.map((v,i)=>`<button type="button" data-y="${i}" aria-pressed="${i===yi}">${v}</button>`).join('');
   $('years').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.year=+b.dataset.y; piirra(); $('years').querySelector(`[data-y="${S.year}"]`).focus(); });
@@ -902,10 +1245,14 @@ $('tLisaa').onclick=()=>{ const ennen=S.tn; S.tn+=200; piirraToimittaja(); const
 document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{ S.tzoom=b.dataset.zoom; tallenna(); piirraToimittaja(); });
 let ajastin; $('q').oninput=e=>{ clearTimeout(ajastin); ajastin=setTimeout(()=>{ S.q=e.target.value; piirra(); },200); };
 $('minimi').onchange=e=>{ S.min=+e.target.value; piirra(); };
+$('iKunta').onchange=e=>{ S.ik=e.target.value||null; tallenna(); piirraInv(); };
+$('iLuokka').onchange=e=>{ S.il=e.target.value||null; tallenna(); piirraInv(); };
+$('iVuosi').onchange=e=>{ const v=+e.target.value; S.iv= v===IVY[IVY.length-1]? null : v; tallenna(); piirraInv(); $('iVuosi').focus(); };
+$('nakymat').addEventListener('scroll',()=>nakymaNauha(false),{passive:true});
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{ KIELI=b.dataset.kieli; try{ localStorage.setItem('paimio-ostolaskut-kieli',KIELI); }catch(e){} kaanna(); tallenna(); naytaNakyma(); });
 const naytaTeema=()=>{ const on=tumma(); $('teema').setAttribute('aria-pressed',on); document.querySelector('meta[name="theme-color"]').content=on?'#0a2742':'#0f5ba1'; };
-$('teema').onclick=()=>{ const on=!tumma(); if(on) document.documentElement.dataset.teema='tumma'; else delete document.documentElement.dataset.teema; try{ on? localStorage.setItem('paimio-ostolaskut-teema','tumma') : localStorage.removeItem('paimio-ostolaskut-teema'); }catch(e){} naytaTeema(); if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') piirraToimittaja(); };
-let leveys=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==leveys){ leveys=innerWidth; if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') toimittajaKaavio(); } });
+$('teema').onclick=()=>{ const on=!tumma(); if(on) document.documentElement.dataset.teema='tumma'; else delete document.documentElement.dataset.teema; try{ on? localStorage.setItem('paimio-ostolaskut-teema','tumma') : localStorage.removeItem('paimio-ostolaskut-teema'); }catch(e){} naytaTeema(); if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') piirraToimittaja(); if(S.view==='investoinnit') piirraInv(); };
+let leveys=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==leveys){ leveys=innerWidth; if(S.view==='vertailu') kaavio(); if(S.view==='toimittajahaku') toimittajaKaavio(); if(S.view==='investoinnit') invKaaviot(); } nakymaNauha(false); });
 // Kopioi linkki: nykyinen näkymä rajauksineen on aina osoitteessa
 let kopioAjastin; const kopioTeksti=(pitka,lyhyt)=>{ $('copyText').textContent=t(pitka); $('copyShort').textContent=t(lyhyt); $('copy2Text').textContent=t(pitka); };
 const kopioi=async nappi=>{ let ok=false; try{ await navigator.clipboard.writeText(location.href); ok=true; }catch(e){}
@@ -921,7 +1268,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') suljeValikko(true)
 document.addEventListener('click',e=>{ if(!valikko.hidden && !e.target.closest('#valikko') && !e.target.closest('#menuBtn')) suljeValikko(false); });
 valikko.addEventListener('click',e=>{ if(e.target.closest('a')) suljeValikko(false); });
 document.addEventListener('click',e=>{ const a=e.target.closest('a[data-nakyma]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); if(a.dataset.nakyma!==S.view) vaihda(a.dataset.nakyma,!a.closest('#nakymat, #sivupuu')); else if(a.closest('#valikko')) $('p-'+S.view).querySelector('h1').focus(); });
-addEventListener('popstate',()=>{ S.q=''; Object.assign(S,T_OLETUS()); S.yt=null; S.tvert=[]; S.tm='e'; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('tq').value=S.tq; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
+addEventListener('popstate',()=>{ S.q=''; Object.assign(S,T_OLETUS(),I_OLETUS()); S.yt=null; S.tvert=[]; S.tm='e'; S.min=2; S.year=Y.length-1; lueOsoite(); $('q').value=S.q; $('tq').value=S.tq; $('minimi').value=S.min; kaanna(); naytaNakyma(); });
 kaanna(); naytaTeema(); naytaNakyma(); kortitSisaan();
 </script>
 </body>

@@ -2,6 +2,15 @@
 
 Versionumero on muotoa **pää.osa.korjaus**: pää = sivun kokonaan uusi versio, osa = uusi ominaisuus tai uuden vuoden aineisto, korjaus = pieni korjaus tai tarkennus. Uusin versio ensin. Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
+## 3.12.0
+
+- Uusi Investoinnit-näkymä etusivulle ja jokaisen kunnan sivulle. Kuntien tilinpäätösten tunnusluvut 2015–2025 (investointimenot, nettoinvestoinnit, vuosikate, poistot, lainakanta, investoinnit omaisuuslajeittain): 2015–2020 Tilastokeskukselta ja 2021 alkaen Valtiokonttorin kuntatalouden rajapinnasta.
+- Investointihankkeet 2020–2025 poimittu kuntien tilinpäätösten investointiosista: talousarvio, toteuma ja linkki tilinpäätöksen sivulle, suurimmat monivuotiset hankkeet ja investoinnit luokittain.
+- Etusivulla kuntien vertailu (€/asukas, tulorahoitus, investoinnit suhteessa poistoihin, lainakanta, kertymä), suurimmat hankkeet kaikista kunnista ja investointien suurimmat toimittajat yhdistettynä Y-tunnuksella. Ostolaskujen investoinnit (I-alkuinen palveluluokka) verrattuna tilinpäätökseen.
+- Korjaus: Kaarinan vuoden 2025 ostoihin oli tullut lainojen lyhennyksiä 42,1 milj. € (tilit 2413 ja 2511). Taseen vastattavaa-puolen tilit (2xxx) jätetään nyt pois kaikilta kunnilta.
+- Korjaus: vertailun huomio ja README väittivät, että investoinnit ovat mukana vain Kaarinan ostolaskuissa. Ne ovat mukana kaikissa kolmessa.
+- Kuntaluokitus tallennetaan tiedostoon, jota käytetään, jos Tilastokeskuksen luokitusrajapinta ei vastaa.
+
 ## 3.11.0
 
 - Etusivulle tietosuojaseloste kolmella kielellä (`#nakyma=tietosuoja`): kävijöistä ei kerätä tietoja, miksi aineistossa voi olla toiminimiä, oikeusperuste ja oikeudet. Virheet korjataan vastaamaan kunnan aineistoa. Nimen poistamista pyydetään kunnalta, jonka aineistossa nimi on; selosteessa ovat kuntien kirjaamojen osoitteet, ja sivusto päivitetään, kun kunta on korjannut aineistonsa.

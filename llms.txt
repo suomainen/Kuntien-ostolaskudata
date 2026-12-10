@@ -9,19 +9,20 @@ Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivut toimi
 - Paimio: https://suomainen.github.io/Kuntien-ostolaskudata/paimio/
 - Lieto: https://suomainen.github.io/Kuntien-ostolaskudata/lieto/
 - Kaarina: https://suomainen.github.io/Kuntien-ostolaskudata/kaarina/
-- Etusivu: https://suomainen.github.io/Kuntien-ostolaskudata/ (esittely, ohje ja vertailu: kunnat rinnakkain vuosittain ja toimittajat, joilta ostaa useampi kunta; vertailun osoite `#nakyma=vertailu`; yhden toimittajan ostot kaikissa kunnissa `#nakyma=toimittajahaku&yt=<Y-tunnus>`)
+- Etusivu: https://suomainen.github.io/Kuntien-ostolaskudata/ (esittely, ohje ja vertailu: kunnat rinnakkain vuosittain ja toimittajat, joilta ostaa useampi kunta; vertailun osoite `#nakyma=vertailu`; kuntien investoinnit, rahoitus ja suurimmat hankkeet `#nakyma=investoinnit`; yhden toimittajan ostot kaikissa kunnissa `#nakyma=toimittajahaku&yt=<Y-tunnus>`)
 
 ## Mitä kunnan sivulla on
 
 - **Yhteenveto:** valitun vuoden ostot, toimittajat, kuntakartta sekä jaottelut tilin, toimialan, toimielimen, tulosalueen, palveluluokan, yritysmuodon ja toimittajan kotikunnan mukaan.
 - **Kehitys:** kaikki vuodet rinnakkain, uudet ja poistuneet toimittajat, paikallisten toimittajien osuus, suuret toimittajat ja saman toimittajan ostot usealla toimielimellä.
 - **Toimittaja:** yhden toimittajan ostot koko historian ajalta. Pysyvä linkki: `#nakyma=toimittaja&toimittaja=<Y-tunnus>`.
+- **Investoinnit:** tilinpäätösten tunnusluvut 2015–2025 (investointimenot, nettoinvestoinnit, vuosikate, poistot, lainakanta; Tilastokeskus 2015–2020, Valtiokonttori 2021–), investointihankkeet 2020–2025 kunnan tilinpäätöksistä ja investointien suurimmat toimittajat ostolaskuista. `#nakyma=investoinnit`.
 - **Ohje:** käyttöohje, esimerkkikysymyksiä ja käsitteet.
 
 ## Aineisto ja rajoitukset
 
 - Lähteet: Paimion kaupunki, https://www.paimio.fi/kaupunki-ja-hallinto/talous/ ; Liedon kaupunki (CC BY 4.0), https://www.lieto.fi/hallinto-ja-osallistuminen/talous-ja-strategiat/avoin-data/ ; Kaarinan kaupunki, https://kaarina.fi/fi/talous-ja-hankinnat/kaarinan-kaupungin-ostolaskut . Summat ovat arvonlisäverottomia, ja yksityishenkilöille maksetut laskut on poistettu.
-- Kuntien aineistot eivät ole suoraan vertailukelpoisia: Kaarinan aineistossa ovat mukana investoinnit mutta eivät avustukset, Liedon aineistossa ovat mukana avustukset. Liedon aineistossa ei ole toimielintä ja toiminimet on anonymisoitu.
+- Kuntien aineistot eivät ole suoraan vertailukelpoisia: Liedon aineistossa ovat mukana avustukset, Kaarinan aineistosta ne on poistettu. Investointien laskut ovat mukana kaikissa kolmessa (I-alkuinen palveluluokka). Liedon aineistossa ei ole toimielintä ja toiminimet on anonymisoitu.
 - Toimittajien kunta, toimiala ja yhtiömuoto on haettu PRH:n avoimesta YTJ-rajapinnasta, ja ne kuvaavat nykytilaa.
 - Vuodesta 2023 alkaen sosiaali- ja terveyspalvelut sekä pelastustoimi kuuluvat hyvinvointialueelle, joten kuntien ostot laskevat selvästi.
 - Osa tiedoista on arvioitu (Paimion vuoden 2025 toimielin ja tulosalue), ja arvio on merkitty sivulla.
@@ -36,4 +37,4 @@ Tämä on sivun tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivut toimi
 
 ## In English
 
-Browsable web pages of the purchase invoice open data published by the municipalities of Paimio, Lieto and Kaarina, Finland, from 2020 onwards: what each municipality buys, from whom and for how much. One page per municipality (/paimio/, /lieto/, /kaarina/) and a front page (/) with an introduction, a guide and a comparison view (#nakyma=vertailu) showing the municipalities side by side and the suppliers they share. These are unofficial viewers, not publications of the municipalities. The datasets differ in scope (Kaarina includes investments, Lieto includes grants), so euro amounts are not directly comparable. Views on each page: Summary (one year), Trends (all years), Supplier (the full history of one supplier) and Guide. Amounts exclude VAT. Supplier details come from the Finnish business register (YTJ) and describe the present situation. The pages were made with the help of an AI assistant; check anything essential against the original data. Source code (MIT): https://github.com/suomainen/Kuntien-ostolaskudata
+Browsable web pages of the purchase invoice open data published by the municipalities of Paimio, Lieto and Kaarina, Finland, from 2020 onwards: what each municipality buys, from whom and for how much. One page per municipality (/paimio/, /lieto/, /kaarina/) and a front page (/) with an introduction, a guide and a comparison view (#nakyma=vertailu) showing the municipalities side by side and the suppliers they share. These are unofficial viewers, not publications of the municipalities. The datasets differ in scope (Lieto includes grants; investments are included in all three), so euro amounts are not directly comparable. Views on each page: Summary (one year), Trends (all years), Supplier (the full history of one supplier), Investments (financial statement figures 2015–2025, investment projects 2020–2025 and the largest investment suppliers) and Guide. The front page also compares the municipalities' investments (#nakyma=investoinnit). Amounts exclude VAT. Supplier details come from the Finnish business register (YTJ) and describe the present situation. The pages were made with the help of an AI assistant; check anything essential against the original data. Source code (MIT): https://github.com/suomainen/Kuntien-ostolaskudata

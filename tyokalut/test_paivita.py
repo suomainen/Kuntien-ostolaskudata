@@ -187,10 +187,12 @@ def test_sivun_vuosisummat_vastaavat_lahdetiedostoja(kunta):
             pytest.skip('lähdetiedostot puuttuvat')
         raaka = p.lue_csv(tiedosto) if tiedosto.suffix == '.csv' else pd.read_excel(tiedosto, header=None, engine='openpyxl')
         sarake = {nimi: next((c for c in raaka.columns if raaka[c].map(lambda v: p.SARAKKEET.get(p.normalisoi(v)) == nimi).any()), None)
-                  for nimi in ('summa', 'toimittaja', 'ytunnus')}
+                  for nimi in ('summa', 'toimittaja', 'ytunnus', 'tili')}
         otsikko = raaka[sarake['summa']].map(lambda v: p.SARAKKEET.get(p.normalisoi(v)) == 'summa').idxmax()
         rivit = raaka.loc[otsikko + 1:]
         rivit = rivit[rivit[sarake['toimittaja']].notna() | rivit[sarake['ytunnus']].notna()]
+        tili = rivit[sarake['tili']].astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
+        rivit = rivit[~tili.str.fullmatch(p.RAHOITUSTILI)]                    # lainojen lyhennykset ym. eivät ole ostoja
         lahde = p.luvuksi(rivit[sarake['summa']]).sum()
         sivu = sum(r[6] for r in data['rows'] if r[0] == i) / 100
         assert sivu == pytest.approx(lahde, abs=0.01), (kunta, vuosi)
@@ -259,3 +261,45 @@ def test_etusivu_ohjaa_vanhat_linkit():
     teksti = sivu.read_text(encoding='utf-8')
     assert "location.replace('paimio/index.html'+h)" in teksti, 'vanhat Paimion linkit'
     assert "location.replace('../index.html#'+p)" in (p.ROOT / 'vertailu' / 'index.html').read_text(encoding='utf-8'), 'vanha vertailun osoite'
+
+
+# ---------- tilinpäätökset ja investoinnit ----------
+def test_rahoitustilit_jaavat_pois():
+    df = pd.DataFrame({'tili': ['4340', '2413', '2511', '1530'], 'summa': [1.0, 2.0, 3.0, 4.0]})
+    assert df[~df.tili.str.fullmatch(p.RAHOITUSTILI)].tili.tolist() == ['4340', '1530']
+
+
+def test_hankkeiden_luokat():
+    import talous as t
+    odotus = {'9410 TALONRAKENNUS': 'talo', 'Rakennukset': 'talo', 'Rakennushankkeet leasing-rahoituksella': 'talo',
+              'Tiet, puistot, liikuntapaikat': 'infra', '9429 JULKINEN KÄYTTÖOMAISUUS': 'infra', 'Liedon Vesi': 'vesi',
+              'Vesihuoltolaitos': 'vesi', 'Liikunta- ja viherpalvelut': 'liikunta', 'Kaupunkikehityspalvelut': 'maa',
+              '9120 KIINTEÄ OMAISUUS': 'maa', 'Irtaimisto': 'irtain', 'Lautakuntien investoinnit': 'irtain',
+              '9170 ARVOPAPERIT': 'osakkeet', '40 YMPÄRISTÖLAUTAKUNTA': 'muut'}
+    assert {r: t.luokka(r) for r in odotus} == odotus
+
+
+@pytest.mark.parametrize('kunta', list(p.KUNNAT))
+def test_hankkeiden_summa_vastaa_tilinpaatosta(kunta):
+    """Hankerivien toteumien summa on lähellä rahoituslaskelman investointimenoja. Poikkeamat johtuvat kuntien omista
+    yhteenvetotaulukoista (ks. hankkeet/<kunta>.json, kenttä yhteensa) ja ovat enintään 7 %."""
+    import talous as t
+    h, tal = t.lue_hankkeet(kunta), t.lue_talous()
+    if not h or not tal:
+        pytest.skip('hankkeet tai talous.json puuttuu')
+    for v in sorted({r[0] for r in h['rivit']}):
+        summa = sum(r[6] or 0 for r in h['rivit'] if r[0] == v)
+        tp = tal['kunnat'][kunta][str(v)]['investointimenot']
+        assert abs(summa - tp) / tp < 0.07, (kunta, v, summa, tp)
+
+
+def test_talous_kattaa_vuodet():
+    import talous as t
+    tal = t.lue_talous()
+    if not tal:
+        pytest.skip('talous.json puuttuu')
+    for kunta in p.KUNNAT:
+        vuodet = [int(v) for v in tal['kunnat'][kunta]]
+        assert vuodet == list(range(2015, vuodet[-1] + 1)) and vuodet[-1] >= 2025
+        for v in tal['kunnat'][kunta].values():
+            assert v['investointimenot'] > 0 and v['nettoinvestoinnit'] == pytest.approx(v['investointimenot'] - v['rahoitusosuudet'] - v['luovutustulot'], abs=1)

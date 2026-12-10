@@ -4,6 +4,8 @@ Kuntien ostolaskudata – sivujen päivitys (Paimio, Lieto ja Kaarina).
 
 Ajo:    python tyokalut/paivita.py            kaikki kunnat ja etusivu
         python tyokalut/paivita.py lieto      vain yksi kunta (etusivua ei päivitetä)
+        python tyokalut/paivita.py etusivu    kokoaa vain etusivun edellisen koonnin luvuista (nopea, pohjan muokkaukseen)
+        python tyokalut/paivita.py talous     hakee tilinpäätösten tunnusluvut uudelleen (talous.json), ei kokoa sivuja
 Vaatii: Python 3.10+ ja requirements.txt:n kirjastot  (pip install -r requirements.txt)
 
 Kunnat ja niiden tekstit ovat tiedostossa kunnat.json, lähdetiedostojen osoitteet tiedostossa lahteet.json.
@@ -33,7 +35,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VERSIO = '3.11.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
+import talous
+
+VERSIO = '3.12.0'                        # sivun versio; nosta samalla kun lisäät kohdan tiedostoon CHANGELOG.md
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # repon juuri: index.html ja README.md
@@ -51,6 +55,8 @@ PALVELULUOKAT_API = ('https://koodistot.suomi.fi/codelist-api/api/v1/coderegistr
 UA = {'User-Agent': 'kuntien-ostolaskudata-paivitys'}
 KUNNAT = json.loads((HERE / 'kunnat.json').read_text(encoding='utf-8'))      # kuntien asetukset ja tekstit
 
+INV_TOIMITTAJAT = 40                    # investointien suurimmat toimittajat sivulle (ostolaskujen I-alkuiset palveluluokat)
+RAHOITUSTILI = r'2\d{3}'                # taseen vastattavaa (lainat, oma pääoma): rahoitusta, ei ostoja
 ARVIO_KYNNYS = 0.8                      # arvio hyväksytään, jos vähintään tämä osuus euroista on samassa luokassa
 ARVIO_OPETUSVUODET = 2                  # kuinka monesta edellisestä vuodesta vastaavuudet opitaan
 ARVIO_AVAIMET = (['palveluluokka', 'tili', 'ytunnus'], ['palveluluokka', 'tili'], ['palveluluokka'])
@@ -250,6 +256,10 @@ def lue_vuodet(vuodet, kunta='paimio'):
         f = lahdetiedosto(kunta, vuosi)
         raaka = lue_csv(f) if f.suffix == '.csv' else pd.read_excel(f, header=None, engine='openpyxl')
         df = yhtenaista(raaka, vuosi)
+        rahoitus = df.tili.str.fullmatch(RAHOITUSTILI, na=False)
+        if rahoitus.any():                                  # esim. Kaarina 2025: lainojen lyhennykset eivät ole ostoja
+            print(f'{kunta} {vuosi}: ohitetaan {rahoitus.sum()} rahoitustapahtumaa (tilit 2xxx, {df.summa[rahoitus].sum():,.0f} €)')
+            df = df[~rahoitus].copy()
         if KUNNAT[kunta].get('anonyymit'):                  # kunnan anonymisoimat toiminimet yhdeksi toimittajaksi
             df.loc[df.toimittaja.str.fullmatch(r'["*]?Toiminimi["*]?', na=False), 'toimittaja'] = KUNNAT[kunta]['anonyymit']
         print(f'{kunta} {vuosi}: {len(df)} riviä, {df.summa.sum():,.2f} €')
@@ -399,12 +409,21 @@ def paivita_prh(d):
 
 # ---------- 5. luokitukset ----------
 def kuntaluokitus():
-    """Palauttaa (kuntakoodi → kunnan nimi, kunnan nimi → maakunta)."""
-    parit = json.loads(hae(LUOKITUS_API.format(v=LUOKITUS)))
-    nimi = lambda kohde: kohde['classificationItemNames'][0]['name']
-    koodi_nimi = {x['sourceItem']['code']: nimi(x['sourceItem']) for x in parit}
-    kunta_maakunta = {nimi(x['sourceItem']): nimi(x['targetItem']) for x in parit}
-    return koodi_nimi, kunta_maakunta
+    """Palauttaa (kuntakoodi → kunnan nimi, kunnan nimi → maakunta). Tallennetaan tiedostoon kuntaluokitus.json,
+    jota käytetään, jos Tilastokeskuksen luokitusrajapinta ei vastaa (esim. vanhentunut varmenne)."""
+    polku = HERE / 'kuntaluokitus.json'
+    try:
+        parit = json.loads(hae(LUOKITUS_API.format(v=LUOKITUS)))
+        nimi = lambda kohde: kohde['classificationItemNames'][0]['name']
+        tulos = {'koodi_nimi': {x['sourceItem']['code']: nimi(x['sourceItem']) for x in parit},
+                 'kunta_maakunta': {nimi(x['sourceItem']): nimi(x['targetItem']) for x in parit}}
+        kirjoita_json(polku, tulos, indent=1, sort_keys=True)
+    except Exception as e:
+        tulos = lue_json(polku)
+        if not tulos:
+            raise
+        print(f'Kuntaluokituksen haku ei onnistunut ({e}); käytetään tiedostoa kuntaluokitus.json')
+    return tulos['koodi_nimi'], tulos['kunta_maakunta']
 
 
 def palveluluokat():
@@ -523,14 +542,44 @@ def kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta='paimio'):
     assert len(rivit[0]) == len(RIVI)
     tanaan = date.today()
     k = KUNNAT[kunta]
-    return dict(years=vuodet, dims=dims, sup=sup, rows=rivit, backtest=testi, arviot=arviot,
+    return dict(years=vuodet, dims=dims, sup=sup, rows=rivit, backtest=testi, arviot=arviot, talous=talousdata(kunta, d),
                 kunta=dict(avain=kunta, koti=k['koti'], nimet=k.get('nimet', {}), kuvaus=k['kuvaus']),
                 kynnys=ARVIO_KYNNYS, built=f'{tanaan.day}.{tanaan.month}.{tanaan.year}')
 
 
 KUVAKKEET = json.loads((HERE / 'kuvakkeet.json').read_text(encoding='utf-8'))      # Fluent Emoji Flat (Microsoft, MIT)
 NAKYMAT = (('ohje', 'tabO', 'Ohje', 'open-book'), ('yhteenveto', 'tabY', 'Yhteenveto', 'bar-chart'),
-           ('kehitys', 'tabK', 'Kehitys', 'chart-increasing'), ('toimittaja', 'tabT', 'Toimittaja', 'handshake'))
+           ('kehitys', 'tabK', 'Kehitys', 'chart-increasing'), ('toimittaja', 'tabT', 'Toimittaja', 'handshake'),
+           ('investoinnit', 'tabI', 'Investoinnit', 'building-construction'))
+
+
+def talousdata(kunta, d=None):
+    """Kunnan tilinpäätösluvut (talous.json), investointihankkeet ja asukasluvut sivulle. Jos ostolaskuissa on
+    investointien palveluluokat (I-alkuiset, Kaarina), mukaan tulee myös niiden summa vuosittain vertailuun."""
+    tal = talous.lue_talous()
+    if not tal or kunta not in tal['kunnat']:
+        return None
+    vuodet = [int(v) for v in tal['kunnat'][kunta]]
+    kaikki = list(range(vuodet[0], vuodet[-1] + 1))
+    t = talous.kunnan_talous(tal, kunta, dict(zip(kaikki, vakiluvut(kaikki)[kunta])))
+    t['hankkeet'] = talous.lue_hankkeet(kunta)
+    t['yhteenveto'] = talous.hankeyhteenveto(t['hankkeet'])
+    t['lahteet'] = tal['lahteet']
+    if d is not None:
+        i = d[d.palveluluokka.str.startswith('I', na=False)]
+        inv = i.groupby('vuosi').summa.sum()
+        if inv.sum() > 0:
+            luokiteltu = d[d.palveluluokka.notna()].groupby('vuosi').size()
+            vv = [int(v) for v in sorted(d.vuosi.unique())]
+            t['ostot'] = {v: (round(float(inv.get(v, 0))) if luokiteltu.get(v, 0) else None) for v in vv}
+            # Investointien suurimmat toimittajat: [nimi, Y-tunnus tai None, yhteensä, euroa vuosittain]
+            avain = i.ytunnus.fillna('N:' + i.toimittaja.fillna('?'))
+            nimet = i.assign(a=avain).sort_values('vuosi', kind='stable').groupby('a').toimittaja.last()
+            taulu = i.assign(a=avain).pivot_table(index='a', columns='vuosi', values='summa', aggfunc='sum').reindex(columns=vv).fillna(0)
+            taulu = taulu.loc[taulu.sum(axis=1).sort_values(ascending=False).index[:INV_TOIMITTAJAT]]
+            t['ostot_toimittajat'] = [[nimet[a], None if a.startswith('N:') else a, round(float(r.sum())), [round(float(e)) for e in r]]
+                                      for a, r in taulu.iterrows()]
+    return t
 
 
 def kuvake(nimi):
@@ -556,6 +605,7 @@ def navipuu(kunta):
     alku = (f'<a class="pl" href="../index.html">{kuvake("house")}<span data-t="home">Etusivu</span></a>'
             f'<a class="pl" href="../index.html#nakyma=vertailu">{kuvake("balance-scale")}<span data-t="compare">Vertailu</span></a>'
             f'<a class="pl" href="../index.html#nakyma=toimittajahaku">{kuvake("magnifying-glass-tilted-left")}<span data-t="navSup">Toimittajat</span></a>'
+            f'<a class="pl" href="../index.html#nakyma=investoinnit">{kuvake("building-construction")}<span data-t="navInvK">Kuntien investoinnit</span></a>'
             f'<a class="pl" href="../index.html#nakyma=opas">{kuvake("open-book")}<span data-t="navGuide">Sivuston ohje</span></a>'
             f'<a class="pl" href="../index.html#nakyma=tietosuoja">{kuvake("locked")}<span data-t="navPriv">Tietosuoja</span></a>'
             '<p class="sideh" data-t="navKunnat">Kunnat</p>')
@@ -577,7 +627,8 @@ def navipuu_etusivu():
     """Etusivun sivuvalikko: sama rakenne kuin kuntien sivuilla."""
     alku = ''.join(f'<a class="pl" href="#nakyma={n}" data-nakyma="{n}">{kuvake(ik)}<span data-t="{avain}">{nimi}</span></a>' for n, avain, nimi, ik in (
         ('esittely', 'home', 'Etusivu', 'house'), ('vertailu', 'vVertailu', 'Vertailu', 'balance-scale'),
-        ('toimittajahaku', 'vToimPitka', 'Toimittajat', 'magnifying-glass-tilted-left'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book'),
+        ('toimittajahaku', 'vToimPitka', 'Toimittajat', 'magnifying-glass-tilted-left'),
+        ('investoinnit', 'navInv', 'Investoinnit', 'building-construction'), ('opas', 'navGuide', 'Sivuston ohje', 'open-book'),
         ('tietosuoja', 'navPriv', 'Tietosuoja', 'locked')))
     return alku + '<p class="sideh" data-t="navKunnat">Kunnat</p>' + ''.join(
         f'<details class="pk"><summary>{kuvake("classical-building")}<span data-kunta="{k["koti"]}">{k["koti"]}</span></summary>{kunnan_nakymat(k, "", "ala")}</details>' for k in KUNNAT.values())
@@ -587,6 +638,7 @@ def valikkolinkit(kunta):
     """Kunnan sivun valikon Sivusto-osa: etusivu, sen työkalut ja muut kunnat."""
     osat = [('../index.html', 'house', '<span data-t="home">Etusivu</span>'), ('../index.html#nakyma=vertailu', 'balance-scale', '<span data-t="compare">Vertailu</span>'),
             ('../index.html#nakyma=toimittajahaku', 'magnifying-glass-tilted-left', '<span data-t="navSup">Toimittajat</span>'),
+            ('../index.html#nakyma=investoinnit', 'building-construction', '<span data-t="navInvK">Kuntien investoinnit</span>'),
             ('../index.html#nakyma=opas', 'open-book', '<span data-t="navGuide">Sivuston ohje</span>'),
             ('../index.html#nakyma=tietosuoja', 'locked', '<span data-t="navPriv">Tietosuoja</span>')]
     osat += [(f'../{k["polku"]}index.html', 'classical-building', f'<span data-kunta="{k["koti"]}">{k["koti"]}</span>') for a, k in KUNNAT.items() if a != kunta]
@@ -729,7 +781,7 @@ def kokoa_vertailu(luvut, vuodet):
     """Etusivu (esittely, vertailu ja ohje): kuntien vuosiluvut ja toimittajat, joilta on ostanut vähintään kaksi kuntaa."""
     vaki = vakiluvut(vuodet)
     kunnat = [dict(avain=l['avain'], koti=KUNNAT[l['avain']]['koti'], polku=KUNNAT[l['avain']]['polku'], vuodet=l['vuodet'],
-                   toimittajia=l['toimittajia'], muut=l['muut'], vaki=vaki[l['avain']]) for l in luvut]
+                   toimittajia=l['toimittajia'], muut=l['muut'], vaki=vaki[l['avain']], talous=l.get('talous')) for l in luvut]
     kaikki = {}
     for i, l in enumerate(luvut):
         for yt, tiedot in l['toimittajat'].items():
@@ -775,16 +827,39 @@ def kokoa_kunta(kunta, koodi_nimi, kunta_maakunta, pl_nimet):
     data = kokoa_data(d, toimittajat, vuodet, pl_nimet, testi, arviot, kunta)
     kohde, koko = kokoa_sivu(data, lahteet, vuodet, kunta)
     print(f'Valmis: {kohde} ({koko:.1f} Mt)')
-    return vertailuluvut(d, toimittajat, vuodet, kunta), vuodet
+    luvut = vertailuluvut(d, toimittajat, vuodet, kunta)
+    t = data.get('talous')
+    luvut['talous'] = t and {a: v for a, v in t.items() if a != 'hankkeet'}      # etusivulle ilman yksittäisiä hankerivejä
+    return luvut, vuodet
 
 
 def main():
+    valimuisti = HERE / '.vertailu.pkl'                   # edellisen koonnin luvut etusivua varten (ei gittiin)
+    if sys.argv[1:2] == ['etusivu']:
+        import pickle
+        luvut, vuodet = pickle.loads(valimuisti.read_bytes())
+        for l in luvut:                                   # talousluvut tuoreina, jos talous.json tai hankkeet muuttuivat
+            t, vanha = talousdata(l['avain']), l.get('talous') or {}
+            for avain in ('ostot', 'ostot_toimittajat'):      # ostolaskuista laskettu osa säilyy edellisestä koonnista
+                if t and vanha.get(avain):
+                    t[avain] = vanha[avain]
+            l['talous'] = t and {a: v for a, v in t.items() if a != 'hankkeet'}
+        kohde, koko, n = kokoa_vertailu(luvut, vuodet)
+        print(f'Valmis: {kohde} ({koko:.2f} Mt, {n} yhteistä toimittajaa)')
+        return
+    if sys.argv[1:2] == ['talous']:
+        tulos = talous.paivita_talous(KUNNAT)
+        for kunta, vuodet in tulos['kunnat'].items():
+            print(f'{kunta}: tilinpäätösluvut {min(vuodet)}–{max(vuodet)}')
+        return
     valitut = [a for a in sys.argv[1:] if a in KUNNAT] or list(KUNNAT)
     koodi_nimi, kunta_maakunta = kuntaluokitus()
     pl_nimet = palveluluokat()
     luvut = [kokoa_kunta(kunta, koodi_nimi, kunta_maakunta, pl_nimet) for kunta in valitut]
     if len(valitut) == len(KUNNAT):
         vuodet = sorted(set.intersection(*(set(v) for _, v in luvut)))
+        import pickle
+        valimuisti.write_bytes(pickle.dumps(([l for l, _ in luvut], vuodet)))
         kohde, koko, n = kokoa_vertailu([l for l, _ in luvut], vuodet)
         print(f'Valmis: {kohde} ({koko:.2f} Mt, {n} yhteistä toimittajaa)')
         kirjoita_sivukartta()

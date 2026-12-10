@@ -31,6 +31,7 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 - Esittely: mistä on kyse ja kortti jokaiselle kunnalle (uusimman vuoden ostot, muutos edelliseen vuoteen ja trendiviiva)
 - Vertailu: kuntien ostot, toimittajamäärät, oman kunnan ja Varsinais-Suomen osuus, ostot asukasta kohden ja tiliryhmät rinnakkain vuosittain sekä toimittajat, joilta ostaa useampi kunta
 - Toimittajat: kaikki toimittajat, joilla on Y-tunnus. Rajaukset ostajakunnan, vuosien, summan (liukuri), toimialan ja toimittajan kotikunnan mukaan, kartta toimittajien kotikunnista, toimialat palkkeina, enintään neljän toimittajan vertailu ja lataus CSV-tiedostona. Valitusta toimittajasta näkyvät ostot vuosittain ja kunnittain, sijoitus, laskurivit, ostot asukasta kohden ja suurimmat tilit.
+- Investoinnit: kuntien investoinnit 2015–2025 rinnakkain (€ ja €/asukas), rahoitus (tulorahoitus, investoinnit suhteessa poistoihin, lainakanta), kertymä, investoinnit luokittain ja omaisuuslajeittain, suurimmat hankkeet kaikista kunnista, investointien suurimmat toimittajat yhdistettynä Y-tunnuksella sekä se, kuinka suuri osa investoinneista näkyy ostolaskuissa
 - Sivuston ohje
 - Tietosuojaseloste: kävijöistä ei kerätä tietoja; nimen poistamista pyydetään kunnalta, ja sivusto noudattaa kunnan aineistoa
 - Sama vasen valikko ja ylävalikko joka sivulla; kunnat ovat valikossa haitareina
@@ -50,6 +51,7 @@ Tämä sivu on aloitteen tekijän tekemä esimerkkitoteutus. Se näyttää, milt
 - Yritysmuoto ja tiliryhmät omina jaotteluinaan
 - Toimittajat, joilta ostettiin eniten (valittava euroraja), ja yhteiset toimittajat eli sama toimittaja ja tili usealla toimielimellä
 - Toimittaja-välilehti: yhden toimittajan koko historia eli ostot vuosittain ja kuukausittain, sijoitus toimittajien joukossa, tilit ja toimielimet vuosittain sekä kaikki laskurivit. Jokaisella toimittajalla on oma pysyvä linkki.
+- Investoinnit-välilehti: tilinpäätösten tunnusluvut 2015–2025 (investointimenot, nettoinvestoinnit, vuosikate, poistot, lainakanta), investoinnit omaisuuslajeittain ja luokittain, tilinpäätöksen investointihankkeet 2020–2025 (talousarvio, toteuma, linkki tilinpäätöksen sivulle), suurimmat monivuotiset hankkeet, ostolaskujen kattavuus ja investointien suurimmat toimittajat
 - Palveluluokat: mihin kaupungin palveluun ostot kohdistuvat (Valtiokonttorin kuntien yhteinen luokitus, aineistossa vuodesta 2022)
 - Selaimen Takaisin-painike palauttaa edellisen näkymän
 - Ohje-välilehti: pikaopas, esimerkkikysymyksiä ja käsitteet
@@ -91,7 +93,7 @@ Kuntien aineistot eroavat toisistaan:
 |---|---|---|---|
 | Toimielin | on (2025 arvioitu) | ei ole | on |
 | Tarkempi jako | tulosalue | kustannuspaikka | vastuualue |
-| Investoinnit | ei | ei | mukana |
+| Investoinnit (I-alkuinen palveluluokka) | mukana, erottuvat 2022– | mukana, erottuvat 2021– | mukana, erottuvat 2021–2023 ja 2025 |
 | Avustukset | ei | mukana | poistettu |
 | Toiminimet | nimellä | anonymisoitu | nimellä |
 
@@ -108,9 +110,22 @@ Rivit ja ostot (alv 0 %) vuosittain:
 | 2022 | 13 268 | 47 077 910 | 38 537 | 81 359 640 | 48 948 | 145 038 615 |
 | 2023 | 11 613 | 16 887 774 | 24 428 | 34 712 126 | 33 522 | 80 480 943 |
 | 2024 | 11 611 | 25 297 654 | 24 556 | 42 796 225 | 33 343 | 94 289 258 |
-| 2025 | 11 989 | 20 936 543 | 24 602 | 38 124 096 | 32 795 | 120 696 080 |
+| 2025 | 11 989 | 20 936 543 | 24 602 | 38 124 096 | 32 787 | 78 568 035 |
 
-Liedon vuoden 2021 tiedoston lopussa on yhteensä-rivi, joka jätetään pois. Liedon tiedostojen merkistö ja päivämäärien muoto vaihtelevat vuosittain, ja skripti tunnistaa ne.
+Liedon vuoden 2021 tiedoston lopussa on yhteensä-rivi, joka jätetään pois. Kaarinan vuoden 2025 tiedostossa on lainojen lyhennyksiä (tilit 2413 ja 2511, 42,1 milj. €); taseen vastattavaa-puolen tilit 2xxx eivät ole ostoja, joten skripti jättää ne pois. Liedon tiedostojen merkistö ja päivämäärien muoto vaihtelevat vuosittain, ja skripti tunnistaa ne.
+
+### Tilinpäätökset ja investoinnit
+
+Kuntien tilinpäätösten tunnusluvut (investointimenot, rahoitusosuudet, pysyvien vastaavien luovutustulot, vuosikate, poistot, lainakanta ja investoinnit omaisuuslajeittain) ovat kuntien itse raportoimia tietoja peruskunnasta ilman konsernia:
+
+- 2015–2020: [Tilastokeskus, Kuntien ja kuntayhtymien raportoimat taloustiedot](https://pxdata.stat.fi/PxWeb/pxweb/fi/Kuntien_talous_ja_toiminta/) (CC BY 4.0), `tyokalut/hae_tilastokeskus.py`
+- 2021–: [Valtiokonttori, kuntatalouden tietopalvelu](https://www.tutkihallintoa.fi/kuntatalous/) (CC BY 4.0), `tyokalut/hae_valtiokonttori.py`. Rajapinnan numerokoodien merkitys on päätelty rajapinnan XBRL-muodosta ja tarkistettu kuntien tilinpäätöksiä vasten.
+
+Nettoinvestoinnit = investointimenot − rahoitusosuudet − luovutustulot. Tiedot tallennetaan tiedostoon `tyokalut/talous.json` (`python tyokalut/paivita.py talous`).
+
+Investointihankkeet 2020–2025 on poimittu kuntien tilinpäätös-PDF:ien investointiosan toteutumisvertailuista (`tyokalut/hankkeet/`). Hankkeiden summat on tarkistettu rahoituslaskelmaa vasten; eroja on niinä vuosina, joina kunnan oman taulukon summat eivät täsmää (esim. Lieto 2023, Kaarina 2021–2022). Kuntien raportointi eroaa: Paimio raportoi määrärahat tiliryhmittäin (vain yksi nimetty hanke), Lieto hankkeittain, Kaarina hankkeittain nettona. Liedon 2024 tilinpäätös on skannattu ja luettu tekstintunnistuksella. Hankkeiden luokat (talonrakennus, infra, vesihuolto jne.) on päätelty kuntien omista ryhmistä vertailua varten.
+
+Ostolaskujen investoinnit tunnistetaan I-alkuisesta palveluluokasta. Niiden summa on noin 79–102 % tilinpäätöksen investointimenoista niinä vuosina, joina palveluluokka on aineistossa.
 
 ### Toimittajatietojen rikastus
 
@@ -190,7 +205,7 @@ Sivu julkaistaan GitHub Pagesissa, joten GitHub vastaa palvelimista ja niiden p�
 Riippuvuuksia on vähän, ja kaikki ovat kehitystyökaluja:
 
 - Python (`requirements.txt`): pandas, numpy ja openpyxl, joilla `paivita.py` kokoaa sivun
-- npm (`package.json`): Playwright ja axe-core, joilla `tarkista_sivu.js` ja `tarkista_kunnat.js` testaavat valmiit sivut, sekä `@iconify-json/fluent-emoji-flat`, josta valikoiden kahdeksan kuvaketta on poimittu tiedostoon `tyokalut/kuvakkeet.json`
+- npm (`package.json`): Playwright ja axe-core, joilla `tarkista_sivu.js` ja `tarkista_kunnat.js` testaavat valmiit sivut, sekä `@iconify-json/fluent-emoji-flat`, josta valikoiden kymmenen kuvaketta on poimittu tiedostoon `tyokalut/kuvakkeet.json`
 
 Niitä seurataan kahdella tavalla:
 
@@ -237,6 +252,9 @@ Sivut on tehty yhdessä Clauden kanssa, Anthropicin tekoälyavustajalla, jota k�
 | `tyokalut/vakiluvut.json` | Tilastokeskus, StatFin, väestö 31.12. | CC BY 4.0 |
 | `tyokalut/prh_valimuisti.json` | PRH, YTJ:n avoin data | PRH:n avoimen datan käyttöehdot |
 | `tyokalut/palveluluokat.json` | Valtiokonttori, kuntien palveluluokitus | avoin koodisto |
+| `tyokalut/talous.json` | Tilastokeskus (2015–2020) ja Valtiokonttori (2021–), kuntien raportoimat taloustiedot | CC BY 4.0 |
+| `tyokalut/hankkeet/*.json` | Paimion, Liedon ja Kaarinan tilinpäätökset 2020–2025, investointiosan toteutumisvertailu | julkisia asiakirjoja; poiminta tämän repon |
+| `tyokalut/kuntaluokitus.json` | Tilastokeskus, kunnat ja maakunnat 2025 | CC BY 4.0 |
 | Ostolaskudata sivuilla | Paimion, Liedon ja Kaarinan kaupungit | avoin data; Lieto CC BY 4.0 |
 
 Kuntien logoja tai vaakunoita ei käytetä.

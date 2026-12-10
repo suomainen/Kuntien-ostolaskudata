@@ -1,5 +1,6 @@
 {
   "paimio": {
+    "ytunnus": "0136169-2",
     "kirjaamo": "kirjaamo@paimio.fi",
     "polku": "paimio/",
     "koti": "Paimio",
@@ -32,6 +33,7 @@
     }
   },
   "lieto": {
+    "ytunnus": "0134698-6",
     "kirjaamo": "kirjaamo@lieto.fi",
     "polku": "lieto/",
     "koti": "Lieto",
@@ -69,6 +71,7 @@
     }
   },
   "kaarina": {
+    "ytunnus": "0133226-9",
     "kirjaamo": "kirjaamo@kaarina.fi",
     "polku": "kaarina/",
     "koti": "Kaarina",
@@ -89,19 +92,19 @@
         "Aineisto sisältää kaupungin palvelualueiden palvelujen, aineiden, tarvikkeiden ja tavaroiden, investointien sekä vuokrien ostolaskutiedot. Summat ovat arvonlisäverottomia.",
         "Ostolaskudatasta on poistettu maksetut avustukset ja henkilötietoja sisältävät ostolaskut. Aineistoissa on mukana myös ulkoisella rahoituksella rahoitetut hankinnat.",
         "Aineiston julkaisemisessa on noudatettu Kuntaliiton julkaisemaa Kuntien ja kuntayhtymien ostolaskudatan avaamisen ohjetta. Tiedot on poimittu kaupungin tietovarastosta ja aineistoa on täydennetty YTJ:stä suomalaisten yritysten tiedoilla.",
-        "Kaarinan aineistossa ovat mukana myös investoinnit, joten summat eivät ole suoraan vertailukelpoisia kuntiin, joiden aineistossa niitä ei ole."
+        "Vuoden 2025 aineistossa on myös lainojen lyhennyksiä (tilit 2413 ja 2511, yhteensä 42,1 milj. €). Ne eivät ole ostoja, joten ne on jätetty tältä sivulta pois."
       ],
       "sv": [
         "Materialet innehåller inköpsfakturauppgifter om serviceområdenas tjänster, material, förnödenheter och varor, investeringar och hyror. Beloppen är exklusive moms.",
         "Betalda understöd och inköpsfakturor som innehåller personuppgifter har tagits bort ur materialet. Även upphandlingar som finansierats med extern finansiering ingår.",
         "Vid publiceringen har man följt Kommunförbundets anvisning om öppnande av kommunernas och samkommunernas inköpsfakturadata. Uppgifterna har hämtats ur stadens datalager och kompletterats med uppgifter om finländska företag ur FODS.",
-        "S:t Karins material omfattar även investeringar, så summorna är inte direkt jämförbara med kommuner vars material saknar dem."
+        "Materialet för 2025 innehåller även amorteringar på lån (kontona 2413 och 2511, sammanlagt 42,1 milj. €). De är inte inköp och har därför lämnats bort från den här sidan."
       ],
       "en": [
         "The data contains purchase invoice information on the service areas’ services, materials, supplies and goods, investments and rents. The amounts exclude VAT.",
         "Grants paid and purchase invoices containing personal data have been removed from the data. Purchases financed with external funding are included.",
         "The data is published in accordance with the Association of Finnish Municipalities’ guideline on opening the purchase invoice data of municipalities and joint municipal authorities. The information is extracted from the city’s data warehouse and supplemented with information on Finnish companies from the YTJ business register.",
-        "Kaarina’s data also includes investments, so the sums are not directly comparable with municipalities whose data does not include them."
+        "The 2025 data also contains loan repayments (accounts 2413 and 2511, 42.1 million euros in total). They are not purchases, so they have been left out of this page."
       ]
     }
   }

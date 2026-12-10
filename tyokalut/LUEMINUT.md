@@ -30,6 +30,8 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── tee_og.js             tekee some-jakokuvat og-kuva.jpg (aja, jos otsikko tai ulkoasu muuttuu)
     ├── tarkista_sivu.js      laaja selaintarkistus Paimion sivulle (Playwright ja axe)
     ├── tarkista_kunnat.js    kevyempi selaintarkistus Liedon, Kaarinan ja vertailun sivuille
+    ├── tarkista_investoinnit_kunta.js    selaintarkistus kuntien Investoinnit-välilehdelle
+    ├── tarkista_investoinnit_etusivu.js  selaintarkistus etusivun Investoinnit-näkymälle
     ├── template.html         kunnan sivun pohja (HTML, CSS, JavaScript)
     ├── juuri_template.html   etusivun pohja (esittely, vertailu, toimittaja, ohje)
     ├── kuvakkeet.json        valikoiden kuvakkeet SVG:nä (Fluent Emoji Flat, © Microsoft, MIT); pohjassa merkintä __K:nimi__
@@ -39,6 +41,13 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
     ├── vakiluvut.json        kuntien väkiluvut 31.12. vuosittain (Tilastokeskus; skripti päivittää)
     ├── palveluluokat.json    palveluluokkien nimet (Valtiokonttorin koodisto)
+    ├── kuntaluokitus.json    kuntakoodit, kuntien nimet ja maakunnat (Tilastokeskus 2025); varalla, jos luokitusrajapinta ei vastaa
+    ├── talous.py             tilinpäätösluvut ja investointihankkeet sivuille
+    ├── hae_tilastokeskus.py  tilinpäätösluvut 2015–2020 Tilastokeskuksen PxWeb-rajapinnasta
+    ├── hae_valtiokonttori.py tilinpäätösluvut 2021– Valtiokonttorin kuntatalouden rajapinnasta
+    ├── talous.json           haetut tilinpäätösluvut (python tyokalut/paivita.py talous)
+    ├── hankkeet/             investointihankkeet kunnittain tilinpäätösten PDF:istä (<kunta>.json)
+    │   └── poiminta/         kertaluonteiset poimintaskriptit (pdftotext, pdfplumber; Liedon 2024 tekstintunnistus)
     ├── tunnistamattomat.csv  Paimion toimittajat, joiden kunta tai tyyppi jäi tunnistamatta (skripti kirjoittaa;
     │                         muiden kuntien tunnistamattomat_<kunta>.csv jäävät vain omalle koneelle)
     ├── tee_kartta.py         tekee tiedoston kartta.json Tilastokeskuksen rajapinnasta
@@ -60,7 +69,7 @@ Kaupungin Excel-tiedostot ovat kansiossa `lahdedata`, joko repon juuressa tai se
    ```
    python tyokalut/paivita.py
    ```
-   Yhden kunnan voi koota nimellä, esimerkiksi `python tyokalut/paivita.py lieto`. Etusivu ja sivukartta kirjoitetaan vain, kun kaikki kunnat kootaan.
+   Yhden kunnan voi koota nimellä, esimerkiksi `python tyokalut/paivita.py lieto`. Etusivu ja sivukartta kirjoitetaan vain, kun kaikki kunnat kootaan. Pelkän etusivun voi koota edellisen koonnin luvuista komennolla `python tyokalut/paivita.py etusivu` (nopea, kun muokkaat pohjaa `juuri_template.html`).
    Skripti tekee jokaiselle kunnalle seuraavat asiat ja tulostaa jokaisesta rivin:
    - tarkistaa kunnan sivulta, onko siellä uusia vuosia, ja lisää ne tiedostoon `lahteet.json`
    - lataa puuttuvat tiedostot ja tulostaa rivimäärät ja summat vuosittain
@@ -89,6 +98,24 @@ Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää oso
 ```json
 "2026": "https://www.paimio.fi/uploads/2027/06/xxxxxxxx-ostolaskut_vuodelta_2026.xlsx"
 ```
+
+## Tilinpäätökset ja investointihankkeet
+
+Tilinpäätösten tunnusluvut haetaan erikseen, koska ne muuttuvat vain kerran vuodessa:
+
+```
+python tyokalut/paivita.py talous
+```
+
+Komento hakee vuodet 2015–2020 Tilastokeskukselta ja vuodesta 2021 eteenpäin Valtiokonttorilta ja kirjoittaa tiedoston `talous.json`. Uusi vuosi tulee mukaan, kun kunta on raportoinut rahoituslaskelman (yleensä huhtikuussa). Aja sen jälkeen koko koonti.
+
+Investointihankkeet poimitaan kunnan tilinpäätöksen investointiosan toteutumisvertailusta, kun uusi tilinpäätös on julkaistu (yleensä kesäkuussa). Rakenne vaihtelee kunnittain ja vuosittain, joten poiminta on puoliautomaattinen:
+
+1. Lataa PDF omaan kansioonsa (ei repoon) ja aja kunnan poimintaskripti kansiosta `hankkeet/poiminta/`; skriptit saavat kansiot ja tiedostot argumentteina ja tarvitsevat `pdfplumber`-kirjaston (Liedon skannatut sivut lisäksi tesseractin).
+2. Lisää uuden vuoden rivit, lähde (`lahteet`) ja yhteensä-tarkistus tiedostoon `hankkeet/<kunta>.json`.
+3. Testi `test_hankkeiden_summa_vastaa_tilinpaatosta` tarkistaa, että hankkeiden summa on lähellä rahoituslaskelman investointimenoja.
+
+Hankkeiden luokat päätellään kunnan ryhmien nimistä (`talous.py`, `LUOKKASAANNOT`). Jos kunta ottaa käyttöön uuden ryhmän, tarkista että se saa oikean luokan.
 
 ## Kun kunta korjaa aineistoaan
 

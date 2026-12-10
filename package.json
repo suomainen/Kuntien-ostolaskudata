@@ -6,6 +6,7 @@
   "scripts": {
     "tarkista": "node tyokalut/tarkista_sivu.js",
     "tarkista:kunnat": "node tyokalut/tarkista_kunnat.js",
+    "tarkista:investoinnit": "node tyokalut/tarkista_investoinnit_kunta.js && node tyokalut/tarkista_investoinnit_etusivu.js",
     "jakokuva": "node tyokalut/tee_og.js"
   },
   "devDependencies": {

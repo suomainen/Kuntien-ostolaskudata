@@ -37,3 +37,4 @@ __pycache__/
 *.bak
 *.orig
 *.bundle
+tyokalut/.vertailu.pkl
