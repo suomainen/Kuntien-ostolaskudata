@@ -57,6 +57,7 @@ if (-not $redirected) {
 [DllImport("kernel32.dll")] public static extern System.IntPtr GetStdHandle(int n);
 [DllImport("kernel32.dll")] public static extern bool GetConsoleMode(System.IntPtr h, out uint m);
 [DllImport("kernel32.dll")] public static extern bool SetConsoleMode(System.IntPtr h, uint m);
+[DllImport("kernel32.dll", SetLastError = true)] public static extern bool SetConsoleCursorPosition(System.IntPtr h, int xy);
 '@
             $h = [RelCon.Con]::GetStdHandle(-11); $m = 0
             if ([RelCon.Con]::GetConsoleMode($h, [ref]$m)) { $VT = [RelCon.Con]::SetConsoleMode($h, $m -bor 4) }
@@ -133,16 +134,31 @@ function Line([int]$i) {
     '  ' + $icon + ' ' + $Grey + $num + $Reset + ' ' + $nameC + ' ' + $Grey + $time + $Reset + '  ' + $bar + $Grey + $d + $Reset
 }
 
-# Näkymän rivit piirretään kiinteisiin kohtiin: $Top on ensimmäisen vaiheen rivi konsolin puskurissa, ja kursori
-# siirretään konsolin omalla funktiolla (ei suhteellisilla ESC[nF/ESC[nE-siirroilla). Windows Terminal saattoi
-# palauttaa vaiheen aikana piirretyt rivit vanhoiksi, kun git-prosessi päättyi (vaiheet jäivät ·-tilaan).
-# Siksi valmis vaihe piirtää koko näkymän uudelleen, ja lopuksi näkymä piirretään vielä kerran.
-$Top = -1
+# Näkymän rivit piirretään kiinteisiin kohtiin: $Top on ensimmäisen vaiheen rivi konsolin puskurissa. Kursori
+# siirretään kernel32:n SetConsoleCursorPositionilla alussa tallennetun konsolikahvan $h kautta: PowerShell 5.1 voi
+# vaihtaa vakiotulosteen kahvan ajaessaan git-komentoja, jolloin [Console]::SetCursorPosition lakkaa toimimasta
+# (näkymä jäi 2. vaiheeseen). Jos siirto ei onnistu, käytetään suhteellisia ESC[nF/ESC[nE-siirtoja, ja syy
+# kirjataan lokiin naytto.log. Valmis vaihe piirtää koko näkymän uudelleen, ja lopuksi näkymä piirretään vielä kerran.
+$Top = -1; $PosLogged = $false
+function Move-To([int]$y) {
+    $ok = $false
+    if ($OnWindows -and $h -ne [IntPtr]::Zero) { try { $ok = [RelCon.Con]::SetConsoleCursorPosition($h, ($y -shl 16)) } catch { $ok = $false } }
+    elseif (-not $OnWindows) { try { [Console]::SetCursorPosition(0, $y); $ok = $true } catch { $ok = $false } }
+    if (-not $ok -and -not $script:PosLogged) {
+        $script:PosLogged = $true
+        $err = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+        try { Add-Content -LiteralPath (Join-Path $Logs 'naytto.log') -Value ("{0} kursorin siirto riville {1} epäonnistui (Win32 {2}); käytetään suhteellisia siirtoja" -f (Get-Date -Format s), $y, $err) } catch {}
+    }
+    $ok
+}
 function Put-Row([int]$row, [string]$text) {
-    if ($script:Top -lt 0) { return }
-    try { [Console]::SetCursorPosition(0, $script:Top + $row) } catch { return }
-    Out ("$E[2K" + $text)
-    try { [Console]::SetCursorPosition(0, $script:Top + $Steps.Count + 2) } catch {}
+    $bottom = $script:Top + $Steps.Count + 2
+    if ($script:Top -ge 0 -and (Move-To ($script:Top + $row))) {
+        Out ("$E[2K" + $text); [void](Move-To $bottom)
+    } else {
+        $up = $Steps.Count + 2 - $row
+        Out ("$E[{0}F$E[2K{1}$E[{0}E" -f $up, $text)
+    }
 }
 function Draw([int]$i) { if ($VT) { Put-Row $i (Line $i) } }
 function Draw-Total { if ($VT) { Put-Row ($Steps.Count + 1) ('  ' + $Grey + 'Yhteensä ' + (Fmt-Time $Clock.Elapsed.TotalSeconds) + $Reset) } }
