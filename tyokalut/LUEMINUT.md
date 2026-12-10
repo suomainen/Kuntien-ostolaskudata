@@ -41,6 +41,8 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── prh_valimuisti.json   PRH:sta haetut toimittajatiedot ja hakupäivät
     ├── vakiluvut.json        kuntien väkiluvut 31.12. vuosittain (Tilastokeskus; skripti päivittää)
     ├── palveluluokat.json    palveluluokkien nimet (Valtiokonttorin koodisto)
+    ├── julkaisu.ps1          julkaisu GitHubiin edistymisnäkymällä (käynnistys: julkaisu.cmd repon juuressa)
+    ├── logo.txt              summanen.org-logo konsolissa (ANSI Shadow, 24-bittiset värit)
     ├── kuntaluokitus.json    kuntakoodit, kuntien nimet ja maakunnat (Tilastokeskus 2025); varalla, jos luokitusrajapinta ei vastaa
     ├── talous.py             tilinpäätösluvut ja investointihankkeet sivuille
     ├── hae_tilastokeskus.py  tilinpäätösluvut 2015–2020 Tilastokeskuksen PxWeb-rajapinnasta
