@@ -91,7 +91,7 @@ Kaupungin Excel-tiedostot ovat kansiossa `lahdedata`, joko repon juuressa tai se
 4. Avaa sivut selaimessa ja katso, että uusi vuosi näyttää järkevältä.
 5. Käy `tunnistamattomat.csv`:n alku läpi. Jos listan kärjessä on uusi iso toimittaja, lisää sen kotikunta `paivita.py`:n `KUNTA_KASIN`-sanakirjaan.
 6. Nosta `paivita.py`:n `VERSIO`, lisää kohta tiedostoon `CHANGELOG.md` ja aja skripti uudelleen, jotta numero päivittyy sivulle. Päivitä `README.md`:n vuositaulukko ja testitulokset.
-7. Vie GitHubiin: `git add -A`, `git commit`, `git tag -a vX.Y.Z -m "Kuvaus"` ja `git push --follow-tags`.
+7. Vie GitHubiin tuplaklikkaamalla `julkaisu.cmd` repon juuressa (tai käsin: `git add -A`, `git commit`, `git tag -a vX.Y.Z -m "Kuvaus"` ja `git push --follow-tags`).
 
 Jos kaupunki julkaisee tiedoston nimellä, jota skripti ei tunnista, lisää osoite käsin tiedostoon `lahteet.json`:
 

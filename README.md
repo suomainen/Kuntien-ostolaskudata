@@ -230,6 +230,8 @@ Versionumero on muotoa pää.osa.korjaus, ja muutokset kirjataan tiedostoon [CHA
 2. aja `python tyokalut/paivita.py`, `python -m pytest tyokalut` ja `node tyokalut/tarkista_sivu.js`
 3. `git commit`, `git tag -a vX.Y.Z -m "Kuvaus"` ja `git push --follow-tags`
 
+Kohdan 3 hoitaa Windowsissa tuplaklikattava `julkaisu.cmd` repon juuressa (ei ole gitissä; varsinainen skripti on `tyokalut/julkaisu.ps1`). Se hakee ensin GitHubin muutokset (esim. Dependabot), näyttää tallentamattomat muutokset ja kysyy luvan, tekee commitin muutoslokin perusteella, tekee tagin `vVERSIO`, jos sitä ei vielä ole, vie kaiken GitHubiin ja odottaa, että GitHub Pages näyttää uuden version. `julkaisu.cmd koonti` kokoaa lisäksi ensin sivut ja ajaa testit. Jos `julkaisu.cmd` puuttuu, sen sisältö on tiedoston `tyokalut/julkaisu.ps1` alussa kuvattu kahden rivin käynnistin (`powershell -NoProfile -ExecutionPolicy Bypass -File tyokalut\julkaisu.ps1 %*` ja `pause`).
+
 Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
 ## Miten sivu on tehty
