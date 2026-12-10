@@ -68,10 +68,13 @@ if ($VT) { try { [Console]::CursorVisible = $false } catch {} }
 
 $E = [char]27
 function C([int]$r, [int]$g, [int]$b) { if ($VT) { "$E[38;2;$r;$g;${b}m" } else { '' } }
-# summanen.org-paletti konsoliin: vaalea #F6F4EF, oranssi #DF8A3A, harmaa, vihreä, punainen, valkoinen
-$Sage = C 246 244 239; $Terra = C 223 138 58; $Grey = C 130 130 130; $Green = C 120 200 120
-$Red = C 230 100 90; $White = C 235 235 235
-$Reset = $(if ($VT) { "$E[0m" } else { '' })
+# summanen.org-käyntikortin värit: koko ikkunan tausta tummanvihreä #0E1714, päätekstit valkoisina, korostukset
+# oranssina #DF8A3A ja apuvärit himmennettyinä pohjaan päin kuten kortin apumerkinnät (55 % valkoista).
+# Logo: "summanen." vaalea #F6F4EF, "org" oranssi. Vihreä √ ja punainen × ovat tilamerkkejä.
+$Sage = C 246 244 239; $Terra = C 223 138 58; $Grey = C 147 151 149; $Green = C 126 205 146
+$Red = C 235 105 90; $White = C 255 255 255
+$Bg = $(if ($VT) { "$E[48;2;14;23;20m" } else { '' })          # tummanvihreä tausta
+$Reset = $(if ($VT) { "$E[0m$Bg" } else { '' })                 # värin nollaus säilyttää taustan
 $Spin = [char[]]'▌▀▐▄'
 
 # Vaiheen ajama ohjelma voi kytkeä VT-tilan pois eikä palauta sitä (tar, osa asennusohjelmista): kursoriliikkeet
@@ -395,9 +398,9 @@ Step 'Sivu' 'GitHub Pages' {
 
 # ---------------------------------------------------------------- otsikko
 $Version = Get-Version
-if ($VT) { Out "$E[2J$E[H" }
+if ($VT) { Out "$Bg$E[2J$E[H" }                           # koko ikkuna tummanvihreäksi
 Out "`n"
-if ($VT -and (Test-Path -LiteralPath $LogoFile)) { Out ((Get-Content -LiteralPath $LogoFile -Raw -Encoding UTF8).TrimEnd() + "$Reset`n") } else { Out "  summanen.org`n" }
+if ($VT -and (Test-Path -LiteralPath $LogoFile)) { Out ((Get-Content -LiteralPath $LogoFile -Raw -Encoding UTF8).TrimEnd().Replace("$E[0m", $Reset) + "$Reset`n") } else { Out "  summanen.org`n" }
 Out ("`n  " + $White + $Product + ' ' + $Version + $Reset + $Grey + '  ·  ' + $Tagline + $(if ($Demo) { '  ·  DEMO' } else { '' }) + $Reset + "`n`n")
 if ($VT) {
     # Vaiheet, tyhjä rivi ja yhteensä-rivi; kursori jää niiden alle
