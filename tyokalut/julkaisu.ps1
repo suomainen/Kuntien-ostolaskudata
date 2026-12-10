@@ -69,9 +69,9 @@ if ($VT) { try { [Console]::CursorVisible = $false } catch {} }
 $E = [char]27
 function C([int]$r, [int]$g, [int]$b) { if ($VT) { "$E[38;2;$r;$g;${b}m" } else { '' } }
 # summanen.org-käyntikortin värit mustalla taustalla: logon "summanen." kortin vihreän sävyssä (#0E1714 vaalennettuna
-# #6AAF98, jotta se näkyy), korostukset oranssina #DF8A3A, päätekstit valkoisina ja apuvärit himmennettyinä.
+# #4B8B76, jotta se näkyy), korostukset oranssina #DF8A3A, päätekstit valkoisina ja apuvärit himmennettyinä.
 # Vihreä √ ja punainen × ovat tilamerkkejä.
-$Sage = C 106 175 152; $Terra = C 223 138 58; $Grey = C 147 151 149; $Green = C 106 175 152
+$Sage = C 75 139 118; $Terra = C 223 138 58; $Grey = C 147 151 149; $Green = C 75 139 118
 $Red = C 235 105 90; $White = C 255 255 255
 $Reset = $(if ($VT) { "$E[0m" } else { '' })
 $Spin = [char[]]'▌▀▐▄'
