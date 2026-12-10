@@ -133,11 +133,20 @@ function Line([int]$i) {
     '  ' + $icon + ' ' + $Grey + $num + $Reset + ' ' + $nameC + ' ' + $Grey + $time + $Reset + '  ' + $bar + $Grey + $d + $Reset
 }
 
-# Kursori odottaa näkymän (vaiheet, tyhjä rivi, yhteensä-rivi) alapuolella; rivi piirretään siirtymällä sen kohdalle
-# ja takaisin (ESC[nF ylös, ESC[2K tyhjennys, ESC[nE alas), joten näkymä pysyy paikallaan vaikka ikkuna vierisi.
-function Redraw([int]$up, [string]$text) { Out ("$E[{0}F$E[2K{1}$E[{0}E" -f $up, $text) }
-function Draw([int]$i) { if ($VT) { Redraw ($Steps.Count + 2 - $i) (Line $i) } }
-function Draw-Total { if ($VT) { Redraw 1 ('  ' + $Grey + 'Yhteensä ' + (Fmt-Time $Clock.Elapsed.TotalSeconds) + $Reset) } }
+# Näkymän rivit piirretään kiinteisiin kohtiin: $Top on ensimmäisen vaiheen rivi konsolin puskurissa, ja kursori
+# siirretään konsolin omalla funktiolla (ei suhteellisilla ESC[nF/ESC[nE-siirroilla). Windows Terminal saattoi
+# palauttaa vaiheen aikana piirretyt rivit vanhoiksi, kun git-prosessi päättyi (vaiheet jäivät ·-tilaan).
+# Siksi valmis vaihe piirtää koko näkymän uudelleen, ja lopuksi näkymä piirretään vielä kerran.
+$Top = -1
+function Put-Row([int]$row, [string]$text) {
+    if ($script:Top -lt 0) { return }
+    try { [Console]::SetCursorPosition(0, $script:Top + $row) } catch { return }
+    Out ("$E[2K" + $text)
+    try { [Console]::SetCursorPosition(0, $script:Top + $Steps.Count + 2) } catch {}
+}
+function Draw([int]$i) { if ($VT) { Put-Row $i (Line $i) } }
+function Draw-Total { if ($VT) { Put-Row ($Steps.Count + 1) ('  ' + $Grey + 'Yhteensä ' + (Fmt-Time $Clock.Elapsed.TotalSeconds) + $Reset) } }
+function Draw-All { if ($VT) { for ($k = 0; $k -lt $Steps.Count; $k++) { Draw $k }; Draw-Total } }
 # Kutsutaan usein vaiheen aikana; piirtää enintään kymmenen kertaa sekunnissa.
 # $detail on tyypitön: [string] muuttaisi puuttuvan arvon ($null) tyhjäksi ja jokainen Tick ilman argumentteja
 # (Runin silmukka) tyhjentäisi laskuritekstin. -1 = ei palkkia, -2 = palkki ennallaan.
@@ -161,7 +170,7 @@ function Begin-Step([int]$i, [string]$detail = '') {
 function End-Step($detail = $null, [string]$state = 'ok') {
     $s = $Steps[$script:Cur]; $s.State = $state; $s.Frac = -1; $s.Sec = $StepClock.Elapsed.TotalSeconds
     if ($null -ne $detail) { $s.Detail = $detail }
-    if ($VT) { Draw $script:Cur; Draw-Total } else { [Console]::Out.WriteLine((Line $script:Cur)) }
+    if ($VT) { Draw-All } else { [Console]::Out.WriteLine((Line $script:Cur)) }
 }
 
 # ---------------------------------------------------------------- ohjelmien ajo elävällä näkymällä
@@ -405,6 +414,7 @@ if ($VT) {
     # Vaiheet, tyhjä rivi ja yhteensä-rivi; kursori jää niiden alle
     for ($i = 0; $i -lt $Steps.Count; $i++) { Out ((Line $i) + "`n") }
     Out ("`n`n")
+    try { $Top = [Console]::CursorTop - ($Steps.Count + 2) } catch { $Top = -1 }
 }
 
 $code = 0; $Published = $false
@@ -423,6 +433,7 @@ try {
 }
 
 # ---------------------------------------------------------------- loppu
+Draw-All
 try { [Console]::CursorVisible = $true } catch {}
 Out "`n"
 if ($code -eq 0) {
