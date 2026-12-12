@@ -325,11 +325,11 @@ Step 'Tarkistukset' 'git, versio, muutosloki' {
     if (-not $GitExe) { Fail 'Git puuttuu. Asenna Git for Windows.' }
     $script:Version = Get-Version
     $loki = @(Get-Content -LiteralPath (Join-Path $Repo 'CHANGELOG.md') -Encoding UTF8)
-    $i = [array]::IndexOf($loki, "## $Version")
-    $top = @($loki | Where-Object { $_ -match '^## \S' } | Select-Object -First 1)
-    if ($i -lt 0 -or -not $top.Count -or $top[0] -ne "## $Version") { Fail "CHANGELOG.md:n uusin versio ei ole $Version (tyokalut\paivita.py VERSIO)." }
+    $rivi = [array]::IndexOf($loki, "## $Version")
+    $ylin = @($loki | Where-Object { $_ -match '^## \S' } | Select-Object -First 1)
+    if ($rivi -lt 0 -or -not $ylin.Count -or $ylin[0] -ne "## $Version") { Fail "CHANGELOG.md:n uusin versio ei ole $Version (tyokalut\paivita.py VERSIO)." }
     # Muutoslokin ensimmäinen kohta commit-viestiksi ja tagin kuvaukseksi
-    $kohta = @($loki[($i + 1)..($loki.Count - 1)] | Where-Object { $_ -match '^- ' } | Select-Object -First 1)
+    $kohta = @($loki[($rivi + 1)..($loki.Count - 1)] | Where-Object { $_ -match '^- ' } | Select-Object -First 1)
     $script:Title = ''
     if ($kohta.Count) {
         $t = ($kohta[0] -replace '^- ', '') -replace '\s+', ' '
@@ -462,13 +462,16 @@ if ($VT) {
 
 $code = 0; $Published = $false
 try {
-    for ($i = 0; $i -lt $Steps.Count; $i++) {
-        Begin-Step $i $Steps[$i].Start
-        try { $result = @(. $Steps[$i].Body) }
+    # Vaiheen runko ajetaan tässä näkyvyysalueessa (dot-source): silmukan laskurilla on oma nimensä, jottei runko voi muuttaa sitä
+    for ($VaiheNro = 0; $VaiheNro -lt $Steps.Count; $VaiheNro++) {
+        Begin-Step $VaiheNro $Steps[$VaiheNro].Start
+        try { $result = @(. $Steps[$VaiheNro].Body) }
         catch { if ($_.Exception -is [StepSkipped]) { End-Step $_.Exception.Message 'skip'; continue } else { throw } }
         $last = $(if ($result.Count) { [string]$result[-1] } else { '' })
         End-Step $last
     }
+    $kesken = @($Steps | Where-Object { $_.State -eq 'wait' -or $_.State -eq 'run' })
+    if ($kesken.Count) { throw ('Vaiheita jäi ajamatta: ' + (($kesken | ForEach-Object { $_.Name }) -join ', ')) }
 } catch {
     $code = 1
     if ($Cur -ge 0 -and $Steps[$Cur].State -eq 'run') { End-Step $null 'fail' }
