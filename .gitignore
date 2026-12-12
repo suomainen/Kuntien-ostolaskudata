@@ -38,3 +38,8 @@ __pycache__/
 *.orig
 *.bundle
 tyokalut/.vertailu.pkl
+
+# Etäjulkaisun pyyntö- ja tulostiedostot (tyokalut/julkaisu-vahti.ps1)
+julkaise.pyynto
+julkaise.kaynnissa
+julkaisu-tulos.txt

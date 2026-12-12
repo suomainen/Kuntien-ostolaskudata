@@ -14,7 +14,10 @@ param(
     # Vaiheet simuloidaan: näkymän kokeilu ja testaus
     [switch]$Demo,
     # Sivut kootaan ja testit ajetaan ennen julkaisua
-    [switch]$Koonti
+    [switch]$Koonti,
+    # Julkaisuvahti (etäjulkaisu puhelimella Clauden kautta): asentaa tai poistaa ajastetun tehtävän
+    [switch]$AsennaVahti,
+    [switch]$PoistaVahti
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -39,6 +42,30 @@ function Get-Version {
 # ==========================================================================
 
 $Repo = (Resolve-Path -LiteralPath $Repo).Path
+
+# ---------------------------------------------------------------- julkaisuvahti
+# Ajastettu tehtävä ajaa tyokalut\julkaisu-vahti.ps1:n kolmen minuutin välein. Kun Claude kirjoittaa repon juureen
+# tiedoston julkaise.pyynto (pyyntö puhelimella), vahti ajaa julkaisun ja kirjoittaa tuloksen tiedostoon
+# julkaisu-tulos.txt. Ajetaan näkymättömänä (conhost --headless) ja vain, kun käyttäjä on kirjautuneena,
+# jotta gitin tunnukset (Git Credential Manager) ovat käytössä.
+$VahtiNimi = 'Kuntien ostolaskudata - julkaisuvahti'
+if ($PoistaVahti) {
+    Unregister-ScheduledTask -TaskName $VahtiNimi -Confirm:$false -ErrorAction SilentlyContinue
+    Write-Host '  Julkaisuvahti poistettu.'; exit 0
+}
+if ($AsennaVahti) {
+    $vahti = Join-Path $PSScriptRoot 'julkaisu-vahti.ps1'
+    $arg = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{0}" -Repo "{1}"' -f $vahti, $Repo
+    $toiminto = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument $arg -WorkingDirectory $Repo
+    $laukaisin = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 3)
+    $asetukset = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+    $kayttaja = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive
+    Register-ScheduledTask -TaskName $VahtiNimi -Action $toiminto -Trigger $laukaisin -Settings $asetukset -Principal $kayttaja -Force `
+        -Description 'Ajaa julkaisu.ps1:n, kun repon juuressa on julkaise.pyynto (Clauden etäjulkaisu).' | Out-Null
+    Write-Host "  Julkaisuvahti asennettu. Se tarkistaa kolmen minuutin välein tiedoston julkaise.pyynto kansiossa $Repo."
+    Write-Host '  Poisto: julkaisu.cmd -PoistaVahti'
+    exit 0
+}
 $OnWindows = ($PSVersionTable.PSEdition -eq 'Desktop') -or $IsWindows
 $Temp = $(if ($env:TEMP) { $env:TEMP } else { [IO.Path]::GetTempPath() })
 $Logs = Join-Path $Temp $LogName

@@ -42,6 +42,7 @@ Kuntien-ostolaskudata/        (GitHub-repo)
     ├── vakiluvut.json        kuntien väkiluvut 31.12. vuosittain (Tilastokeskus; skripti päivittää)
     ├── palveluluokat.json    palveluluokkien nimet (Valtiokonttorin koodisto)
     ├── julkaisu.ps1          julkaisu GitHubiin edistymisnäkymällä (käynnistys: julkaisu.cmd repon juuressa)
+    ├── julkaisu-vahti.ps1    etäjulkaisu: ajastettu tehtävä ajaa julkaisun, kun repon juuressa on julkaise.pyynto
     ├── logo.txt              summanen.org-logo konsolissa (ANSI Shadow, 24-bittiset värit)
     ├── kuntaluokitus.json    kuntakoodit, kuntien nimet ja maakunnat (Tilastokeskus 2025); varalla, jos luokitusrajapinta ei vastaa
     ├── talous.py             tilinpäätösluvut ja investointihankkeet sivuille

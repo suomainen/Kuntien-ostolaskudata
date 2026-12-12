@@ -232,6 +232,8 @@ Versionumero on muotoa pää.osa.korjaus, ja muutokset kirjataan tiedostoon [CHA
 
 Kohdan 3 hoitaa Windowsissa tuplaklikattava `julkaisu.cmd` repon juuressa (ei ole gitissä; varsinainen skripti on `tyokalut/julkaisu.ps1`, logo `tyokalut/logo.txt`). Se näyttää konsolissa summanen.org-logon ja vaiheet palkkeineen: tuo repon juureen jätetyt `*.bundle`-tiedostot (Clauden muutokset pilvestä), tarkistaa version ja muutoslokin, hakee GitHubin muutokset (esim. Dependabot), tekee commitin muutoslokin perusteella ja tagin `vVERSIO`, vie kaiken GitHubiin ja odottaa, että GitHub Pages näyttää uuden version. Valinnat: `julkaisu.cmd -Koonti` kokoaa ensin sivut ja ajaa testit, `-NoPush` jättää GitHubin väliin ja `-Demo` näyttää vaiheet simuloituna muuttamatta mitään. Lokit ovat kansiossa `%TEMP%\kuntien_ostolaskudata_julkaisu`. Jos `julkaisu.cmd` puuttuu, sen voi tehdä yhdellä rivillä: `powershell -NoProfile -ExecutionPolicy Bypass -File tyokalut\julkaisu.ps1 -Repo . %*` ja `pause`.
 
+**Etäjulkaisu puhelimella.** `julkaisu.cmd -AsennaVahti` asentaa kerran ajastetun tehtävän (Windowsin Tehtävien ajoitus, vain kirjautuneelle käyttäjälle, näkymättömänä), joka ajaa skriptin `tyokalut/julkaisu-vahti.ps1` kolmen minuutin välein. Kun Claude kirjoittaa repon juureen tiedoston `julkaise.pyynto` (ja mahdolliset muutospaketit `*.bundle`), vahti ajaa julkaisun ja kirjoittaa tuloksen tiedostoon `julkaisu-tulos.txt`, jonka Claude lukee. Pyyntötiedostossa sana `koonti` kokoaa myös sivut ja ajaa testit. Jos kansiossa on tallentamattomia muutoksia, vahti ei julkaise mitään. Kone pitää olla päällä ja käyttäjä kirjautuneena. Poisto: `julkaisu.cmd -PoistaVahti`.
+
 Pelkkä dokumentaation tai työkalujen muutos ei nosta numeroa.
 
 ## Miten sivu on tehty
